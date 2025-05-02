@@ -26,7 +26,7 @@ def get_cursos_notas():
                     # La columna 1 debe tener solo letras (estado)
                     if(len(parts) > 3 and parts[0].isdigit() and parts[1].isalpha()):
                         estado = parts[1]
-                        nota = parts[2]  
+                        nota = int(parts[2])  
                         curso = " ".join(parts[3:-3]) 
                         codigo_curso = curso.split("-")[1]
                         curso = curso.split("-")[0]
@@ -39,17 +39,20 @@ def get_cursos_notas():
                     # La columna 2 debe ser un numero (año)
                     if len(parts) > 3 and parts[0].isalpha() and parts[1].isdigit():
                         estado = parts[0]
-                        nota = parts[1]
+                        nota = int(parts[1])
                         curso = " ".join(parts[2:-3])
                         codigo_curso = curso.split("-")[1]
                         curso = curso.split("-")[0]
                         cursos.append((estado, nota, curso, codigo_curso))
+
                         
     # Mostrar las materias extraídas
     for estado, nota, curso, codigo_curso in cursos:
         print(f"{estado} {nota} {curso} {codigo_curso}")
         
     return cursos
+
+    
         
     
 get_cursos_notas()
