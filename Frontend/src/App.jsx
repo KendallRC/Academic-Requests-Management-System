@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { Route, Routes, Navigate } from 'react-router-dom'
+import './App.css'
+import { LiaShuttleVanSolid } from 'react-icons/lia'
+import Header from './components/Header'
+import Menu from './components/Menu'
+import LoginPage from './pages/LoginPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import Dashboard from './components/dashboard/Dashboard'
+import Levantamiento from './components/levantamiento/Levantamiento'
+import Inclusion from './components/inclusion/Inclusion'
+import PrivateRoute from './contexts/authcontext/PrivateRoute'
+import Anteproyecto from './components/anteproyectos/Anteproyecto'
+
+
+const renderWithHeader = (Component) => (
+  <div>
+      <Header className="sticky-top" />
+      <div className="container">
+        <Menu />
+        <Component />
+      </div>
+  </div>
+);
+
+function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+      <>
+        
+      <Routes>
+        <Route path="/" element={<Navigate to={"/login"} />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
+        <Route path="/resetpassword" element={<ResetPasswordPage />} />
+        <Route
+          path="/inicio"
+          element={
+            // <PrivateRoute> // TODO : Descomentar cuando se implemente la autenticación
+              renderWithHeader(Dashboard)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/levantamiento"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Levantamiento)
+            // </PrivateRoute> *
+          }
+        />
+        <Route
+          path="/inclusion"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Inclusion)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/anteproyectos"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Anteproyecto)
+            // </PrivateRoute>
+          }
+        />
+      </Routes>
+      </>
+  )
+}
+
+export default App

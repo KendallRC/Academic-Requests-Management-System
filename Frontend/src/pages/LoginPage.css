@@ -1,0 +1,98 @@
+.login-page {
+    display: flex;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    background-color: #002855;
+}
+
+.login-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    width: 50%;
+    height: max-content;
+    height: 100%;
+}
+
+.login-form-container {
+    width: 80%;
+    max-width: 400px;
+    text-align: center;
+}
+
+.login-title {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.login-input-container {
+    margin-bottom: 1rem;
+    text-align: left;
+    width: 100%;
+}
+
+.login-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.login-input {
+    width: 100%; /* Set the width to 100% for consistency */
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box; /* Ensure padding is included in the width */
+}
+
+.login-button {
+    width: 100%; /* Match the width of the input */
+    padding: 0.75rem;
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.login-button:disabled {
+    background-color: #7a7a7a;
+    cursor: not-allowed;
+}
+
+.forgot-password {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.forgot-password-link {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.login-right {
+    flex: 1;
+    position: relative;
+
+}
+
+.login-background-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* filter: blur(5px); */
+    opacity: 0.5;
+}
+
+.login-footer {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    color: white;
+    font-size: 1rem;
+}
