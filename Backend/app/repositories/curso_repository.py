@@ -1,5 +1,5 @@
 from domain.curso import Curso
-from app import db
+from extensions import db
 
 class CursoRepository:
 

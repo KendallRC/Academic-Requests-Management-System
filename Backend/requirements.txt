@@ -2,3 +2,5 @@ flask
 PyMuPDF
 pdfplumber
 flask_sqlalchemy
+python-dotenv
+mysqlclient

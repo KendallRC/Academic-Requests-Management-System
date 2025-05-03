@@ -1,4 +1,4 @@
-from app import db
+from extensions import db
 
 class Curso(db.Model):
     __tablename__ = 'cursos'
@@ -6,3 +6,9 @@ class Curso(db.Model):
     nombre = db.Column(db.String(255), nullable=False)
     estado = db.Column(db.Integer, nullable=False)
 
+    def to_dict(self):
+        return {
+            'codigo': self.codigo,
+            'nombre': self.nombre,
+            'estado': self.estado
+        }

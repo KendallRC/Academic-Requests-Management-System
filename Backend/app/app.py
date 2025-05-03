@@ -1,19 +1,27 @@
+# app/app.py
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
+from extensions import db
 from dotenv import load_dotenv
 import os
 
-# Cargar las variables de entorno desde el archivo .env
 load_dotenv()
 
-app = Flask(__name__)
-app.config.from_object('config.Config')  # Cargar la configuración desde config.py
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object('config.Config')
 
-db = SQLAlchemy(app)
+    db.init_app(app)
 
-# Registrar Blueprint (rutas)
-from routes.curso_route import curso_bp
-app.register_blueprint(curso_bp)
+    # 🔹 Importar y registrar Blueprints
+    from routes.curso_route import curso_bp
+    app.register_blueprint(curso_bp)  # o sin prefix si no querés
+
+    with app.app_context():
+        db.create_all()
+
+    return app
+
+app = create_app()
 
 if __name__ == '__main__':
     app.run(debug=True)
