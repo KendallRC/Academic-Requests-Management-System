@@ -1,5 +1,7 @@
 import { React, useState } from 'react';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import image from '../assets/aerea_tec.jpg';
+import logo from '../assets/logoTEC.png';
 import { useMediaQuery } from 'react-responsive';
 import { useAuth } from '../contexts/authcontext/Index';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,6 +14,7 @@ const LoginPage = () => {
     const [isSigningIn, setIsSigningIn] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const isTabletOrMobile = useMediaQuery({ query: '(max-width: 768px)' });
+    const [showPassword, setShowPassword] = useState(false);
 
 
     const doSignInWithEmailAndPassword = async (email, password) => {   } // TODO
@@ -42,7 +45,8 @@ const LoginPage = () => {
                     <h1 className="login-title">Iniciar Sesión</h1>
                     <form onSubmit={onSubmit} className="login-form">
                         <div className="login-input-container">
-                            <label className="login-label">Correo @estudiantec.cr / @itcr.ac.cr</label>
+                            {//<label className="login-label">Correo @estudiantec.cr / @itcr.ac.cr</label>
+                            }
                             <input
                                 type="email"
                                 autoComplete="email"
@@ -50,18 +54,29 @@ const LoginPage = () => {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className="login-input"
+                                placeholder="Correo @estudiantec.cr / @itcr.ac.cr"
                             />
                         </div>
-                        <div className="login-input-container">
-                            <label className="login-label">Contraseña</label>
+                        <div className="login-input-container password-container">
+                            {//<label className="login-label">Contraseña</label>
+                            }
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 autoComplete="current-password"
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 className="login-input"
+                                placeholder="Contraseña"
                             />
+                            <button
+                                type="button"
+                                className="eye-toggle"
+                                onClick={() => setShowPassword(!showPassword)}
+                                aria-label="Mostrar u ocultar contraseña"
+                            >
+                                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                            </button>
                         </div>
                         {errorMessage && <span className="login-error">{errorMessage}</span>}
                         <button type="submit" disabled={isSigningIn} className="login-button">
@@ -77,9 +92,7 @@ const LoginPage = () => {
             </div>
             <div className="login-right">
                 <img src={image} alt="TEC Campus" className="login-background-image" />
-                <div className="login-footer">
-                    <p>TEC | Tecnológico de Costa Rica</p>
-                </div>
+                <img src={logo} alt="Logo del Tecnológico de Costa Rica" className="login-footer" />
             </div>
         </div>
     );
