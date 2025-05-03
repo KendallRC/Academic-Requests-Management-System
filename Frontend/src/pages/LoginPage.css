@@ -48,7 +48,6 @@
     padding: 0.5rem 0.5rem 0.5rem 0;
     border: none;
     border-bottom: 2px solid #ccc; /* Solo línea inferior */
-    border-radius: 0;
     font-size: 1.1rem;
     box-sizing: border-box;
 }
