@@ -19,7 +19,9 @@ const renderWithHeader = (Component) => (
       <Header className="sticky-top" />
       <div className="container">
         <Menu />
-        <Component />
+        <div className="app-content">
+          <Component />
+        </div>
       </div>
   </div>
 );
