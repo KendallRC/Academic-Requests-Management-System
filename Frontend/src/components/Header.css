@@ -2,12 +2,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #002855;
+    background-color: var(--azulTEC);
     color: white;
-    padding: 0 20px;
-    height: 60px; 
+    padding: 2rem;
+    height: 80px;
     width: 100%;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
     box-sizing: border-box;
 }
 
@@ -17,23 +16,21 @@
 }
 
 .header-logo {
-    font-size: 1.2rem;
-    font-weight: bold;
-    margin: 0;
+    width: 140px;
 }
 
 .header-right {
     display: flex;
     align-items: center;
-    gap: 15px; 
+    gap: 15px;
 }
 
 .header-icon {
-    font-size: 1.5rem; /* Icon size */
+    font-size: 1.75rem; /* Icon size */
     cursor: pointer;
     transition: color 0.3s ease;
 }
 
 .header-icon:hover {
-    color: #ff4d4d; /* Highlight color on hover */
+    color: #72adf0; /* Highlight color on hover */
 }
