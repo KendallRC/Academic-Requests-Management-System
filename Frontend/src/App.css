@@ -4,6 +4,7 @@
   height: inherit;
   width: 100%;
   margin: 0;
+  padding: 0;
 }
 
 .container {
@@ -15,4 +16,19 @@
 
 .app-content {
   padding-left: 40px;
+}
+
+.dashboard-info, .dashboard-chart {
+  border: 1px solid red;
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .app-content {
+    padding-left: 0;
+    padding-top: 40px;
+  }
 }

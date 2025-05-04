@@ -34,3 +34,17 @@
 .header-icon:hover {
     color: #72adf0; /* Highlight color on hover */
 }
+
+@media (max-width: 768px) {
+    .header-container {
+        height: 60px;
+    }
+
+    .header-logo {
+        width: 120px;
+    }
+
+    .header-icon {
+        font-size: 1.25rem; /* Icon size */
+    }
+}

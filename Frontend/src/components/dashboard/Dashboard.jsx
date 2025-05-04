@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import './dashboard.css';
 import { Pie } from 'react-chartjs-2';
 import 'chart.js/auto';
@@ -26,6 +26,32 @@ const Dashboard = () => {
         ],
     };
 
+    // Referencias a los gráficos
+    const chartRefs = {
+        chartReviewed: useRef(null),
+        chartRequirements: useRef(null),
+    };
+
+    // Redibujar los gráficos cuando la ventana cambie de tamaño
+    useEffect(() => {
+        const handleResize = () => {
+            if (chartRefs.chartReviewed.current) {
+                chartRefs.chartReviewed.current.chartInstance.resize();
+            }
+            if (chartRefs.chartRequirements.current) {
+                chartRefs.chartRequirements.current.chartInstance.resize();
+            }
+        };
+
+        // Evento de resize
+        window.addEventListener('resize', handleResize);
+
+        // Limpiar el evento al desmontar el componente
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+
     return (
         <div className="dashboard-container">
             <div className="dashboard-header">
@@ -41,11 +67,11 @@ const Dashboard = () => {
             <div className="dashboard-charts">
                 <div className="dashboard-chart">
                     <h3>Porcentaje de anteproyectos revisados</h3>
-                    <Pie data={dataReviewed} />
+                    <Pie ref={chartRefs.chartReviewed} className="chart-canvas" data={dataReviewed} />
                 </div>
                 <div className="dashboard-chart">
                     <h3>Anteproyectos que requieren de algún levantamiento de requisitos</h3>
-                    <Pie data={dataRequirements} />
+                    <Pie ref={chartRefs.chartRequirements} className="chart-canvas" data={dataRequirements} />
                 </div>
             </div>
         </div>
