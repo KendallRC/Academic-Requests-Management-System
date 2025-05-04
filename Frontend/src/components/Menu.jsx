@@ -1,6 +1,5 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaHome, FaUsers, FaBook, FaBriefcase } from 'react-icons/fa'; // Import icons
 import './Menu.css';
 
 const Menu = () => {
@@ -15,7 +14,7 @@ const Menu = () => {
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
                         >
-                            <FaHome className="menu-icon" /> Inicio
+                            Dashboard
                         </NavLink>
                     </li>
                     <li>
@@ -25,7 +24,7 @@ const Menu = () => {
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
                         >
-                            <FaUsers className="menu-icon" /> Inclusiones
+                            Inclusiones
                         </NavLink>
                     </li>
                     <li>
@@ -35,7 +34,7 @@ const Menu = () => {
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
                         >
-                            <FaBook className="menu-icon" /> Levantamientos
+                            Levantamientos
                         </NavLink>
                     </li>
                     <li>
@@ -45,7 +44,7 @@ const Menu = () => {
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
                         >
-                            <FaBriefcase  className="menu-icon" /> Anteproyectos
+                            Anteproyectos
                         </NavLink>
                     </li>
                 </ul>

@@ -3,7 +3,7 @@ import './Header.css';
 import { MdOutlineNotifications } from "react-icons/md";
 import { PiUserCircle } from "react-icons/pi";
 import { LuLogOut } from "react-icons/lu";
-import logo from '../assets/logoTEC.png';
+import logo from '../assets/logoTEC.svg';
 
 const Header = () => {
     return (

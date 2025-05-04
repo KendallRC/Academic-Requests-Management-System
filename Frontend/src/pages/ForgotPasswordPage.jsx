@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import logo from '../assets/logoTEC.png';
+import logo from '../assets/logoTEC.svg';
 // import { doSendPasswordResetEmail } from '../firebase/auth'; // Adjust the import path as necessary
 import { useMediaQuery } from 'react-responsive';
 import { Link, useNavigate } from 'react-router-dom';

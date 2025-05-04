@@ -1,7 +1,7 @@
 import { React, useState } from 'react';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import image from '../assets/aerea_tec.jpg';
-import logo from '../assets/logoTEC.png';
+import logo from '../assets/logoTEC.svg';
 import { useMediaQuery } from 'react-responsive';
 import { useAuth } from '../contexts/authcontext/Index';
 import { Link, useNavigate } from 'react-router-dom';
