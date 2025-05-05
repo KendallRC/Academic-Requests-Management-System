@@ -16,7 +16,7 @@ import Perfil from './components/perfil/Perfil'
 
 
 const renderWithHeader = (Component) => (
-  <div>
+  <>
       <Header className="sticky-top" />
       <div className="container">
         <Menu />
@@ -24,7 +24,7 @@ const renderWithHeader = (Component) => (
           <Component />
         </div>
       </div>
-  </div>
+  </>
 );
 
 function App() {
@@ -34,7 +34,7 @@ function App() {
       <>
         
       <Routes>
-        <Route path="/" element={<Navigate to={"/login"} />} />
+        <Route path="/" element={<Navigate to={"/login"} replace/>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
         <Route path="/resetpassword" element={<ResetPasswordPage />} />
