@@ -59,7 +59,7 @@
         width: 100%;
     }
     .menu-link {
-        font-size: 0.8rem;
+        font-size: 12px;
         padding: 0.5rem 0.75rem 0.5rem 0rem; /* Add padding for clickable area */
         width: 100%; /* Ensure the link spans the full width */
     }
