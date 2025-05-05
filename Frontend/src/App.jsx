@@ -12,6 +12,7 @@ import Levantamiento from './components/levantamiento/Levantamiento'
 import Inclusion from './components/inclusion/Inclusion'
 import PrivateRoute from './contexts/authcontext/PrivateRoute'
 import Anteproyecto from './components/anteproyectos/Anteproyecto'
+import Perfil from './components/perfil/Perfil'
 
 
 const renderWithHeader = (Component) => (
@@ -66,6 +67,14 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(Anteproyecto)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/perfil"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Perfil)
             // </PrivateRoute>
           }
         />

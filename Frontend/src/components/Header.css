@@ -25,6 +25,13 @@
     gap: 15px;
 }
 
+.header-icon-link {
+    color: inherit;            /* Mantiene el color original (white) */
+    text-decoration: none;     /* Quita el subrayado */
+    display: flex;             /* Asegura que se alinee como los demás iconos */
+    align-items: center;
+}
+
 .header-icon {
     font-size: 1.75rem; /* Icon size */
     cursor: pointer;
@@ -37,7 +44,13 @@
 
 @media (max-width: 768px) {
     .header-container {
-        height: 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--azulTEC);
+        color: white;
+        padding: 2rem;
+        height: 80px;
     }
 
     .header-logo {

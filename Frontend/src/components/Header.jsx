@@ -4,6 +4,7 @@ import { MdOutlineNotifications } from "react-icons/md";
 import { PiUserCircle } from "react-icons/pi";
 import { LuLogOut } from "react-icons/lu";
 import logo from '../assets/logoTEC.svg';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Header = () => {
     return (
@@ -13,7 +14,9 @@ const Header = () => {
             </div>
             <div className="header-right">
                 <MdOutlineNotifications className="header-icon" />
-                <PiUserCircle className="header-icon" />
+                <Link to={'/perfil'} className="header-icon-link">
+                    <PiUserCircle className="header-icon" />
+                </Link>
                 <LuLogOut className="header-icon" />
             </div>
         </header>
