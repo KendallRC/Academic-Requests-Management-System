@@ -1,7 +1,7 @@
-from Backend.app.domain.cursos_levantamiento import CursosLevantamiento
+from Backend.app.domain.curso import CursosLevantamiento
 from extensions import db
 
-class CursoRepository:
+class CursosLevantamientoRepository:
 
     @staticmethod
     def create(curso_matricular, curso_levantar, tipo):
