@@ -39,17 +39,27 @@ CREATE TABLE tipo_solicitudes (
     descripcion VARCHAR(255)
 );
 
+CREATE TABLE recepciÃ³n_solicitudes (
+  semestre INT, 
+  anho YEAR,
+  fecha_inicial DATE,
+  fecha_final DATE,
+  estado BOOLEAN,
+  PRIMARY KEY (anho, semestre)
+);
+
 CREATE TABLE solicitudes (
     id INT PRIMARY KEY,
     tipo INT,
     estado INT,
     estudiante VARCHAR(20),
-    anho int,
+    anho YEAR,
 	semestre int,
     retroalimentacion VARCHAR(255),
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
-    FOREIGN KEY (estudiante) REFERENCES usuarios(carne)
+    FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (anho, semestre) REFERENCES recepciÃ³n_solicitudes(anho, semestre)
 );
 
 CREATE TABLE cursos (
@@ -113,6 +123,9 @@ CREATE TABLE anteproyectos (
     FOREIGN KEY (estado) REFERENCES estado_anteproyectos(id)
 );
 
+
+
+
 ----------------------------------------------------------------------INSERTS
 USE PIS;
 
@@ -127,7 +140,7 @@ INSERT INTO permisos (id, descripcion) VALUES
 (2, 'Crear solicitudes'),
 (3, 'Aprobar solicitudes');
 
--- Relación roles-permisos
+-- Relaciï¿½n roles-permisos
 INSERT INTO roles_permisos (rol, permiso) VALUES 
 (1, 1),
 (1, 2),
@@ -137,9 +150,9 @@ INSERT INTO roles_permisos (rol, permiso) VALUES
 
 -- Usuarios
 INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
-('20220001', 'Ana', 'Pérez', 'ana.perez@example.com', '1234', 2),
-('20220002', 'Luis', 'Gómez', 'luis.gomez@example.com', 'abcd', 2),
-('admin1', 'Carlos', 'Ramírez', 'carlos.ramirez@example.com', 'adminpass', 1);
+('20220001', 'Ana', 'Pï¿½rez', 'ana.perez@example.com', '1234', 2),
+('20220002', 'Luis', 'Gï¿½mez', 'luis.gomez@example.com', 'abcd', 2),
+('admin1', 'Carlos', 'Ramï¿½rez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
 -- Estado de solicitudes
 INSERT INTO estado_solicitudes (id, descripcion) VALUES 
@@ -150,7 +163,11 @@ INSERT INTO estado_solicitudes (id, descripcion) VALUES
 -- Tipo de solicitudes
 INSERT INTO tipo_solicitudes (id, descripcion) VALUES 
 (1, 'Levantamiento'),
-(2, 'Inclusión');
+(2, 'Inclusiï¿½n');
+
+INSERT INTO recepciÃ³n_solicitudes(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
+(1,2025, NULL, NULL, FALSE),
+(2, 2025, NULL, NULL, FALSE);
 
 -- Solicitudes
 INSERT INTO solicitudes (id, tipo, estado, estudiante, anho ,semestre, retroalimentacion) VALUES 
@@ -159,8 +176,8 @@ INSERT INTO solicitudes (id, tipo, estado, estudiante, anho ,semestre, retroalim
 
 -- Cursos
 INSERT INTO cursos (codigo, nombre, estado) VALUES 
-('INF101', 'Introducción a la Informática', 1),
-('MAT201', 'Matemática Discreta', 1),
+('INF101', 'Introducciï¿½n a la Informï¿½tica', 1),
+('MAT201', 'Matemï¿½tica Discreta', 1),
 ('BD301', 'Bases de Datos', 1);
 
 -- Tipo de cursos
@@ -183,13 +200,13 @@ INSERT INTO grupos (codigo, numero, cupos) VALUES
 ('MAT201', 1, 25),
 ('BD301', 1, 20);
 
--- Solicitudes inclusión,
+-- Solicitudes inclusiï¿½n,
 INSERT INTO solicitudes_inclusion (id, solicitud, curso,grupo_numero) VALUES 
 (1, 2, 'INF101', 1);
 
 -- Estado de anteproyectos
 INSERT INTO estado_anteproyectos (id, descripcion) VALUES 
-(1, 'En revisión'),
+(1, 'En revisiï¿½n'),
 (2, 'Aprobado');
 
 -- Anteproyectos
