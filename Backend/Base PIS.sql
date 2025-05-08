@@ -182,8 +182,8 @@ INSERT INTO cursos (codigo, nombre, estado) VALUES
 
 -- Tipo de cursos
 INSERT INTO tipo_cursos (id, tipo) VALUES 
-(1, 'Requisito'),
-(2, 'Correquisito');
+(1, 'Indispensable'),
+(2, 'Levantable');
 
 -- Cursos levantamiento
 INSERT INTO cursos_levantamiento (curso_matricular, curso_levantar, tipo) VALUES 

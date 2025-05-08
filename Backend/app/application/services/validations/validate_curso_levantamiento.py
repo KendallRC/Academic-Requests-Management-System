@@ -1,13 +1,11 @@
 from repositories.curso_repository import CursoRepository
 from application.dtos.curso_dto import CursoDTO
 
-def validate_curso_levantamiento(codigo):
-    # Llamar al repositorio para obtener el curso
-    curso = CursoRepository.get_codigo_curso(codigo)
+def validate_curso_levantamiento(codigo_curso_matricular, codigo_curso_levantar):
+    # Llamar al repositorio para obtener el tipo del curso
+    tipo_curso_levantar = CursoRepository.get_tipo_curso_levantar(codigo_curso_matricular, codigo_curso_levantar)
     
-    if curso:
-        curso = CursoDTO(curso)
-        # Usamos el método todict() del modelo para convertir el objeto a un diccionario
-        return curso.to_dict()  # Devuelve el diccionario con los datos del curso
+    if(tipo_curso_levantar == "levantable"): # levantable o indispensable
+        return True
     
-    return None
+    return False

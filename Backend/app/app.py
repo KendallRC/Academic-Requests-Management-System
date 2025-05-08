@@ -14,7 +14,7 @@ def create_app():
 
     # 🔹 Importar y registrar Blueprints
     from routes.curso_route import curso_bp
-    app.register_blueprint(curso_bp)  # o sin prefix si no querés
+    app.register_blueprint(curso_bp) 
 
     with app.app_context():
         db.create_all()
