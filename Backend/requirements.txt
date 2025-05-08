@@ -4,3 +4,5 @@ pdfplumber
 flask_sqlalchemy
 python-dotenv
 mysqlclient
+pandas
+openpyxl
