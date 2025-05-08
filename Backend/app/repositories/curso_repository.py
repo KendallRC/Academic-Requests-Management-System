@@ -1,4 +1,4 @@
-from Backend.app.domain.curso import CursosLevantamiento
+from domain.curso import CursosLevantamiento
 from extensions import db
 
 class CursosLevantamientoRepository:
