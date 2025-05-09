@@ -84,12 +84,12 @@ CREATE TABLE cursos_levantamiento (
 );
 
 CREATE TABLE solicitudes_levantamiento (
-    id INT PRIMARY KEY,
     solicitud INT,
     curso_matricular VARCHAR(255),
     curso_levantar VARCHAR(255),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
-    FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar)
+    FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
+    PRIMARY KEY (solicitud, curso_matricular, curso_levantar)
 );
 
 CREATE TABLE grupos (
