@@ -16,6 +16,9 @@ def create_app():
     from routes.curso_route import curso_bp
     app.register_blueprint(curso_bp) 
 
+    from routes.usuario_route import usuario_bp
+    app.register_blueprint(usuario_bp)
+
     with app.app_context():
         db.create_all()
 
