@@ -13,8 +13,8 @@ def create_app():
     db.init_app(app)
 
     # 🔹 Importar y registrar Blueprints
-    from routes.curso_route import curso_bp
-    app.register_blueprint(curso_bp) 
+    from routes.prueba_route import prueba_bp
+    app.register_blueprint(prueba_bp) 
 
     with app.app_context():
         db.create_all()

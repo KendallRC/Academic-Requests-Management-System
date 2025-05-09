@@ -6,6 +6,7 @@ def get_cursos_notas():
     pdf_path = "2022049438_Registro de notas-Todas las materias.pdf"
 
     # Lista para almacenar las materias extraídas
+    resultados = {}
     cursos = []
 
     # Abrir y leer el PDF
@@ -17,6 +18,9 @@ def get_cursos_notas():
                 # Buscar líneas que contengan materias
                 for line in text.split("\n"):
                     
+                    if "Carné" in line:
+                        resultados["carné"] = line[-10:]
+                  
                     parts = line.split(" ")  # Separar por espacios
                 
                     #######################  CASO 1 ########################
@@ -45,14 +49,14 @@ def get_cursos_notas():
                         curso = curso.split("-")[0]
                         cursos.append((estado, nota, curso, codigo_curso))
 
-                        
+
+    resultados["cursos"] = cursos
+               
     # Mostrar las materias extraídas
-    for estado, nota, curso, codigo_curso in cursos:
+    for estado, nota, curso, codigo_curso in resultados["cursos"]:
         print(f"{estado} {nota} {curso} {codigo_curso}")
         
-    return cursos
+    return resultados
 
-    
-        
     
 get_cursos_notas()

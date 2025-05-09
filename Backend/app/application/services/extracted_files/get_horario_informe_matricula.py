@@ -11,12 +11,28 @@ def read_horario():
         texto = ""
         for pagina in pdf:  # Iterar sobre todas las páginas
             texto += pagina.get_text("text") + "\n"
-
+    
+    
+    resultados = {}
+    
+    
+    carné = re.search(r'Carrera\s*(\d{10})', texto, re.DOTALL).group(1)
+    resultados["carné"] = carné
+    
+    semestre_año = re.search(r'SEMESTRE\s*(\d+)\s*(\d{4})', texto)
+    semestre = semestre_año.group(1)
+    año = semestre_año.group(2)
+    
+    resultados["semestre"] = semestre
+    resultados["año"] = año
+    
+            
     # Expresión regular para extraer el contenido entre "Horario" y "Simbología"
     match = re.search(r'Horario(.*?)Simbología', texto, re.DOTALL)
 
     if match:
         contenido_extraido = match.group(1).strip()
+        
     else:
         print("No se encontró la sección deseada.")
         
@@ -46,8 +62,10 @@ def read_horario():
             subhorario[0] = dias_semana[subhorario[0]]
             horarios_final.append(subhorario)
 
-    print(horarios_final)
+    resultados["horario"] = horarios_final
     
-    return horarios_final
+    print(resultados)
+ 
+    return resultados
         
-
+read_horario()

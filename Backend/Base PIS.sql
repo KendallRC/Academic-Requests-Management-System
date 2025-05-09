@@ -31,12 +31,12 @@ CREATE TABLE usuarios (
 
 CREATE TABLE estado_solicitudes (
     id INT PRIMARY KEY,
-    descripcion VARCHAR(255)
+    nombre VARCHAR(255)
 );
 
 CREATE TABLE tipo_solicitudes (
     id INT PRIMARY KEY,
-    descripcion VARCHAR(255)
+    nombre VARCHAR(255)
 );
 
 CREATE TABLE recepción_solicitudes (
@@ -51,7 +51,7 @@ CREATE TABLE recepción_solicitudes (
 CREATE TABLE solicitudes (
     id INT PRIMARY KEY,
     tipo INT,
-    estudiante VARCHAR(20),
+    carné_estudiante VARCHAR(20),
     estado INT,
     anho YEAR,
 	semestre int,
@@ -95,9 +95,11 @@ CREATE TABLE solicitudes_levantamiento (
 );
 
 CREATE TABLE grupos (
-    codigo VARCHAR(255),
+    codigo_curso VARCHAR(255),
     numero INT,
     cupos INT,
+    hora_inicio time,
+    hora_salida time,
     PRIMARY KEY (codigo, numero),
     FOREIGN KEY (codigo) REFERENCES cursos(codigo)
 );
@@ -106,9 +108,8 @@ CREATE TABLE solicitudes_inclusion (
     id INT PRIMARY KEY,
     solicitud INT,
     curso VARCHAR(255),
-    grupo_numero INT,
+    numero_grupo INT,
     levantamiento boolean,
-    estado INT,
 	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),

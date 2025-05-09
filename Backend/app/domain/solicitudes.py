@@ -1,4 +1,17 @@
 from extensions import db
+from sqlalchemy import ForeignKeyConstraint
+
+class Solicitudes(db.Model):
+    __tablename__ = 'solicitudes'
+
+    id = db.Column(db.Integer, primary_key=True)
+    tipo = db.Column(db.Integer, db.ForeignKey('tipo_solicitudes.id'))
+    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
+    estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
+    anho = db.Column(db.Integer, primary_key=True)
+    semestre = db.Column(db.Integer, primary_key=True)
+    retroalimentacion = db.Column(db.String(255))
+    
 
 class SolicitudesLevantamiento(db.Model):
     __tablename__ = 'solicitudes_levantamiento'
@@ -7,3 +20,25 @@ class SolicitudesLevantamiento(db.Model):
                                  primary_key=True)
     curso_levantar = db.Column(db.String(255), db.ForeignKey('cursos_levantamiento.curso_levantar'), 
                                primary_key=True)
+    
+class SolicitudesInclusion(db.Model):
+    __tablename__ = 'solicitudes_inclusion'
+    id = db.Column(db.Integer, primary_key=True)
+    solicitud = db.Column(db.Integer, db.ForeignKey('solicitudes.id'))
+    curso = db.Column(db.String(255), db.ForeignKey('cursos.codigo'), 
+                                 primary_key=True)
+    numero_grupo = db.Column(db.Integer)
+    levantamiento = db.Column(db.Boolean)
+    
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ['curso', 'numero_grupo'],
+            ['grupos.codigo', 'grupos.numero']
+        ),
+    )
+    
+class EstadoSolicitudes(db.Model):
+    __tablename__ = 'estado_solicitudes'
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(255))
+  
