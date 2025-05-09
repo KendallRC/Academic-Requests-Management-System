@@ -2,12 +2,12 @@ create database PIS
 USE PIS
 
 CREATE TABLE roles (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     descripcion VARCHAR(255)
 );
 
 CREATE TABLE permisos (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT, 
     descripcion VARCHAR(255)
 );
 
@@ -30,12 +30,12 @@ CREATE TABLE usuarios (
 );
 
 CREATE TABLE estado_solicitudes (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(255)
 );
 
 CREATE TABLE tipo_solicitudes (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     nombre VARCHAR(255)
 );
 
@@ -49,7 +49,7 @@ CREATE TABLE recepción_solicitudes (
 );
 
 CREATE TABLE solicitudes (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     tipo INT,
     carné_estudiante VARCHAR(20),
     estado INT,
@@ -58,7 +58,7 @@ CREATE TABLE solicitudes (
     retroalimentacion VARCHAR(255),
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
-    FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (carné_estudiante) REFERENCES usuarios(carne),
     FOREIGN KEY (anho, semestre) REFERENCES recepción_solicitudes(anho, semestre)
 );
 
@@ -69,7 +69,7 @@ CREATE TABLE cursos (
 );
 
 CREATE TABLE tipo_cursos (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     tipo VARCHAR(255)
 );
 
@@ -100,25 +100,41 @@ CREATE TABLE grupos (
     cupos INT,
     hora_inicio time,
     hora_salida time,
-    PRIMARY KEY (codigo, numero),
-    FOREIGN KEY (codigo) REFERENCES cursos(codigo)
+    PRIMARY KEY (codigo_curso, numero),
+    FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo)
 );
 
+CREATE TABLE horarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    dia VARCHAR(20) NOT NULL,          -- Ej: 'Lunes', 'Martes', etc.
+    hora_entrada TIME NOT NULL,
+    hora_salida TIME NOT NULL
+);
+
+CREATE TABLE horarios_grupos (
+
+	codigo_curso VARCHAR(255),
+    numero_grupo INT,
+    id_horario INT,
+    FOREIGN KEY (codigo_curso, numero_grupo) REFERENCES grupos(codigo_curso, numero),
+    FOREIGN KEY (id_horario) REFERENCES horarios(id)
+
+)
+
 CREATE TABLE solicitudes_inclusion (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     solicitud INT,
     curso VARCHAR(255),
     numero_grupo INT,
     levantamiento boolean,
-	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),
-	FOREIGN KEY (curso, grupo_numero) REFERENCES grupos(codigo, numero)
+	FOREIGN KEY (curso, numero_grupo) REFERENCES grupos(codigo_curso, numero)
 );
 
 
 CREATE TABLE estado_anteproyectos (
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     descripcion VARCHAR(255)
 );
 
@@ -136,15 +152,15 @@ CREATE TABLE anteproyectos (
 USE PIS;
 
 -- Roles
-INSERT INTO roles (id, descripcion) VALUES 
-(1, 'Administrador'),
-(2, 'Estudiante');
+INSERT INTO roles (descripcion) VALUES 
+('Administrador'),
+('Estudiante');
 
 -- Permisos
-INSERT INTO permisos (id, descripcion) VALUES 
-(1, 'Ver solicitudes'),
-(2, 'Crear solicitudes'),
-(3, 'Aprobar solicitudes');
+INSERT INTO permisos (descripcion) VALUES 
+('Ver solicitudes'),
+('Crear solicitudes'),
+('Aprobar solicitudes');
 
 -- Relaci�n roles-permisos
 INSERT INTO roles_permisos (rol, permiso) VALUES 
@@ -161,24 +177,24 @@ INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES
 ('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
 -- Estado de solicitudes
-INSERT INTO estado_solicitudes (id, descripcion) VALUES 
-(1, 'Pendiente'),
-(2, 'Aprobada'),
-(3, 'Rechazada');
+INSERT INTO estado_solicitudes (nombre) VALUES 
+('Pendiente'),
+('Aprobada'),
+('Rechazada');
 
 -- Tipo de solicitudes
-INSERT INTO tipo_solicitudes (id, descripcion) VALUES 
-(1, 'Levantamiento'),
-(2, 'Inclusi�n');
+INSERT INTO tipo_solicitudes (nombre) VALUES 
+('Levantamiento'),
+('Inclusi�n');
 
 INSERT INTO recepción_solicitudes(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),
 (2, 2025, NULL, NULL, FALSE);
 
 -- Solicitudes
-INSERT INTO solicitudes (id, tipo, estado, estudiante, anho ,semestre, retroalimentacion) VALUES 
-(1, 1, 1, '20220001',2025,2, NULL),
-(2, 2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
+INSERT INTO solicitudes (tipo, estado, carné_estudiante, anho ,semestre, retroalimentacion) VALUES 
+(1, 1, '20220001',2025,2, NULL),
+(2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
 
 -- Cursos
 INSERT INTO cursos (codigo, nombre, estado) VALUES 
@@ -187,9 +203,9 @@ INSERT INTO cursos (codigo, nombre, estado) VALUES
 ('BD301', 'Bases de Datos', 1);
 
 -- Tipo de cursos
-INSERT INTO tipo_cursos (id, tipo) VALUES 
-(1, 'Indispensable'),
-(2, 'Levantable');
+INSERT INTO tipo_cursos (tipo) VALUES 
+('Indispensable'),
+('Levantable');
 
 -- Cursos levantamiento
 INSERT INTO cursos_levantamiento (curso_matricular, curso_levantar, tipo) VALUES 
@@ -201,19 +217,19 @@ INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levant
 (1, 'BD301', 'MAT201');
 
 -- Grupos
-INSERT INTO grupos (codigo, numero, cupos) VALUES 
+INSERT INTO grupos (codigo_curso, numero, cupos) VALUES 
 ('INF101', 1, 30),
 ('MAT201', 1, 25),
 ('BD301', 1, 20);
 
 -- Solicitudes inclusi�n,
-INSERT INTO solicitudes_inclusion (id, solicitud, curso,grupo_numero) VALUES 
-(1, 2, 'INF101', 1);
+INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo) VALUES 
+(2, 'INF101', 1);
 
 -- Estado de anteproyectos
-INSERT INTO estado_anteproyectos (id, descripcion) VALUES 
-(1, 'En revisi�n'),
-(2, 'Aprobado');
+INSERT INTO estado_anteproyectos (descripcion) VALUES 
+('En revisi�n'),
+('Aprobado');
 
 -- Anteproyectos
 INSERT INTO anteproyectos (carne_estudiante, estado) VALUES 
