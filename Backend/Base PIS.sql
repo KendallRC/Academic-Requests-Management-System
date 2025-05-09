@@ -52,6 +52,7 @@ CREATE TABLE solicitudes (
     id INT PRIMARY KEY,
     tipo INT,
     estudiante VARCHAR(20),
+    estado VARCHAR(255),
     anho YEAR,
 	semestre int,
     retroalimentacion VARCHAR(255),

@@ -6,14 +6,19 @@ def approve_levantamiento_requests(id_solicitud, curso_matricular, curso_levanta
     
     solicitudes = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(id_solicitud)
     
-    if(validate_curso_levantable(curso_matricular, curso_levantar) == False):
-        return False
+    for solicitud in solicitudes:
+        
+        curso_matricular = solicitud.curso_matricular
+        curso_levantar = solicitud.curso_levantar
     
-    if (validate_aprobado_nota_50(curso_matricular, curso_levantar) == False):
-        return False
-    
-    if (validate_estado_curso(curso_matricular, curso_levantar) == False):
-        return False
+        if(validate_curso_levantable(curso_matricular, curso_levantar) == False):
+            return False
+        
+        if (validate_aprobado_nota_50(curso_matricular, curso_levantar) == False):
+            return False
+        
+        if (validate_estado_curso(curso_matricular, curso_levantar) == False):
+            return False
     
     
     # La solicitud de levantamiento cumple con todo lo necesario
