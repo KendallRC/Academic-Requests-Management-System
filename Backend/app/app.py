@@ -16,6 +16,9 @@ def create_app():
     from routes.prueba_route import prueba_bp
     app.register_blueprint(prueba_bp) 
 
+    from routes.usuario_route import usuario_bp
+    app.register_blueprint(usuario_bp)
+
     with app.app_context():
         db.create_all()
 

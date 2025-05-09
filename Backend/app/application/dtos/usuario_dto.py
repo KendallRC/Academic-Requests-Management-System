@@ -1,12 +1,11 @@
 class UsuarioDTO:
-    def __init__(self, carne: str, nombre: str, apellido: str, email: str, rol: str, contrasena: str):
-        
-        self.carne = carne
-        self.nombre = nombre
-        self.apellido = apellido
-        self.email = email
-        self.rol = rol
-        self.contrasena = contrasena
+    def __init__(self, usuario):
+        self.carne = usuario.carne
+        self.nombre = usuario.nombre
+        self.apellido = usuario.apellido
+        self.email = usuario.email
+        self.rol = usuario.rol
+        self.contrasena = usuario.contrasena
 
     def to_dict(self):
         return {
