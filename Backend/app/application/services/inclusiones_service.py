@@ -1,4 +1,4 @@
-from services.extracted_files import get_horario_informe_matricula
+from application.services.extracted_files.get_horario_informe_matricula import get_horario
 from repositories.solicitudes_repository import (SolicitudesInclusionRepository, 
                                                  SolicitudesLevantamientoRepository,
                                                  SolicitudesRepository)
@@ -8,7 +8,7 @@ class InclusionesService():
     
     def __init__(self, id_solicitud):
         
-        self.datos_estudiante = get_horario_informe_matricula()
+        self.datos_estudiante = get_horario()
         self.id_solicitud = id_solicitud
         self.grupo = 0
 
@@ -25,14 +25,16 @@ class InclusionesService():
             
                 
         curso = solicitud_inclusion.curso
-        grupo = solicitud_inclusion.grupo
-        
-        if not self.validate_cupos(curso, grupo):
+        grupo = solicitud_inclusion.numero_grupo
+       
+        if not self._validate_cupos(curso, grupo):
             return False
         
         
-        self._validate_choque_horario
+        if not self._validate_choque_horario(curso, grupo):
+            return False
         
+        return True
         
     def _validate_cupos(self, codigo_curso, numero_grupo):
         
@@ -46,9 +48,18 @@ class InclusionesService():
 
     def _validate_choque_horario(self, codigo_curso, numero_grupo):
         
-        horario_estudiante = self.datos_estudiante["horario"]
+        horario_estudiante = self.datos_estudiante['horario']
         
         horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
+        
+        for horario_e in horario_estudiante:
+            
+            for horario_g in horario_grupo:
+               
+                if(horario_e["dia"] == horario_g["dia"]
+                   and horario_e["hora_inicio"] == horario_g["hora_inicio"][:-3]
+                   and horario_e["hora_salida"] == horario_g["hora_salida"][:-3]):
+                    return False
         
         return True
 

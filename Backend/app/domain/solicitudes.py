@@ -23,8 +23,7 @@ class SolicitudesLevantamiento(db.Model):
     
 class SolicitudesInclusion(db.Model):
     __tablename__ = 'solicitudes_inclusion'
-    id = db.Column(db.Integer, primary_key=True)
-    solicitud = db.Column(db.Integer, db.ForeignKey('solicitudes.id'))
+    solicitud = db.Column(db.Integer, db.ForeignKey('solicitudes.id'), primary_key=True)
     curso = db.Column(db.String(255), db.ForeignKey('cursos.codigo'), 
                                  primary_key=True)
     numero_grupo = db.Column(db.Integer)
@@ -36,6 +35,8 @@ class SolicitudesInclusion(db.Model):
             ['grupos.codigo', 'grupos.numero']
         ),
     )
+    
+    
     
 class EstadoSolicitudes(db.Model):
     __tablename__ = 'estado_solicitudes'

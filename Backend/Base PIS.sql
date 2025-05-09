@@ -91,7 +91,7 @@ CREATE TABLE solicitudes_levantamiento (
 	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
-    PRIMARY KEY (solicitud, curso_matricular, curso_levantar)
+    PRIMARY KEY (solicitud)
 );
 
 CREATE TABLE grupos (
@@ -120,11 +120,10 @@ CREATE TABLE horarios_grupos (
 );
 
 CREATE TABLE solicitudes_inclusion (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    solicitud INT,
+    solicitud INT PRIMARY KEY,
     curso VARCHAR(255),
     numero_grupo INT,
-    levantamiento boolean,
+    levantamiento boolean NOT NULL,
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),
 	FOREIGN KEY (curso, numero_grupo) REFERENCES grupos(codigo_curso, numero)
@@ -192,6 +191,7 @@ INSERT INTO recepción_solicitudes(semestre, anho, fecha_inicial, fecha_final, e
 -- Solicitudes
 INSERT INTO solicitudes (tipo, estado, carné_estudiante, anho ,semestre, retroalimentacion) VALUES 
 (1, 1, '20220001',2025,2, NULL),
+(2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos'),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
 
 -- Cursos
@@ -215,14 +215,17 @@ INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levant
 (1, 'BD301', 'MAT201');
 
 -- Grupos
-INSERT INTO grupos (codigo_curso, numero, cupos) VALUES 
+INSERT INTO grupos (codigo_curso, numero, cupos) VALUES  
 ('INF101', 1, 30),
 ('MAT201', 1, 25),
-('BD301', 1, 20);
+('BD301', 1, 20),
+('BD301', 4, 0);
 
 -- Solicitudes inclusi�n,
-INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo) VALUES 
-(2, 'INF101', 1);
+INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES  ('BD301', 4, 0);
+(2, 'BD301', 1, false),
+(1, 'BD301', 1, false),
+(3, 'BD301', 1, false);
 
 -- Estado de anteproyectos
 INSERT INTO estado_anteproyectos (descripcion) VALUES 
@@ -236,13 +239,18 @@ INSERT INTO anteproyectos (carne_estudiante, estado) VALUES
 
 INSERT INTO horarios (dia, hora_entrada, hora_salida)
 VALUES 
+	('Martes', '01:00:00', '02:50:00'),
     ('Lunes', '08:00:00', '10:00:00'),
     ('Martes', '10:30:00', '12:30:00'),
-    ('Miércoles', '14:00:00', '16:00:00');
+    ('Miércoles', '14:00:00', '16:00:00'),
+    ('Miércoles', '01:00:00', '02:50:00');
 
 
 INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario)
 VALUES 
+	('BD301', 4, 3),
+	('BD301', 1, 5),  -- BD301, grupo 1, horario 1
+	('BD301', 1, 4),  -- BD301, grupo 1, horario 1
 	('BD301', 1, 2),  -- BD301, grupo 1, horario 1
     ('BD301', 1, 1),  -- BD301, grupo 1, horario 1
     ('INF101', 1, 2), -- INF101, grupo 1, horario 2

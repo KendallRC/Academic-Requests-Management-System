@@ -1,10 +1,10 @@
 import fitz  # PyMuPDF
 import re
 
-def read_horario():
+def get_horario():
     
     # Ruta del archivo PDF
-    pdf_path = "informe matricula.pdf"
+    pdf_path = "C://Users//Pc Lenovo//Documents//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//informe matricula.pdf"
 
     # Abrir el PDF
     with fitz.open(pdf_path) as pdf:
@@ -55,17 +55,20 @@ def read_horario():
         'S': 'Sábado',
     }
 
+  
     horarios_final = []
     for horario in horarios:
         for subhorario in horario:
             subhorario = list(subhorario)
-            subhorario[0] = dias_semana[subhorario[0]]
-            horarios_final.append(subhorario)
+            subhorario_dict = {
+                'dia': dias_semana[subhorario[0]],
+                'hora_inicio': subhorario[1],
+                'hora_salida': subhorario[2]
+            }
+            horarios_final.append(subhorario_dict)
 
     resultados["horario"] = horarios_final
     
-    print(resultados)
- 
     return resultados
         
-read_horario()
+get_horario()

@@ -1,18 +1,18 @@
-from services.extracted_files import get_cursos_registro_notas
+from application.services.extracted_files.get_cursos_registro_notas import get_cursos_notas
 from repositories.curso_repository import CursosLevantamientoRepository
 from repositories.solicitudes_repository import SolicitudesLevantamientoRepository, EstadoSolicitudesRepository
 
 
 class LevantamientosService:
     
-    def __init__(self):
+    def __init__(self, id_solicitud):
 
-        self.registro_estudiante = get_cursos_registro_notas()
+        self.registro_estudiante = get_cursos_notas()
+        self.id_solicitud = id_solicitud
         
+    def aprobar_rechazar_solicitud(self):
         
-    def aprobar_rechazar_solicitud(self, id_solicitud):
-        
-        solicitud = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(id_solicitud)
+        solicitud = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(self.id_solicitud)
         
         curso_matricular = solicitud.curso_matricular
         curso_levantar = solicitud.curso_levantar
@@ -21,14 +21,16 @@ class LevantamientosService:
             not self.validate_curso_levantable(curso_matricular, curso_levantar) or
             not self.validate_aprobado_nota_50(curso_matricular, curso_levantar) or
             not self.validate_estado_curso(curso_matricular, curso_levantar) ):
+            
+            
         
-            id_estado = EstadoSolicitudesRepository.get_estado_id_by_name('rechazada').id
-            SolicitudesLevantamientoRepository.update_estado(id_solicitud, id_estado)
+            id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('rechazada').id
+            SolicitudesLevantamientoRepository.update_estado(self.id_solicitud, id_estado)
             return False
         
         
-        id_estado = EstadoSolicitudesRepository.get_estado_id_by_name('aceptada').id
-        SolicitudesLevantamientoRepository.update_estado(id_solicitud, id_estado)
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('aceptada').id
+        SolicitudesLevantamientoRepository.update_estado(self.id_solicitud, id_estado)
         
         # La solicitud de levantamiento cumple con todo lo necesario
         return True
@@ -86,4 +88,5 @@ class LevantamientosService:
         if(tipo_curso_levantar == "levantable"): # levantable o indispensable
             return True
         
+        print("\n\nNO SALE DE ACA \n\n")
         return False

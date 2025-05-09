@@ -3,7 +3,7 @@ import pdfplumber
 def get_cursos_notas():
     
     # Ruta del archivo PDF
-    pdf_path = "2022049438_Registro de notas-Todas las materias.pdf"
+    pdf_path = "C://Users//Pc Lenovo//Documents//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//2022049438_Registro de notas-Todas las materias.pdf"
 
     # Lista para almacenar las materias extraídas
     resultados = {}
@@ -52,10 +52,7 @@ def get_cursos_notas():
 
     resultados["cursos"] = cursos
                
-    # Mostrar las materias extraídas
-    for estado, nota, curso, codigo_curso in resultados["cursos"]:
-        print(f"{estado} {nota} {curso} {codigo_curso}")
-        
+    
     return resultados
 
     

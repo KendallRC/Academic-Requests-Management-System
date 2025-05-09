@@ -69,8 +69,8 @@ class SolicitudesInclusionRepository:
         return SolicitudesInclusion.query.all()
     
     @staticmethod
-    def get_solicitud_filter_by_id(id):
-        return SolicitudesInclusion.query.filter_by(id=id).first()
+    def get_solicitud_filter_by_id(id_solicitud):
+        return SolicitudesInclusion.query.filter_by(solicitud=id_solicitud).first()
     
     
     
