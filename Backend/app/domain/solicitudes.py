@@ -1,5 +1,6 @@
 from extensions import db
 from sqlalchemy import ForeignKeyConstraint
+from domain.curso import CursosLevantamiento
 
 class Solicitudes(db.Model):
     __tablename__ = 'solicitudes'
@@ -20,6 +21,15 @@ class SolicitudesLevantamiento(db.Model):
                                  primary_key=True)
     curso_levantar = db.Column(db.String(255), db.ForeignKey('cursos_levantamiento.curso_levantar'), 
                                primary_key=True)
+    
+    curso_levantamiento = db.relationship(
+        'CursosLevantamiento',
+        primaryjoin=(
+                        (curso_matricular==CursosLevantamiento.curso_matricular) and
+                        (curso_levantar==CursosLevantamiento.curso_levantar) )
+    )
+    
+    
     
 class SolicitudesInclusion(db.Model):
     __tablename__ = 'solicitudes_inclusion'

@@ -15,3 +15,5 @@ class Grupo(db.Model):
         secondaryjoin=db.foreign(HorariosGrupo.id_horario) == Horario.id 
         
     )
+    
+    
