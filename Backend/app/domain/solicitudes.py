@@ -7,10 +7,10 @@ class Solicitudes(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     tipo = db.Column(db.Integer, db.ForeignKey('tipo_solicitudes.id'))
-    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
+    carné_estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
     estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
-    anho = db.Column(db.Integer, primary_key=True)
-    semestre = db.Column(db.Integer, primary_key=True)
+    anho = db.Column(db.Integer)
+    semestre = db.Column(db.Integer)
     retroalimentacion = db.Column(db.String(255))
     
 
@@ -51,6 +51,12 @@ class SolicitudesInclusion(db.Model):
     
 class EstadoSolicitudes(db.Model):
     __tablename__ = 'estado_solicitudes'
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(255))
+    
+    
+class TipoSolicitudes(db.Model):
+    __tablename__ = 'tipo_solicitudes'
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(255))
   

@@ -22,9 +22,8 @@ class InclusionesService():
             
             if(not solicitud_levantamiento.estado):
                 id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
-                SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
-                return False
-            
+                return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+                
         curso = solicitud_inclusion.curso
         grupo = solicitud_inclusion.numero_grupo
        
@@ -32,13 +31,13 @@ class InclusionesService():
             or not self._validate_choque_horario(curso, grupo)):
                 
             id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
-            SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
-            return False
+            return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+            
         
         
-        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Aprobada").id
-        SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
-        return True
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Pendiente").id
+        return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+        
         
     def _validate_cupos(self, codigo_curso, numero_grupo):
         

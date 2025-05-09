@@ -20,7 +20,7 @@ CREATE TABLE roles_permisos (
 );
 
 CREATE TABLE usuarios (
-    carne VARCHAR(20) PRIMARY KEY,
+    carné VARCHAR(20) PRIMARY KEY,
     nombre VARCHAR(255),
     apellido VARCHAR(255),
     email VARCHAR(255),
@@ -58,7 +58,7 @@ CREATE TABLE solicitudes (
     retroalimentacion VARCHAR(255),
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
-    FOREIGN KEY (carné_estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (carné_estudiante) REFERENCES usuarios(carné),
     FOREIGN KEY (anho, semestre) REFERENCES recepción_solicitudes(anho, semestre)
 );
 
@@ -138,7 +138,7 @@ CREATE TABLE estado_anteproyectos (
 CREATE TABLE anteproyectos (
     carne_estudiante VARCHAR(20) PRIMARY KEY,
     estado INT,
-    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carné),
     FOREIGN KEY (estado) REFERENCES estado_anteproyectos(id)
 );
 
@@ -168,7 +168,7 @@ INSERT INTO roles_permisos (rol, permiso) VALUES
 (2, 2);
 
 -- Usuarios
-INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
+INSERT INTO usuarios (carné, nombre, apellido, email, contrasena, rol) VALUES 
 ('20220001', 'Ana', 'P�rez', 'ana.perez@example.com', '1234', 2),
 ('20220002', 'Luis', 'G�mez', 'luis.gomez@example.com', 'abcd', 2),
 ('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
