@@ -65,7 +65,7 @@ CREATE TABLE solicitudes (
 CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255),
-    estado BIT
+    estado BOOLEAN
 );
 
 CREATE TABLE tipo_cursos (
@@ -222,7 +222,7 @@ INSERT INTO grupos (codigo_curso, numero, cupos) VALUES
 ('BD301', 4, 0);
 
 -- Solicitudes inclusi�n,
-INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES  ('BD301', 4, 0);
+INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
 (2, 'BD301', 1, false),
 (1, 'BD301', 1, false),
 (3, 'BD301', 1, false);

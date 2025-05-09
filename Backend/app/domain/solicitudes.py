@@ -28,6 +28,7 @@ class SolicitudesLevantamiento(db.Model):
                         (curso_matricular==CursosLevantamiento.curso_matricular) and
                         (curso_levantar==CursosLevantamiento.curso_levantar) )
     )
+    estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     
     
     

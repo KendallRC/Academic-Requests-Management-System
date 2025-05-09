@@ -1,7 +1,7 @@
 from application.services.extracted_files.get_horario_informe_matricula import get_horario
 from repositories.solicitudes_repository import (SolicitudesInclusionRepository, 
                                                  SolicitudesLevantamientoRepository,
-                                                 SolicitudesRepository)
+                                                 SolicitudesRepository, EstadoSolicitudesRepository)
 from repositories.grupo_repository import GruposRepository
 
 class InclusionesService():
@@ -21,19 +21,23 @@ class InclusionesService():
                 self.id_solicitud)
             
             if(not solicitud_levantamiento.estado):
+                id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
+                SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
                 return False
             
-                
         curso = solicitud_inclusion.curso
         grupo = solicitud_inclusion.numero_grupo
        
-        if not self._validate_cupos(curso, grupo):
+        if(not self._validate_cupos(curso, grupo) 
+            or not self._validate_choque_horario(curso, grupo)):
+                
+            id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
+            SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
             return False
         
         
-        if not self._validate_choque_horario(curso, grupo):
-            return False
-        
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Aprobada").id
+        SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
         return True
         
     def _validate_cupos(self, codigo_curso, numero_grupo):

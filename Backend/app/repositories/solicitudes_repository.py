@@ -20,6 +20,16 @@ class SolicitudesRepository:
         return nueva_solicitud
     
     @staticmethod
+    def update_estado(id_solicitud, nuevo_estado):
+      
+        solicitud = Solicitudes.query.get(id_solicitud)
+        if solicitud:
+            solicitud.estado = nuevo_estado
+            db.session.commit()
+            return True
+        return False  # No se encontró la solicitud
+        
+    @staticmethod
     def get_solicitud_filter_by_id(id_solicitud):
         return Solicitudes.query.filter_by(id=id_solicitud).first()
 
@@ -43,13 +53,19 @@ class SolicitudesLevantamientoRepository:
     
     @staticmethod
     def update_estado(id_solicitud, estado):
- 
-        solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
-
-        solicitud.estado = estado
-        db.session.commit()
-        return {"mensaje": "Estado actualizado correctamente."}
-
+       
+        try:
+            solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
+            solicitud.estado = estado
+            print(solicitud.solicitud, solicitud.curso_matricular, solicitud.curso_levantar, 
+                  solicitud.estado)
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            print(f"Error al actualizar el estado: {e}")
+            return False
+       
 
 class EstadoSolicitudesRepository:
     
@@ -63,6 +79,18 @@ class EstadoSolicitudesRepository:
     
 
 class SolicitudesInclusionRepository:
+    
+    @staticmethod
+    def save_to_db(solicitud, curso, numero_grupo, levantamiento=False):
+        
+        nueva_solicitud = SolicitudesInclusion(
+            solicitud=solicitud,
+            curso=curso,
+            numero_grupo=numero_grupo,
+            levantamiento=levantamiento
+            )
+        db.session.add(nueva_solicitud)
+        db.session.commit()
     
     @staticmethod
     def get_all():

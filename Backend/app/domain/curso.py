@@ -1,5 +1,12 @@
 from extensions import db
 
+class Curso(db.Model):
+    __tablename__ = 'cursos'
+    
+    codigo = db.Column(db.String(255), primary_key=True)
+    nombre = db.Column(db.String(255))
+    estado = db.Column(db.Boolean)
+
 class CursosLevantamiento(db.Model):
     __tablename__ = 'cursos_levantamiento'
     curso_matricular = db.Column(db.String(255), db.ForeignKey('cursos.codigo'), primary_key=True)
