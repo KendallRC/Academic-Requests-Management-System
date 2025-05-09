@@ -47,10 +47,8 @@ class InclusionesService():
     def _validate_choque_horario(self, codigo_curso, numero_grupo):
         
         horario_estudiante = self.datos_estudiante["horario"]
-        horario_grupo = []
         
-        #if(self.grupo. in horario_estudiante):
-         #   return False
+        horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
         
         return True
 

@@ -98,8 +98,6 @@ CREATE TABLE grupos (
     codigo_curso VARCHAR(255),
     numero INT,
     cupos INT,
-    hora_inicio time,
-    hora_salida time,
     PRIMARY KEY (codigo_curso, numero),
     FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo)
 );
@@ -119,7 +117,7 @@ CREATE TABLE horarios_grupos (
     FOREIGN KEY (codigo_curso, numero_grupo) REFERENCES grupos(codigo_curso, numero),
     FOREIGN KEY (id_horario) REFERENCES horarios(id)
 
-)
+);
 
 CREATE TABLE solicitudes_inclusion (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -235,3 +233,18 @@ INSERT INTO estado_anteproyectos (descripcion) VALUES
 INSERT INTO anteproyectos (carne_estudiante, estado) VALUES 
 ('20220001', 1),
 ('20220002', 2);
+
+INSERT INTO horarios (dia, hora_entrada, hora_salida)
+VALUES 
+    ('Lunes', '08:00:00', '10:00:00'),
+    ('Martes', '10:30:00', '12:30:00'),
+    ('Miércoles', '14:00:00', '16:00:00');
+
+
+INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario)
+VALUES 
+	('BD301', 1, 2),  -- BD301, grupo 1, horario 1
+    ('BD301', 1, 1),  -- BD301, grupo 1, horario 1
+    ('INF101', 1, 2), -- INF101, grupo 1, horario 2
+    ('MAT201', 1, 3); -- MAT201, grupo 1, horario 3
+

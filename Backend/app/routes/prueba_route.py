@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify
 from repositories.solicitudes_repository import SolicitudesRepository
+from repositories.grupo_repository import GruposRepository
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 
@@ -14,4 +15,19 @@ def obtener_semestre_anho(id):
     else:
         # Si no se encuentra, retorna un error 404
         return jsonify({'message': 'Curso no encontrado'}), 404
+    
+
+@prueba_bp.route('/<codigo_curso>/<numero_grupo>', methods=['GET'])
+def obtener_horario_grupo(codigo_curso, numero_grupo):
+    
+    horarios = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
+    
+    if horarios:
+        result = [horario.to_dict() for horario in horarios]
+        # Retorna los datos del semestre y año encontrados
+        return jsonify({'horarios': result}), 200
+    else:
+        # Si no se encuentra, retorna un error 404
+        return jsonify({'message': 'Curso no encontrado'}), 404
+
     

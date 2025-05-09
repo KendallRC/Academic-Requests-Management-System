@@ -21,3 +21,9 @@ class GruposRepository:
     def get_grupo(codigo_curso, numero):
         return Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero).first()
     
+    @staticmethod
+    def get_horarios_grupo(codigo_curso, numero_grupo):
+        grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero_grupo).first()
+        if grupo:
+            return grupo.horarios
+        return []
