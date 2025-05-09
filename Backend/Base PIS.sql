@@ -51,7 +51,6 @@ CREATE TABLE recepción_solicitudes (
 CREATE TABLE solicitudes (
     id INT PRIMARY KEY,
     tipo INT,
-    estado INT,
     estudiante VARCHAR(20),
     anho YEAR,
 	semestre int,
@@ -87,6 +86,8 @@ CREATE TABLE solicitudes_levantamiento (
     solicitud INT,
     curso_matricular VARCHAR(255),
     curso_levantar VARCHAR(255),
+    estado VARCHAR(255),
+    FOREIGN KEY(estado) REFERENCES estado_solicitudes(descripcion),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
     PRIMARY KEY (solicitud, curso_matricular, curso_levantar)
@@ -105,6 +106,9 @@ CREATE TABLE solicitudes_inclusion (
     solicitud INT,
     curso VARCHAR(255),
     grupo_numero INT,
+    levantamiento boolean,
+    estado VARCHAR(255),
+    FOREIGN KEY(estado) REFERENCES estado_solicitudes(descripcion),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),
 	FOREIGN KEY (curso, grupo_numero) REFERENCES grupos(codigo, numero)
@@ -191,8 +195,8 @@ INSERT INTO cursos_levantamiento (curso_matricular, curso_levantar, tipo) VALUES
 ('MAT201', 'INF101', 2);
 
 -- Solicitudes levantamiento
-INSERT INTO solicitudes_levantamiento (id, solicitud, curso_matricular, curso_levantar) VALUES 
-(1, 1, 'BD301', 'MAT201');
+INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar) VALUES 
+(1, 'BD301', 'MAT201');
 
 -- Grupos
 INSERT INTO grupos (codigo, numero, cupos) VALUES 

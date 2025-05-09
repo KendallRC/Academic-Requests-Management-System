@@ -1,7 +1,10 @@
 from validations.validate_curso_levantamiento import validate_curso_levantable
 from validations.validate_registro_curso import validate_aprobado_nota_50, validate_estado_curso
+from repositories.solicitudes_repository import SolicitudesLevantamientoRepository
 
-def approve_levantamiento_requests(curso_matricular, curso_levantar):
+def approve_levantamiento_requests(id_solicitud, curso_matricular, curso_levantar):
+    
+    solicitudes = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(id_solicitud)
     
     if(validate_curso_levantable(curso_matricular, curso_levantar) == False):
         return False
