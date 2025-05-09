@@ -52,7 +52,7 @@ CREATE TABLE solicitudes (
     id INT PRIMARY KEY,
     tipo INT,
     estudiante VARCHAR(20),
-    estado VARCHAR(255),
+    estado INT,
     anho YEAR,
 	semestre int,
     retroalimentacion VARCHAR(255),
@@ -87,8 +87,8 @@ CREATE TABLE solicitudes_levantamiento (
     solicitud INT,
     curso_matricular VARCHAR(255),
     curso_levantar VARCHAR(255),
-    estado VARCHAR(255),
-    FOREIGN KEY(estado) REFERENCES estado_solicitudes(descripcion),
+    estado INT,
+	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
     PRIMARY KEY (solicitud, curso_matricular, curso_levantar)
@@ -108,8 +108,8 @@ CREATE TABLE solicitudes_inclusion (
     curso VARCHAR(255),
     grupo_numero INT,
     levantamiento boolean,
-    estado VARCHAR(255),
-    FOREIGN KEY(estado) REFERENCES estado_solicitudes(descripcion),
+    estado INT,
+	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),
 	FOREIGN KEY (curso, grupo_numero) REFERENCES grupos(codigo, numero)
@@ -131,7 +131,7 @@ CREATE TABLE anteproyectos (
 
 
 
-----------------------------------------------------------------------INSERTS
+----------------------------------------- INSERTS
 USE PIS;
 
 -- Roles
