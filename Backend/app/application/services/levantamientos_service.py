@@ -15,9 +15,9 @@ class LevantamientosService:
         solicitud = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(self.id_solicitud)
         
         if (
-            not self.validate_curso_levantable(solicitud) or
-            not self.validate_aprobado_nota_50(solicitud) or
-            not self.validate_estado_curso(solicitud) ):
+            not self._validate_curso_levantable(solicitud) or
+            not self._validate_aprobado_nota_50(solicitud) or
+            not self._validate_estado_curso(solicitud) ):
             
             id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Rechazada').id
             SolicitudesLevantamientoRepository.update_estado(self.id_solicitud, id_estado)
@@ -44,7 +44,7 @@ class LevantamientosService:
         return None
 
 
-    def validate_aprobado_nota_50(self, solicitud):
+    def _validate_aprobado_nota_50(self, solicitud):
         
         codigo_curso = solicitud.curso_levantar
         
@@ -56,7 +56,7 @@ class LevantamientosService:
             
         
 
-    def validate_estado_curso(self, solicitud):
+    def _validate_estado_curso(self, solicitud):
         
         codigo_curso = solicitud.curso_levantar
         
@@ -69,6 +69,14 @@ class LevantamientosService:
         return False
         
     
+    def _validate_curso_levantable(self, solicitud):
+    
+        if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
+            return True
+      
+        return False
+    
+    
     def validate_estudiante(self, carné_estudiante):
         
         carné = self.registro_estudiante['carné']
@@ -76,12 +84,4 @@ class LevantamientosService:
         if(carné == carné_estudiante):
             return True
         
-        return False
-
-
-    def validate_curso_levantable(self, solicitud):
-    
-        if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
-            return True
-      
         return False

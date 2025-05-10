@@ -23,8 +23,8 @@ def get_horario():
     semestre = semestre_año.group(1)
     año = semestre_año.group(2)
     
-    resultados["semestre"] = semestre
-    resultados["año"] = año
+    resultados["semestre"] = int(semestre)
+    resultados["anho"] = int(año)
     
             
     # Expresión regular para extraer el contenido entre "Horario" y "Simbología"

@@ -6,10 +6,10 @@ from extensions import db
 class SolicitudesRepository:
    
     @staticmethod
-    def save_to_db(tipo, estudiante, estado, anho, semestre, retroalimentacion=None):
+    def save_to_db(tipo, carné_estudiante, estado, anho, semestre, retroalimentacion=None):
         nueva_solicitud = Solicitudes(
             tipo=tipo,
-            estudiante=estudiante,
+            carné_estudiante=carné_estudiante,
             estado=estado,
             anho=anho,
             semestre=semestre,

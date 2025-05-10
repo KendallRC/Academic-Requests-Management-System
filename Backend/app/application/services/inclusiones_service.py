@@ -68,17 +68,17 @@ class InclusionesService():
 
 
     def validate_informe_matricula(self):
-        
+      
         carné = self.datos_estudiante["carné"]
         semestre = self.datos_estudiante["semestre"]
         anho = self.datos_estudiante["anho"]
         
         data_solicitud = SolicitudesRepository.get_solicitud_filter_by_id(self.id_solicitud)
         
-        if (carné != data_solicitud.carné 
+        if (carné != data_solicitud.carné_estudiante 
             or semestre != data_solicitud.semestre 
             or anho != data_solicitud.anho ):
-            
+    
             return False
         
         return True

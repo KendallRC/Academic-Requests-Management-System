@@ -24,6 +24,11 @@ def aceptar_solicitud_inclusion(id_solicitud):
     
     inclusiones = InclusionesService(id_solicitud)
     
+    result = inclusiones.validate_informe_matricula()
+    
+    if not result:
+        return jsonify({'message': 'No se puede realizar la operación'}), 400
+    
     result = inclusiones.aprobar_rechazar_solicitud()
     
     return jsonify({'resultado': result}), 200
@@ -33,6 +38,11 @@ def aceptar_solicitud_inclusion(id_solicitud):
 def aceptar_solicitud_levantamiento(id_solicitud):
     
     levantamiento = LevantamientosService(id_solicitud)
+    
+    result = levantamiento.validate_estudiante()
+    
+    if not result:
+        return jsonify({'message': 'No se puede realizar la operación'}), 400
     
     result = levantamiento.aprobar_rechazar_solicitud()
     
