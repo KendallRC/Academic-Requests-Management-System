@@ -25,5 +25,5 @@ class GruposRepository:
     def get_horarios_grupo(codigo_curso, numero_grupo):
         grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero_grupo).first()
         if grupo:
-            return [horario.to_dict() for horario in grupo.horarios]
+            return grupo.horarios
         return []

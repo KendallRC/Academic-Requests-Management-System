@@ -6,6 +6,7 @@ from repositories.grupo_repository import GruposRepository
 from repositories.estudiante_repository import (InformeMatriculaEstudianteRepository, 
                                                     HorariosEstudianteRepository)
 from repositories.horarios_repository import HorarioRepository
+from application.dtos.horario_dto import HorarioDTO
 
 class InclusionesService():
     
@@ -61,6 +62,8 @@ class InclusionesService():
         for horario_e in horario_estudiante:
             
             for horario_g in horario_grupo:
+                
+                horario_g = HorarioDTO(horario_g).to_dict()
                
                 if(horario_e["dia"] == horario_g["dia"]
                    and horario_e["hora_entrada"] == horario_g["hora_entrada"][:-3]

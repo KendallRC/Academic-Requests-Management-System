@@ -4,6 +4,7 @@ from repositories.grupo_repository import GruposRepository
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from repositories.estudiante_repository import InformeMatriculaEstudianteRepository
+from application.dtos.horario_dto import HorarioDTO
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 
@@ -53,9 +54,9 @@ def aceptar_solicitud_levantamiento(id_solicitud):
 @prueba_bp.route('/informe/<estudiante>/<semestre>/<anho>', methods=['GET'])
 def obtener_informe(estudiante, semestre, anho):
     
-    data = EstudianteRepository.get_informe(estudiante, semestre, anho)
-   
-    horarios = [horario.to_dict() for horario in data.horarios]
+    data = InformeMatriculaEstudianteRepository.get_informe(estudiante, semestre, anho)
+       
+    horarios= [HorarioDTO(horario).to_dict() for horario in data.horarios]
     
     if data:
         # Retorna los datos del semestre y año encontrados
