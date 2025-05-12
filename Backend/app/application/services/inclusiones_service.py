@@ -87,12 +87,17 @@ class InclusionesService():
     
             return False
         
+        
+        self._save_informe(carné, semestre, anho)
+        
+        return True
+        
+
+    def _save_informe(self, carné, semestre, anho):
+        
         horarios = self.datos_estudiante["horario"]
         
-        informe = InformeMatriculaEstudianteRepository.get_informe(carné, semestre, anho)
-        
-        if informe is None:
-            informe = InformeMatriculaEstudianteRepository.create(carné, semestre, anho)
+        informe = InformeMatriculaEstudianteRepository.create(carné, semestre, anho)
         
         for horario in horarios:
             horario_repository = HorarioRepository.get_horario(horario["dia"], horario["hora_entrada"], 
@@ -105,5 +110,3 @@ class InclusionesService():
                 HorariosEstudianteRepository.create(informe.id, horario_create.id) 
                 
         return True
-
-        
