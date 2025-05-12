@@ -19,7 +19,7 @@ body, html {
     color: white;
     box-sizing: border-box;
     margin-top: 8px;
-    margin-bottom: 22px;
+    margin-bottom: 30px;
 }
 
 .perfil-header-left {
@@ -46,8 +46,40 @@ body, html {
     color: var(--azulTEC);
 }
 
-.perfil-header-icon:hover {
+.perfil-header-icon-back {
+    font-size: 2rem; /* Icon size */
+    cursor: pointer;
+    transition: color 0.3s ease;
+    color: var(--azulTEC);
+    margin-right: 1rem;
+    margin-left: 0;
+}
+
+.perfil-header-icon:hover,
+.perfil-header-icon-back:hover {
     color: #72adf0; /* Highlight color on hover */
+}
+
+.perfil-save-container {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.perfil-save-btn{
+    margin-top: 20px;
+    align-items: right;
+    padding: 1rem;
+    background-color: #004379;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 250px;
+}
+
+.perfil-save-btn:hover{
+    background-color: var(--azulTEC);
 }
 
 .perfil-field {
@@ -74,7 +106,34 @@ body, html {
     border-bottom: 2px solid #ccc;
     font-size: 16px;
     box-sizing: border-box;
+    color: gray;
 }
+
+.perfil-input:disabled {
+    color: black;
+}
+
+.perfil-field-password {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+}
+
+.eye-toggle-perfil {
+    position: absolute;
+    right: 10px;
+    top: 20%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+
 
 @media (max-width: 768px) {
     .perfil-title {
@@ -83,6 +142,19 @@ body, html {
 
     .perfil-header-icon {
         font-size: 1.4rem;
+    }
+
+    .perfil-header-icon-back {
+        font-size: 1.4rem;
+        margin-right: 0.75rem;
+    }
+
+    .perfil-save-btn{
+        height: 35px;
+        text-align: center;
+        font-size: 0.75rem;
+        width: 150px;
+        padding: 0.5rem;
     }
 
     .perfil-label {
@@ -95,4 +167,14 @@ body, html {
         padding: 0.25rem 0;
         font-size: 12px;
     }
+
+    .eye-toggle-perfil {
+        top: 40%;
+        transform: translateY(-50%);
+    }
+
+    .eye-toggle-perfil svg {
+        font-size: 0.85rem;
+    }
+
 }

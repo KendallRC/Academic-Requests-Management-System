@@ -1,17 +1,76 @@
-import React from 'react';
+import React, { useState, useEffect  } from 'react';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import { MdOutlineEdit } from "react-icons/md";
 import './Perfil.css';
+import ModalMessage from '../../pages/ModalMessage';
 
 const Perfil = () => {
+    const [isEditing, setIsEditing] = useState(false);
+    const [nombre, setNombre] = useState('Joselyn');
+    const [apellidos, setApellidos] = useState('Montero Rodríguez');
+    const [contraseña, setContraseña] = useState('');
+    const [confirmarContraseña, setConfirmarContraseña] = useState('');
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState(false);
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
+    const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        if (contraseña && confirmarContraseña && contraseña !== confirmarContraseña) {
+            setError("Las contraseñas no coinciden.");
+        } else {
+            setError("");
+        }
+    }, [contraseña, confirmarContraseña]);
+
+    const save = async () => {
+        setModalTipo(2);
+        setModalMensaje('¿Está seguro de que desea continuar con la modificación?');
+    };
+
+
+    const handleSave = async () => {
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            setIsEditing(false);
+            setModalTipo(1);
+            setModalMensaje('Cambios guardados exitosamente.');
+
+            // Si no:
+            //setError("Ocurrió un error al guardar los cambios.");
+            //setModalTipo('error');
+            //setModalMensaje('Error al guardar los cambios.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al guardar los cambios.');
+        }
+    };
+
     return (
         <div className="perfil-container">
             <div className="perfil-header">
                 <div className="perfil-header-left">
-                    <h1 className='perfil-title'>Perfil</h1>
+                    {isEditing && (
+                        <IoIosArrowBack
+                            className="perfil-header-icon-back"
+                            onClick={() => setIsEditing(false)}
+                            title="Cancelar edición"
+                        />
+                    )}
+                    <h1 className='perfil-title'>{isEditing ? 'Editar información de perfil' : 'Perfil'}</h1>
                 </div>
                 <div className="perfil-header-right">
-                    <MdOutlineEdit className="perfil-header-icon" />
+                    {!isEditing && (
+                        <MdOutlineEdit
+                            className="perfil-header-icon"
+                            onClick={() => setIsEditing(true)}
+                            title="Editar perfil"
+                        />
+                    )}
                 </div>
             </div>
             <div className="perfil-data">
@@ -21,8 +80,9 @@ const Perfil = () => {
                         type="text"
                         id="nombre"
                         name="nombre"
-                        value="Joselyn"
-                        disabled/>
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
+                        disabled={!isEditing}/>
                 </div>
                 <div className="perfil-field">
                     <label className="perfil-label">Apellidos</label>
@@ -30,8 +90,9 @@ const Perfil = () => {
                         type="text"
                         id="apellidos"
                         name="apellidos"
-                        value="Montero Rodríguez"
-                        disabled/>
+                        value={apellidos}
+                        onChange={(e) => setApellidos(e.target.value)}
+                        disabled={!isEditing}/>
                 </div>
                 <div className="perfil-field">
                     <label className="perfil-label">Carnet</label>
@@ -51,16 +112,62 @@ const Perfil = () => {
                         value="josmontero@estudiantec.cr"
                         disabled/>
                 </div>
-                <div className="perfil-field">
+                <div className="perfil-field-password ">
                     <label className="perfil-label">Contraseña</label>
                     <input className="perfil-input"
-                        type="password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        required
                         id="contraseña"
                         name="contraseña"
-                        value=""
-                        disabled/>
+                        value={contraseña}
+                        onChange={(e) => setContraseña(e.target.value)}
+                        disabled={!isEditing}/>
+                    <button
+                        type="button"
+                        className="eye-toggle-perfil"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label="Mostrar u ocultar contraseña"
+                    >
+                        {showPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
                 </div>
+                {isEditing && (
+                    <div className="perfil-field-password ">
+                        <label className="perfil-label">Confirmar contraseña</label>
+                        <input className="perfil-input"
+                            type={showPassword ? "text" : "password"}
+                            autoComplete="current-password"
+                            required
+                            id="contraseña"
+                            name="contraseña"
+                            value={confirmarContraseña}
+                            onChange={(e) => setConfirmarContraseña(e.target.value)}
+                            disabled={!isEditing}/>
+                        <button
+                            type="button"
+                            className="eye-toggle-perfil"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label="Mostrar u ocultar contraseña"
+                        >
+                            {showPassword ? <FaEyeSlash /> : <FaEye />}
+                        </button>
+                    </div>
+                )}
             </div>
+            {isEditing && (
+                <div className="perfil-save-container">
+                    <button className="perfil-save-btn" onClick={save}>
+                        Guardar cambios
+                    </button>
+                </div>
+            )}
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => setModalMensaje('')}
+                onConfirm={async () => {await handleSave();}}
+            />
         </div>
     );
 };
