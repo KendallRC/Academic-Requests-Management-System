@@ -3,6 +3,9 @@ from repositories.solicitudes_repository import (SolicitudesInclusionRepository,
                                                  SolicitudesLevantamientoRepository,
                                                  SolicitudesRepository, EstadoSolicitudesRepository)
 from repositories.grupo_repository import GruposRepository
+from repositories.estudiante_repository import (InformeMatriculaEstudianteRepository, 
+                                                    HorariosEstudianteRepository)
+from repositories.horarios_repository import HorarioRepository
 
 class InclusionesService():
     
@@ -60,7 +63,7 @@ class InclusionesService():
             for horario_g in horario_grupo:
                
                 if(horario_e["dia"] == horario_g["dia"]
-                   and horario_e["hora_inicio"] == horario_g["hora_inicio"][:-3]
+                   and horario_e["hora_entrada"] == horario_g["hora_entrada"][:-3]
                    and horario_e["hora_salida"] == horario_g["hora_salida"][:-3]):
                     return False
         
@@ -81,6 +84,23 @@ class InclusionesService():
     
             return False
         
-        return True
+        horarios = self.datos_estudiante["horario"]
         
+        informe = InformeMatriculaEstudianteRepository.get_informe(carné, semestre, anho)
+        
+        if informe is None:
+            informe = InformeMatriculaEstudianteRepository.create(carné, semestre, anho)
+        
+        for horario in horarios:
+            horario_repository = HorarioRepository.get_horario(horario["dia"], horario["hora_entrada"], 
+                                                    horario["hora_salida"])
+            if horario_repository:
+                HorariosEstudianteRepository.create(informe.id, horario_repository.id) 
+            else:
+                horario_create = HorarioRepository.create(horario["dia"], horario["hora_entrada"], 
+                                                    horario["hora_salida"])
+                HorariosEstudianteRepository.create(informe.id, horario_create.id) 
+                
+        return True
+
         

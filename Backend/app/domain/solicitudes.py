@@ -7,7 +7,7 @@ class Solicitudes(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     tipo = db.Column(db.Integer, db.ForeignKey('tipo_solicitudes.id'))
-    carné_estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
+    carné_estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carné'))
     estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     anho = db.Column(db.Integer)
     semestre = db.Column(db.Integer)

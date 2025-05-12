@@ -124,6 +124,8 @@ CREATE TABLE solicitudes_inclusion (
     curso VARCHAR(255),
     numero_grupo INT,
     levantamiento boolean NOT NULL,
+    choque_horario BOOLEAN,
+    curso_choca VARCHAR(255),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso) REFERENCES cursos(codigo),
 	FOREIGN KEY (curso, numero_grupo) REFERENCES grupos(codigo_curso, numero)
@@ -143,6 +145,37 @@ CREATE TABLE anteproyectos (
 );
 
 
+CREATE TABLE registro_cursos_estudiante (
+    estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carné o ID del estudiante
+    curso VARCHAR(255) NOT NULL,             -- Código del curso (ej: IC4301)
+    nota DECIMAL(5,2),                       -- Nota final del curso
+    estado VARCHAR(10) NOT NULL,             -- Estado del curso (ej: CUR, EC, etc.)
+    PRIMARY KEY (estudiante, curso),         -- Clave primaria compuesta por estudiante y curso
+    FOREIGN KEY (curso) REFERENCES cursos(codigo),  -- Relación con la tabla 'cursos'
+    FOREIGN KEY (estudiante) REFERENCES usuarios(carné)
+);
+
+
+
+CREATE TABLE informe_matricula_estudiante (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carné o ID del estudiante
+    codigo_curso VARCHAR(255) NOT NULL,    -- Código del curso (ej: IC4301)
+    nombre_curso VARCHAR(255) NOT NULL,    -- Nombre del curso
+    semestre VARCHAR(10) NOT NULL,         -- Semestre (ej: S1, S2)
+    anho YEAR NOT NULL,                     -- Año (ej: 2025)
+    UNIQUE (estudiante, semestre, anho),
+	FOREIGN KEY (estudiante) REFERENCES usuarios(carné)
+);
+
+CREATE TABLE horarios_estudiante (
+	id_informe INT,
+    id_horario INT,
+    PRIMARY KEY (id_informe, id_horario),
+    FOREIGN KEY (id_informe) REFERENCES informe_matricula_estudiante(id),
+    FOREIGN KEY (id_horario) REFERENCES horarios(id)
+
+);
 
 
 ----------------------------------------- INSERTS
@@ -255,4 +288,20 @@ VALUES
     ('BD301', 1, 1),  -- BD301, grupo 1, horario 1
     ('INF101', 1, 2), -- INF101, grupo 1, horario 2
     ('MAT201', 1, 3); -- MAT201, grupo 1, horario 3
+
+
+INSERT INTO informe_matricula_estudiante (
+    estudiante, codigo_curso, nombre_curso, semestre, anho
+) VALUES (
+    '20220001', 'IC4301', 'Bases de Datos I', 1, 2025
+);
+
+INSERT INTO horarios_estudiante (
+    id_informe, id_horario
+) VALUES 
+	(2, 2),
+    (2, 1)
+;
+
+
 

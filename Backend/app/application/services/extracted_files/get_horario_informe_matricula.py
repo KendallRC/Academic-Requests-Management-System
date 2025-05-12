@@ -62,7 +62,7 @@ def get_horario():
             subhorario = list(subhorario)
             subhorario_dict = {
                 'dia': dias_semana[subhorario[0]],
-                'hora_inicio': subhorario[1],
+                'hora_entrada': subhorario[1],
                 'hora_salida': subhorario[2]
             }
             horarios_final.append(subhorario_dict)

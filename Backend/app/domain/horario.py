@@ -11,7 +11,7 @@ class Horario(db.Model):
     def to_dict(self):
         return {
             'dia': self.dia,
-            'hora_inicio': str(self.hora_entrada),  # Convierte la hora a string
+            'hora_entrada': str(self.hora_entrada),  # Convierte la hora a string
             'hora_salida': str(self.hora_salida)     # Convierte la hora a string
         }
     
