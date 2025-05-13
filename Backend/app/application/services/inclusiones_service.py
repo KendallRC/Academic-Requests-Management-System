@@ -14,8 +14,7 @@ class InclusionesService():
         
         self.datos_estudiante = get_horario()
         self.id_solicitud = id_solicitud
-        self.grupo = 0
-
+     
     def aprobar_rechazar_solicitud(self):
         
         solicitud_inclusion = SolicitudesInclusionRepository.get_solicitud_filter_by_id(self.id_solicitud)
@@ -30,12 +29,17 @@ class InclusionesService():
                 
         curso = solicitud_inclusion.curso
         grupo = solicitud_inclusion.numero_grupo
+        
+        estudiante = solicitud_inclusion.solicitud_data.carné_estudiante
+        semestre = solicitud_inclusion.solicitud_data.semestre
+        anho = solicitud_inclusion.solicitud_data.anho
        
         if(not self._validate_cupos(curso, grupo) 
-            or not self._validate_choque_horario(curso, grupo)):
+            or not self._validate_choque_horario(curso, grupo, estudiante, semestre, anho)):
                 
             id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
-            return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+            SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+            return "No se acepta la inclusion"
             
         
         
@@ -45,29 +49,32 @@ class InclusionesService():
         
     def _validate_cupos(self, codigo_curso, numero_grupo):
         
-        self.grupo = GruposRepository.get_grupo(codigo_curso, numero_grupo)
+        grupo = GruposRepository.get_grupo(codigo_curso, numero_grupo)
         
-        cantidad_cupos = self.grupo.cupos
+        cantidad_cupos = grupo.cupos
         if(cantidad_cupos > 0):
             return True
         return False
 
 
-    def _validate_choque_horario(self, codigo_curso, numero_grupo):
+    def _validate_choque_horario(self, codigo_curso, numero_grupo, estudiante, semestre, anho):
         
-        horario_estudiante = self.datos_estudiante['horario']
-        
+        horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
+                                                                              semestre, anho).horarios
+       
         horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
-        
+       
         for horario_e in horario_estudiante:
+            
+            horario_e = HorarioDTO(horario_e).to_dict()
             
             for horario_g in horario_grupo:
                 
                 horario_g = HorarioDTO(horario_g).to_dict()
                
                 if(horario_e["dia"] == horario_g["dia"]
-                   and horario_e["hora_entrada"] == horario_g["hora_entrada"][:-3]
-                   and horario_e["hora_salida"] == horario_g["hora_salida"][:-3]):
+                   and horario_e["hora_entrada"] == horario_g["hora_entrada"]
+                   and horario_e["hora_salida"] == horario_g["hora_salida"]):
                     return False
         
         return True

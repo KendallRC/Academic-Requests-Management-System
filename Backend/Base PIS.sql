@@ -160,8 +160,6 @@ CREATE TABLE registro_cursos_estudiante (
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carné o ID del estudiante
-    codigo_curso VARCHAR(255) NOT NULL,    -- Código del curso (ej: IC4301)
-    nombre_curso VARCHAR(255) NOT NULL,    -- Nombre del curso
     semestre VARCHAR(10) NOT NULL,         -- Semestre (ej: S1, S2)
     anho YEAR NOT NULL,                     -- Año (ej: 2025)
     UNIQUE (estudiante, semestre, anho),
@@ -202,7 +200,7 @@ INSERT INTO roles_permisos (rol, permiso) VALUES
 
 -- Usuarios
 INSERT INTO usuarios (carné, nombre, apellido, email, contrasena, rol) VALUES 
-('20220001', 'Ana', 'P�rez', 'ana.perez@example.com', '1234', 2),
+('2022049438', 'Ana', 'P�rez', 'ana.perez@example.com', '1234', 2),
 ('20220002', 'Luis', 'G�mez', 'luis.gomez@example.com', 'abcd', 2),
 ('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
@@ -219,11 +217,12 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 
 INSERT INTO recepción_solicitudes(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),
-(2, 2025, NULL, NULL, FALSE);
+(2, 2025, NULL, NULL, FALSE),
+(2, 2022, NULL, NULL, FALSE);
 
 -- Solicitudes
 INSERT INTO solicitudes (tipo, estado, carné_estudiante, anho ,semestre, retroalimentacion) VALUES 
-(1, 1, '20220001',2025,2, NULL),
+(1, 1, '2022049438',2022,2, NULL),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos'),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
 
@@ -267,7 +266,7 @@ INSERT INTO estado_anteproyectos (descripcion) VALUES
 
 -- Anteproyectos
 INSERT INTO anteproyectos (carne_estudiante, estado) VALUES 
-('20220001', 1),
+('2022049438', 1),
 ('20220002', 2);
 
 INSERT INTO horarios (dia, hora_entrada, hora_salida)
@@ -291,16 +290,16 @@ VALUES
 
 
 INSERT INTO informe_matricula_estudiante (
-    estudiante, codigo_curso, nombre_curso, semestre, anho
+    estudiante, semestre, anho
 ) VALUES (
-    '20220001', 'IC4301', 'Bases de Datos I', 1, 2025
+    '2022049438', 1, 2025
 );
 
 INSERT INTO horarios_estudiante (
     id_informe, id_horario
 ) VALUES 
-	(2, 2),
-    (2, 1)
+	(1, 2),
+    (1, 1)
 ;
 
 

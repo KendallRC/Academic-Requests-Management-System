@@ -40,6 +40,9 @@ class SolicitudesInclusion(db.Model):
     numero_grupo = db.Column(db.Integer)
     levantamiento = db.Column(db.Boolean)
     
+    # Relación hacia solicitudes
+    solicitud_data = db.relationship('Solicitudes', backref='inclusiones')
+    
     __table_args__ = (
         ForeignKeyConstraint(
             ['curso', 'numero_grupo'],
