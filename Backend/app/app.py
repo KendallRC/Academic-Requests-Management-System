@@ -22,6 +22,8 @@ def create_app():
     from routes.anteproyecto_route import anteproyecto_bp
     app.register_blueprint(anteproyecto_bp)
     
+    from routes.recepcion_solicitues_route import recepcion_bp
+    app.register_blueprint(recepcion_bp)
 
     with app.app_context():
         db.create_all()
