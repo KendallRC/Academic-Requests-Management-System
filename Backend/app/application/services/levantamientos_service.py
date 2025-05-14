@@ -73,7 +73,6 @@ class LevantamientosService:
     
         if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
             return True
-      
         return False
     
     

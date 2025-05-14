@@ -5,7 +5,7 @@ import os
 def get_info_anteproyecto():
    
     # ruta del archivo 
-    file_path = "C:/Users/deyto/OneDrive/Escritorio/anteproyectos.xlsx"
+    file_path = "anteproyectos.xlsx"
 
     # validar que el archivo sea un Excel
     if not file_path.endswith('.xlsx'):

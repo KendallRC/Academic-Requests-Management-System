@@ -1,6 +1,6 @@
 from domain.usuario import Usuario
 from extensions import db
-
+from application.dtos.usuario_dto import UsuarioDTO
 
 # Repositorio para manejar la lógica de acceso a datos de los usuarios
 
@@ -14,9 +14,40 @@ def crear_usuario(data):
         rol=data['rol'],
         carne=data['carne']
     )
-    db.session.add(nuevo)
+    db.session.add(UsuarioDTO.to_dict(nuevo))
     db.session.commit()
     return nuevo
+
+def usuarios_desde_excel(lista_datos):
+    # Procesa una lista de diccionarios y crea usuarios en la base de datos.
+    usuarios_creados = []
+    usuarios_omitidos = []  # Lista para registrar los usuarios omitidos
+
+    for data in lista_datos:
+        usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
+        if usuario_existente:
+            # Si el carne ya existe, omitir este usuario
+            usuarios_omitidos.append({
+                'carne': data['carne'],
+                'nombre': data['nombre'],
+                'razon': 'Carne ya existe en la base de datos'
+            })
+            continue
+
+        nuevo = Usuario(
+            nombre=data['nombre'],
+            apellido=data['apellido'],
+            email=data['correo'],
+            contrasena=data['contrasena'],  # Aquí puedes cifrar si quieres
+            rol=data['rol'],
+            carne=data['carne']
+        )
+        db.session.add(nuevo)
+        usuarios_creados.append(UsuarioDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
+    
+    print(f"Usuarios omitidos: {len(usuarios_omitidos)}")
+    db.session.commit()  # Confirmar todos los cambios en la base de datos de una sola vez
+    return usuarios_creados
 
 # Función para obtener un usuario por sus credenciales
 def obtener_usuario_por_credenciales(email, contrasena):
@@ -36,6 +67,7 @@ def actualizar_usuario(carne, datos_actualizados):
     db.session.commit()
     return usuario
     
+
 def eliminar_usuario(carne):
     usuario = Usuario.query.get(carne)
     if not usuario:
