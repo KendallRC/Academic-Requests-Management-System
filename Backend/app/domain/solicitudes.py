@@ -2,17 +2,20 @@ from extensions import db
 from sqlalchemy import ForeignKeyConstraint
 from domain.curso import CursosLevantamiento
 
+
 class Solicitudes(db.Model):
     __tablename__ = 'solicitudes'
 
     id = db.Column(db.Integer, primary_key=True)
     tipo = db.Column(db.Integer, db.ForeignKey('tipo_solicitudes.id'))
-    carné_estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carné'))
+    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
     estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     anho = db.Column(db.Integer)
     semestre = db.Column(db.Integer)
     retroalimentacion = db.Column(db.String(255))
-    
+
+    estado_rel = db.relationship('EstadoSolicitudes', backref='solicitudes')
+    tipo_rel = db.relationship('TipoSolicitudes', backref='solicitudes')
 
 class SolicitudesLevantamiento(db.Model):
     __tablename__ = 'solicitudes_levantamiento'
@@ -55,11 +58,11 @@ class SolicitudesInclusion(db.Model):
 class EstadoSolicitudes(db.Model):
     __tablename__ = 'estado_solicitudes'
     id = db.Column(db.Integer, primary_key=True)
-    nombre = db.Column(db.String(255))
+    descripcion = db.Column(db.String(255))
     
     
 class TipoSolicitudes(db.Model):
     __tablename__ = 'tipo_solicitudes'
     id = db.Column(db.Integer, primary_key=True)
-    nombre = db.Column(db.String(255))
+    descripcion = db.Column(db.String(255))
   

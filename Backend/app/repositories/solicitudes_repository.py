@@ -1,7 +1,7 @@
 from domain.solicitudes import (SolicitudesLevantamiento, EstadoSolicitudes, 
                                             SolicitudesInclusion, Solicitudes)
 from extensions import db
-
+from sqlalchemy.orm import joinedload
 
 class SolicitudesRepository:
    
@@ -32,6 +32,19 @@ class SolicitudesRepository:
     @staticmethod
     def get_solicitud_filter_by_id(id_solicitud):
         return Solicitudes.query.filter_by(id=id_solicitud).first()
+    
+    @staticmethod
+    def obtener_solicitudes_por_estudiante(carne_estudiante):
+        return (
+            db.session.query(Solicitudes)
+            .options(joinedload(Solicitudes.estado_rel))
+            .filter(Solicitudes.estudiante == carne_estudiante)
+            .all()
+        )
+
+    @staticmethod
+    def obtener_todas_solicitudes():
+        return Solicitudes.query.all()
 
 
 class SolicitudesLevantamientoRepository:

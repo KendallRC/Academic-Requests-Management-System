@@ -122,7 +122,7 @@ CREATE TABLE horarios_grupos (
 CREATE TABLE solicitudes_inclusion (
     solicitud INT PRIMARY KEY,
     curso VARCHAR(255),
-    numero_grupo INT,
+    grupo_numero INT,
     levantamiento boolean NOT NULL,
     choque_horario BOOLEAN,
     curso_choca VARCHAR(255),
@@ -154,8 +154,6 @@ CREATE TABLE registro_cursos_estudiante (
     FOREIGN KEY (curso) REFERENCES cursos(codigo),  -- Relación con la tabla 'cursos'
     FOREIGN KEY (estudiante) REFERENCES usuarios(carné)
 );
-
-
 
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
