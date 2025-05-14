@@ -138,9 +138,11 @@ CREATE TABLE estado_anteproyectos (
 );
 
 CREATE TABLE anteproyectos (
-    carne_estudiante VARCHAR(20) PRIMARY KEY,
+    carne VARCHAR(20) PRIMARY KEY,
     estado INT,
-    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carné),
+    empresa VARCHAR(255),
+    contexto VARCHAR(1023),
+    FOREIGN KEY (carne) REFERENCES usuarios(carne),
     FOREIGN KEY (estado) REFERENCES estado_anteproyectos(id)
 );
 

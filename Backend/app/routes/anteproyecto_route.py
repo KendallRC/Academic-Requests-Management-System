@@ -1,0 +1,34 @@
+from flask import Blueprint, request, jsonify
+from repositories.anteproyectos_repository import anteproyectos_desde_excel
+from application.dtos.usuario_dto import UsuarioDTO
+from application.services.extracted_files.get_info_anteproyecto import get_info_anteproyecto
+
+
+anteproyecto_bp = Blueprint('anteproyectos', __name__, url_prefix='/anteproyectos')
+
+
+@anteproyecto_bp.route('/anteproyectos_excel', methods=['POST'])
+def registrar_usuarios_excel():
+    
+    # Endpoint para registrar usuarios desde un archivo Excel.
+    
+    # Verificar si se envió un archivo
+    if 'archivo' not in request.files:
+        return jsonify({"error": "No se proporcionó un archivo"}), 400
+
+    archivo = request.files['archivo']
+
+    try:
+        # Llamar a la función existente para procesar el archivo Excel
+        anteproyectos = get_info_anteproyecto(archivo)
+
+        if not anteproyectos:
+            return jsonify({"error": "No se encontraron usuarios válidos en el archivo"}), 400
+
+        # Crear usuarios en la base de datos
+        anteproyectos_creados = anteproyectos_desde_excel(anteproyectos)
+        
+        return jsonify(anteproyectos_creados), 201
+
+    except Exception as e:
+        return jsonify({"error": f"Error al procesar el archivo: {str(e)}"}), 500
