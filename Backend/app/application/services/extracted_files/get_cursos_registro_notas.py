@@ -3,7 +3,7 @@ import pdfplumber
 def get_cursos_notas():
     
     # Ruta del archivo PDF
-    pdf_path = "C://Users//Pc Lenovo//Documents//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//2022049438_Registro de notas-Todas las materias.pdf"
+    pdf_path = "C://Users//Pc Lenovo//Documents//TEC//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//2022049438_Registro de notas-Todas las materias.pdf"
 
     # Lista para almacenar las materias extraídas
     resultados = {}
@@ -18,8 +18,8 @@ def get_cursos_notas():
                 # Buscar líneas que contengan materias
                 for line in text.split("\n"):
                     
-                    if "Carné" in line:
-                        resultados["carné"] = line[-10:]
+                    if "carne" in line:
+                        resultados["carne"] = line[-10:]
                   
                     parts = line.split(" ")  # Separar por espacios
                 

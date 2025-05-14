@@ -4,7 +4,7 @@ from domain.horario import Horario
 class RegistroCursosEstudiante(db.Model):
     __tablename__ = 'registro_cursos_estudiante'
 
-    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carné'), primary_key=True)
+    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'), primary_key=True)
     curso = db.Column(db.String(255), db.ForeignKey('cursos.codigo'), primary_key=True)
     nota = db.Column(db.DECIMAL(5, 2))
     estado = db.Column(db.String(10), nullable=False)
@@ -20,7 +20,7 @@ class InformeMatriculaEstudiante(db.Model):
     __tablename__ = 'informe_matricula_estudiante'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carné'), nullable=False)
+    estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'), nullable=False)
     semestre = db.Column(db.String(10), nullable=False)
     anho = db.Column(db.Integer, nullable=False)
     

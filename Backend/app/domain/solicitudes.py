@@ -49,7 +49,7 @@ class SolicitudesInclusion(db.Model):
     __table_args__ = (
         ForeignKeyConstraint(
             ['curso', 'numero_grupo'],
-            ['grupos.codigo', 'grupos.numero']
+            ['grupos.codigo_curso', 'grupos.numero']
         ),
     )
     

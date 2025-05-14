@@ -20,7 +20,7 @@ CREATE TABLE roles_permisos (
 );
 
 CREATE TABLE usuarios (
-    carné VARCHAR(20) PRIMARY KEY,
+    carne VARCHAR(20) PRIMARY KEY,
     nombre VARCHAR(255),
     apellido VARCHAR(255),
     email VARCHAR(255),
@@ -39,27 +39,36 @@ CREATE TABLE tipo_solicitudes (
     nombre VARCHAR(255)
 );
 
-CREATE TABLE recepción_solicitudes (
-  semestre INT, 
-  anho YEAR,
-  fecha_inicial DATE,
-  fecha_final DATE,
-  estado BOOLEAN,
-  PRIMARY KEY (anho, semestre)
+CREATE TABLE recepcion_solicitudes_levantamiento (
+    semestre INT NOT NULL,
+    anho INT NOT NULL,
+    fecha_inicial DATE,
+    fecha_final DATE,
+    estado BOOLEAN,
+    PRIMARY KEY (semestre, anho)
 );
+
+CREATE TABLE recepcion_solicitudes_inclusion (
+    semestre INT NOT NULL,
+    anho INT NOT NULL,
+    fecha_inicial DATE,
+    fecha_final DATE,
+    estado BOOLEAN,
+    PRIMARY KEY (semestre, anho)
+);
+
 
 CREATE TABLE solicitudes (
     id INT PRIMARY KEY AUTO_INCREMENT,
     tipo INT,
-    carné_estudiante VARCHAR(20),
+    carne_estudiante VARCHAR(20),
     estado INT,
     anho YEAR,
 	semestre int,
     retroalimentacion VARCHAR(255),
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
-    FOREIGN KEY (carné_estudiante) REFERENCES usuarios(carné),
-    FOREIGN KEY (anho, semestre) REFERENCES recepción_solicitudes(anho, semestre)
+    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne)
 );
 
 CREATE TABLE cursos (
@@ -122,7 +131,7 @@ CREATE TABLE horarios_grupos (
 CREATE TABLE solicitudes_inclusion (
     solicitud INT PRIMARY KEY,
     curso VARCHAR(255),
-    grupo_numero INT,
+    numero_grupo INT,
     levantamiento boolean NOT NULL,
     choque_horario BOOLEAN,
     curso_choca VARCHAR(255),
@@ -148,22 +157,22 @@ CREATE TABLE anteproyectos (
 
 
 CREATE TABLE registro_cursos_estudiante (
-    estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carné o ID del estudiante
+    estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carne o ID del estudiante
     curso VARCHAR(255) NOT NULL,             -- Código del curso (ej: IC4301)
     nota DECIMAL(5,2),                       -- Nota final del curso
     estado VARCHAR(10) NOT NULL,             -- Estado del curso (ej: CUR, EC, etc.)
     PRIMARY KEY (estudiante, curso),         -- Clave primaria compuesta por estudiante y curso
     FOREIGN KEY (curso) REFERENCES cursos(codigo),  -- Relación con la tabla 'cursos'
-    FOREIGN KEY (estudiante) REFERENCES usuarios(carné)
+    FOREIGN KEY (estudiante) REFERENCES usuarios(carne)
 );
 
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
-	estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carné o ID del estudiante
+	estudiante VARCHAR(20) NOT NULL,         -- Puede ser el número de carne o ID del estudiante
     semestre VARCHAR(10) NOT NULL,         -- Semestre (ej: S1, S2)
     anho YEAR NOT NULL,                     -- Año (ej: 2025)
     UNIQUE (estudiante, semestre, anho),
-	FOREIGN KEY (estudiante) REFERENCES usuarios(carné)
+	FOREIGN KEY (estudiante) REFERENCES usuarios(carne)
 );
 
 CREATE TABLE horarios_estudiante (
@@ -199,7 +208,7 @@ INSERT INTO roles_permisos (rol, permiso) VALUES
 (2, 2);
 
 -- Usuarios
-INSERT INTO usuarios (carné, nombre, apellido, email, contrasena, rol) VALUES 
+INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
 ('2022049438', 'Ana', 'P�rez', 'ana.perez@example.com', '1234', 2),
 ('20220002', 'Luis', 'G�mez', 'luis.gomez@example.com', 'abcd', 2),
 ('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
@@ -215,13 +224,18 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 ('Levantamiento'),
 ('Inclusi�n');
 
-INSERT INTO recepción_solicitudes(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
+INSERT INTO recepcion_solicitudes_levantamiento(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
+(1,2025, NULL, NULL, FALSE),
+(2, 2025, NULL, NULL, FALSE),
+(2, 2022, NULL, NULL, FALSE);
+
+INSERT INTO recepcion_solicitudes_inclusion(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),
 (2, 2025, NULL, NULL, FALSE),
 (2, 2022, NULL, NULL, FALSE);
 
 -- Solicitudes
-INSERT INTO solicitudes (tipo, estado, carné_estudiante, anho ,semestre, retroalimentacion) VALUES 
+INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,semestre, retroalimentacion) VALUES 
 (1, 1, '2022049438',2022,2, NULL),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos'),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
@@ -265,7 +279,7 @@ INSERT INTO estado_anteproyectos (descripcion) VALUES
 ('Aprobado');
 
 -- Anteproyectos
-INSERT INTO anteproyectos (carne_estudiante, estado) VALUES 
+INSERT INTO anteproyectos (carne, estado) VALUES 
 ('2022049438', 1),
 ('20220002', 2);
 

@@ -30,7 +30,7 @@ class InclusionesService():
         curso = solicitud_inclusion.curso
         grupo = solicitud_inclusion.numero_grupo
         
-        estudiante = solicitud_inclusion.solicitud_data.carné_estudiante
+        estudiante = solicitud_inclusion.solicitud_data.carne_estudiante
         semestre = solicitud_inclusion.solicitud_data.semestre
         anho = solicitud_inclusion.solicitud_data.anho
        
@@ -82,29 +82,29 @@ class InclusionesService():
 
     def validate_informe_matricula(self):
       
-        carné = self.datos_estudiante["carné"]
+        carne = self.datos_estudiante["carne"]
         semestre = self.datos_estudiante["semestre"]
         anho = self.datos_estudiante["anho"]
         
         data_solicitud = SolicitudesRepository.get_solicitud_filter_by_id(self.id_solicitud)
         
-        if (carné != data_solicitud.carné_estudiante 
+        if (carne != data_solicitud.carne_estudiante 
             or semestre != data_solicitud.semestre 
             or anho != data_solicitud.anho ):
     
             return False
         
         
-        self._save_informe(carné, semestre, anho)
+        self._save_informe(carne, semestre, anho)
         
         return True
         
 
-    def _save_informe(self, carné, semestre, anho):
+    def _save_informe(self, carne, semestre, anho):
         
         horarios = self.datos_estudiante["horario"]
         
-        informe = InformeMatriculaEstudianteRepository.create(carné, semestre, anho)
+        informe = InformeMatriculaEstudianteRepository.create(carne, semestre, anho)
         
         for horario in horarios:
             horario_repository = HorarioRepository.get_horario(horario["dia"], horario["hora_entrada"], 

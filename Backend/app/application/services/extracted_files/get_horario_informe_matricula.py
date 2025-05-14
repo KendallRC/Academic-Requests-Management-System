@@ -4,7 +4,7 @@ import re
 def get_horario():
     
     # Ruta del archivo PDF
-    pdf_path = "C://Users//Pc Lenovo//Documents//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//informe matricula.pdf"
+    pdf_path = "C://Users//Pc Lenovo//Documents//TEC//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//informe matricula.pdf"
 
     # Abrir el PDF
     with fitz.open(pdf_path) as pdf:
@@ -16,8 +16,8 @@ def get_horario():
     resultados = {}
     
     
-    carné = re.search(r'Carrera\s*(\d{10})', texto, re.DOTALL).group(1)
-    resultados["carné"] = carné
+    carne = re.search(r'Carrera\s*(\d{10})', texto, re.DOTALL).group(1)
+    resultados["carne"] = carne
     
     semestre_año = re.search(r'SEMESTRE\s*(\d+)\s*(\d{4})', texto)
     semestre = semestre_año.group(1)

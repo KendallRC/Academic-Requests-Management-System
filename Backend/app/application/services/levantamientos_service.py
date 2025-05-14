@@ -76,11 +76,11 @@ class LevantamientosService:
         return False
     
     
-    def validate_estudiante(self, carné_estudiante):
+    def validate_estudiante(self, carne_estudiante):
         
-        carné = self.registro_estudiante['carné']
+        carne = self.registro_estudiante['carne']
         
-        if(carné == carné_estudiante):
+        if(carne == carne_estudiante):
             return True
         
         return False
