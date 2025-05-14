@@ -9,7 +9,7 @@ usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 def registrar_usuario():
     data = request.json
     nuevo_usuario = crear_usuario(data)
-    return jsonify(nuevo_usuario), 201
+    return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201
 
 @usuario_bp.route('/usuarios_excel', methods=['POST'])
 def registrar_usuarios_excel():

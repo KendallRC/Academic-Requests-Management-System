@@ -6,7 +6,8 @@ class UsuarioDTO:
         self.email = usuario.email
         self.rol = usuario.rol
         self.contrasena = usuario.contrasena
-
+        
+    @staticmethod
     def to_dict(self):
         return {
             "carne": self.carne,

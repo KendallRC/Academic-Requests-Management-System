@@ -14,7 +14,7 @@ def crear_usuario(data):
         rol=data['rol'],
         carne=data['carne']
     )
-    db.session.add(UsuarioDTO.to_dict(nuevo))
+    db.session.add(nuevo)
     db.session.commit()
     return nuevo
 
