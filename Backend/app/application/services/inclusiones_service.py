@@ -10,10 +10,10 @@ from application.dtos.horario_dto import HorarioDTO
 
 class InclusionesService():
     
-    def __init__(self, id_solicitud):
+    def __init__(self):
         
-        self.datos_estudiante = get_horario()
-        self.id_solicitud = id_solicitud
+        self.datos_estudiante = ""
+        self.id_solicitud = ""
      
     def aprobar_rechazar_solicitud(self):
         
@@ -41,7 +41,6 @@ class InclusionesService():
             SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
             return "No se acepta la inclusion"
             
-        
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Pendiente").id
         return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
@@ -80,20 +79,19 @@ class InclusionesService():
         return True
 
 
-    def validate_informe_matricula(self):
-      
-        carne = self.datos_estudiante["carne"]
-        semestre = self.datos_estudiante["semestre"]
-        anho = self.datos_estudiante["anho"]
+    def validate_informe_matricula(self, file, carne, semestre, anho):
         
-        data_solicitud = SolicitudesRepository.get_solicitud_filter_by_id(self.id_solicitud)
+        self.datos_estudiante = get_horario(file)
+     
+        carne_informe = self.datos_estudiante["carne"]
+        semestre_informe = self.datos_estudiante["semestre"]
+        anho_informe = self.datos_estudiante["anho"]
         
-        if (carne != data_solicitud.carne_estudiante 
-            or semestre != data_solicitud.semestre 
-            or anho != data_solicitud.anho ):
+        if (carne_informe != carne 
+            or semestre_informe != semestre 
+            or anho_informe != anho ):
     
             return False
-        
         
         self._save_informe(carne, semestre, anho)
         

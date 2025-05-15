@@ -1,15 +1,15 @@
 import fitz  # PyMuPDF
 import re
 
-def get_horario():
+def get_horario(archivo_pdf):
+    """
+    archivo_pdf: objeto tipo FileStorage que viene de request.files['informe']
+    """
+    texto = ""
     
-    # Ruta del archivo PDF
-    pdf_path = "C://Users//Pc Lenovo//Documents//TEC//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//informe matricula.pdf"
-
-    # Abrir el PDF
-    with fitz.open(pdf_path) as pdf:
-        texto = ""
-        for pagina in pdf:  # Iterar sobre todas las páginas
+    # Abrir el archivo directamente desde memoria
+    with fitz.open(stream=archivo_pdf.read(), filetype="pdf") as pdf:
+        for pagina in pdf:
             texto += pagina.get_text("text") + "\n"
     
     
@@ -23,8 +23,8 @@ def get_horario():
     semestre = semestre_año.group(1)
     año = semestre_año.group(2)
     
-    resultados["semestre"] = int(semestre)
-    resultados["anho"] = int(año)
+    resultados["semestre"] = semestre
+    resultados["anho"] = año
     
             
     # Expresión regular para extraer el contenido entre "Horario" y "Simbología"
@@ -70,5 +70,4 @@ def get_horario():
     resultados["horario"] = horarios_final
     
     return resultados
-        
-get_horario()
+

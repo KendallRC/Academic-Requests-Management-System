@@ -26,7 +26,7 @@ class LevantamientosService:
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Aprobada').id
         resultado = SolicitudesLevantamientoRepository.update_estado(self.id_solicitud, id_estado)
-        
+
         # La solicitud de levantamiento cumple con todo lo necesario
         return resultado
 
