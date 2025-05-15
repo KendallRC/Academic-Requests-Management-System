@@ -1,4 +1,4 @@
-from domain.estudiante import InformeMatriculaEstudiante, HorariosEstudiante
+from domain.estudiante import InformeMatriculaEstudiante, HorariosEstudiante, RegistroCursosEstudiante
 from extensions import db
 
 class InformeMatriculaEstudianteRepository:
@@ -45,5 +45,32 @@ class HorariosEstudianteRepository:
         db.session.add(nuevo)
         db.session.commit()
         return nuevo
+    
+    
+class RegistroCursosRepository:
+
+    @staticmethod
+    def save_to_db(estudiante, curso, nota, estado):
+        registro = RegistroCursosEstudiante(
+            estudiante=estudiante,
+            curso=curso,
+            nota=nota,
+            estado=estado
+        )
+        try:
+            db.session.add(registro)
+            db.session.commit()
+            return registro
+        except:
+            db.session.rollback()
+            return None
+
+    @staticmethod
+    def get_by_estudiante(estudiante):
+        return RegistroCursosEstudiante.query.filter_by(estudiante=estudiante).all()
+
+    @staticmethod
+    def get_by_estudiante_and_curso(estudiante, curso):
+        return RegistroCursosEstudiante.query.get((estudiante, curso))
 
     

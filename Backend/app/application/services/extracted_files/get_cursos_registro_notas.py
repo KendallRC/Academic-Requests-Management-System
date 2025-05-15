@@ -1,16 +1,13 @@
 import pdfplumber
 
-def get_cursos_notas():
-    
-    # Ruta del archivo PDF
-    pdf_path = "C://Users//Pc Lenovo//Documents//TEC//Levantamiento-de-Requisitos-e-Inclusiones//Backend//app//application//services//extracted_files//2022049438_Registro de notas-Todas las materias.pdf"
+def get_cursos_notas(pdf_file):
 
     # Lista para almacenar las materias extraídas
     resultados = {}
     cursos = []
 
     # Abrir y leer el PDF
-    with pdfplumber.open(pdf_path) as pdf:
+    with pdfplumber.open(pdf_file) as pdf:
         for page in pdf.pages:
             text = page.extract_text()
             
@@ -18,7 +15,7 @@ def get_cursos_notas():
                 # Buscar líneas que contengan materias
                 for line in text.split("\n"):
                     
-                    if "carne" in line:
+                    if "Carné" in line:
                         resultados["carne"] = line[-10:]
                   
                     parts = line.split(" ")  # Separar por espacios
@@ -34,7 +31,13 @@ def get_cursos_notas():
                         curso = " ".join(parts[3:-3]) 
                         codigo_curso = curso.split("-")[1]
                         curso = curso.split("-")[0]
-                        cursos.append((estado, nota, curso, codigo_curso))
+                        curso_dict = {
+                            "estado": estado,
+                            "nota": nota,
+                            "codigo": codigo_curso
+                        }
+
+                        cursos.append(curso_dict)
                         
                     #######################  CASO 2 ########################
                     # Caso para las materias que aparecen sin año
@@ -47,13 +50,16 @@ def get_cursos_notas():
                         curso = " ".join(parts[2:-3])
                         codigo_curso = curso.split("-")[1]
                         curso = curso.split("-")[0]
-                        cursos.append((estado, nota, curso, codigo_curso))
+                        curso_dict = {
+                            "estado": estado,
+                            "nota": nota,
+                            "codigo": codigo_curso
+                        }
+
+                        cursos.append(curso_dict)
 
 
     resultados["cursos"] = cursos
                
     
     return resultados
-
-    
-get_cursos_notas()

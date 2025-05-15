@@ -62,7 +62,7 @@ CREATE TABLE solicitudes (
     id INT PRIMARY KEY AUTO_INCREMENT,
     tipo INT,
     carne_estudiante VARCHAR(20),
-    estado INT,
+    estado INT NOT NULL,
     anho YEAR,
 	semestre int,
     retroalimentacion VARCHAR(255),
@@ -96,7 +96,7 @@ CREATE TABLE solicitudes_levantamiento (
     solicitud INT,
     curso_matricular VARCHAR(255),
     curso_levantar VARCHAR(255),
-    estado INT,
+    estado INT NOT NULL,
 	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
     FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
@@ -257,8 +257,8 @@ INSERT INTO cursos_levantamiento (curso_matricular, curso_levantar, tipo) VALUES
 ('MAT201', 'INF101', 2);
 
 -- Solicitudes levantamiento
-INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar) VALUES 
-(1, 'BD301', 'MAT201');
+INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
+(1, 'BD301', 'MAT201', 1);
 
 -- Grupos
 INSERT INTO grupos (codigo_curso, numero, cupos) VALUES  

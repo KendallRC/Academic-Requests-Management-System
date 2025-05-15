@@ -20,6 +20,7 @@ class Solicitudes(db.Model):
 class SolicitudesLevantamiento(db.Model):
     __tablename__ = 'solicitudes_levantamiento'
     solicitud = db.Column(db.Integer, db.ForeignKey('solicitudes.id'))
+    estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     curso_matricular = db.Column(db.String(255), db.ForeignKey('cursos_levantamiento.curso_matricular'), 
                                  primary_key=True)
     curso_levantar = db.Column(db.String(255), db.ForeignKey('cursos_levantamiento.curso_levantar'), 
@@ -62,11 +63,11 @@ class SolicitudesInclusion(db.Model):
 class EstadoSolicitudes(db.Model):
     __tablename__ = 'estado_solicitudes'
     id = db.Column(db.Integer, primary_key=True)
-    descripcion = db.Column(db.String(255))
+    nombre = db.Column(db.String(255))
     
     
 class TipoSolicitudes(db.Model):
     __tablename__ = 'tipo_solicitudes'
     id = db.Column(db.Integer, primary_key=True)
-    descripcion = db.Column(db.String(255))
+    nombre = db.Column(db.String(255))
   

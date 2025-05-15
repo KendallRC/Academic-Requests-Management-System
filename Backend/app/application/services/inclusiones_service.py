@@ -1,7 +1,8 @@
 from application.services.extracted_files.get_horario_informe_matricula import get_horario
 from repositories.solicitudes_repository import (SolicitudesInclusionRepository, 
                                                  SolicitudesLevantamientoRepository,
-                                                 SolicitudesRepository, EstadoSolicitudesRepository)
+                                                 SolicitudesRepository, EstadoSolicitudesRepository,
+                                                 TipoSolicitudesRepository)
 from repositories.grupo_repository import GruposRepository
 from repositories.estudiante_repository import (InformeMatriculaEstudianteRepository, 
                                                     HorariosEstudianteRepository)
@@ -12,8 +13,7 @@ class InclusionesService():
     
     def __init__(self):
         
-        self.datos_estudiante = ""
-        self.id_solicitud = ""
+        self.id_solicitud = None
      
     def aprobar_rechazar_solicitud(self):
         
@@ -81,11 +81,11 @@ class InclusionesService():
 
     def validate_informe_matricula(self, file, carne, semestre, anho):
         
-        self.datos_estudiante = get_horario(file)
+        informe_matricula = get_horario(file)
      
-        carne_informe = self.datos_estudiante["carne"]
-        semestre_informe = self.datos_estudiante["semestre"]
-        anho_informe = self.datos_estudiante["anho"]
+        carne_informe = informe_matricula["carne"]
+        semestre_informe = informe_matricula["semestre"]
+        anho_informe = informe_matricula["anho"]
         
         if (carne_informe != carne 
             or semestre_informe != semestre 
@@ -93,14 +93,14 @@ class InclusionesService():
     
             return False
         
-        self._save_informe(carne, semestre, anho)
+        self._save_informe(informe_matricula, carne, semestre, anho)
         
         return True
         
 
-    def _save_informe(self, carne, semestre, anho):
+    def _save_informe(self, informe_matricula, carne, semestre, anho):
         
-        horarios = self.datos_estudiante["horario"]
+        horarios = informe_matricula["horario"]
         
         informe = InformeMatriculaEstudianteRepository.create(carne, semestre, anho)
         
@@ -115,3 +115,36 @@ class InclusionesService():
                 HorariosEstudianteRepository.create(informe.id, horario_create.id) 
                 
         return True
+    
+    @staticmethod
+    def create_solicitud(carne, semestre, anho, curso_matricular, grupo, curso_levantar, situacion_especial):
+      
+        id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Inclusion").id
+        
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
+
+        solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, semestre, situacion_especial)
+        
+        if solicitud is None:
+            return None
+        
+        if curso_levantar: 
+            inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, grupo, True)
+            if inclusion is None:
+                return None
+            levantamiento = SolicitudesLevantamientoRepository.save_to_db(solicitud.id, curso_matricular, 
+                                                          curso_levantar, id_estado)
+            if levantamiento is None:
+                return None
+        else:
+            inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, 
+                                                                  grupo, False)
+            if inclusion is None:
+                return None
+        
+        return True
+                         
+    
+        
+        
+        

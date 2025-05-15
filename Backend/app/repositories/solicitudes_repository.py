@@ -1,5 +1,5 @@
 from domain.solicitudes import (SolicitudesLevantamiento, EstadoSolicitudes, 
-                                            SolicitudesInclusion, Solicitudes)
+                                            SolicitudesInclusion, Solicitudes, TipoSolicitudes)
 from extensions import db
 from sqlalchemy.orm import joinedload
 
@@ -15,9 +15,14 @@ class SolicitudesRepository:
             semestre=semestre,
             retroalimentacion=retroalimentacion
         )
-        db.session.add(nueva_solicitud)
-        db.session.commit()
-        return nueva_solicitud
+        
+        try:
+            db.session.add(nueva_solicitud)
+            db.session.commit()
+            return nueva_solicitud
+        except:
+            db.session.rollback()
+            return None
     
     @staticmethod
     def update_estado(id_solicitud, nuevo_estado):
@@ -49,12 +54,17 @@ class SolicitudesRepository:
 
 class SolicitudesLevantamientoRepository:
     
-    def save_to_db(solicitud, curso_matricular, curso_levantar):
+    def save_to_db(solicitud, curso_matricular, curso_levantar, estado):
         nueva_solicitud = SolicitudesLevantamiento(solicitud=solicitud, curso_matricular=curso_matricular, 
-                                                   curso_levantar=curso_levantar
+                                                   curso_levantar=curso_levantar, estado=estado
                                                    )
-        db.session.add(nueva_solicitud)
-        db.session.commit()
+        try:
+            db.session.add(nueva_solicitud)
+            db.session.commit()
+            return nueva_solicitud
+        except:
+            db.session.rollback()
+            return None
 
     @staticmethod
     def get_all():
@@ -79,18 +89,7 @@ class SolicitudesLevantamientoRepository:
             print(f"Error al actualizar el estado: {e}")
             return False
        
-
-class EstadoSolicitudesRepository:
-    
-    @staticmethod
-    def get_all():
-        return EstadoSolicitudes.query.all()
-    
-    @staticmethod
-    def get_estado_filter_by_nombre(nombre):
-        return EstadoSolicitudes.query.filter_by(nombre=nombre).first()
-    
-
+       
 class SolicitudesInclusionRepository:
     
     @staticmethod
@@ -102,8 +101,13 @@ class SolicitudesInclusionRepository:
             numero_grupo=numero_grupo,
             levantamiento=levantamiento
             )
-        db.session.add(nueva_solicitud)
-        db.session.commit()
+        try:
+            db.session.add(nueva_solicitud)
+            db.session.commit()
+            return nueva_solicitud
+        except:
+            db.session.rollback()
+            return None
     
     @staticmethod
     def get_all():
@@ -115,5 +119,20 @@ class SolicitudesInclusionRepository:
     
     
     
+class TipoSolicitudesRepository():
     
+    @staticmethod
+    def get_tipo_filter_by_name(nombre):
+        return TipoSolicitudes.query.filter_by(nombre=nombre).first()
+
+
+class EstadoSolicitudesRepository:
+    
+    @staticmethod
+    def get_all():
+        return EstadoSolicitudes.query.all()
+    
+    @staticmethod
+    def get_estado_filter_by_nombre(nombre):
+        return EstadoSolicitudes.query.filter_by(nombre=nombre).first()
     

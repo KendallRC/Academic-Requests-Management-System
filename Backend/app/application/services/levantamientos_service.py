@@ -1,13 +1,15 @@
 from application.services.extracted_files.get_cursos_registro_notas import get_cursos_notas
 from repositories.curso_repository import CursosLevantamientoRepository
-from repositories.solicitudes_repository import SolicitudesLevantamientoRepository, EstadoSolicitudesRepository
-
+from repositories.solicitudes_repository import (SolicitudesLevantamientoRepository, 
+                                                EstadoSolicitudesRepository)
+from repositories.estudiante_repository import RegistroCursosRepository
+from repositories.curso_repository import CursoRepository
 
 class LevantamientosService:
     
     def __init__(self, id_solicitud):
 
-        self.registro_estudiante = get_cursos_notas()
+        self.registro_estudiante = ""
         self.id_solicitud = id_solicitud
         
     def aprobar_rechazar_solicitud(self):
@@ -75,12 +77,19 @@ class LevantamientosService:
             return True
         return False
     
-    
-    def validate_estudiante(self, carne_estudiante):
+    @staticmethod
+    def validate_estudiante(file, carne_estudiante):
         
-        carne = self.registro_estudiante['carne']
+        registro = get_cursos_notas(file)
+        carne = registro["carne"]
+        cursos = registro["cursos"]
         
         if(carne == carne_estudiante):
+            for curso in cursos:
+                if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
+                    RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
+                                                    curso["estado"])
+                
             return True
         
         return False
