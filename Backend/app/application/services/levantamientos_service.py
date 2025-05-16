@@ -1,7 +1,8 @@
 from application.services.extracted_files.get_cursos_registro_notas import get_cursos_notas
 from repositories.curso_repository import CursosLevantamientoRepository
 from repositories.solicitudes_repository import (SolicitudesLevantamientoRepository, 
-                                                EstadoSolicitudesRepository)
+                                                EstadoSolicitudesRepository, TipoSolicitudesRepository,
+                                                SolicitudesRepository)
 from repositories.estudiante_repository import RegistroCursosRepository
 from repositories.curso_repository import CursoRepository
 
@@ -93,3 +94,27 @@ class LevantamientosService:
             return True
         
         return False
+    
+    
+    @staticmethod
+    def create_solicitud(solicitud, carne, semestre, anho, curso_matricular, curso_levantar, situacion_especial):
+        
+        print(solicitud, carne, semestre, anho, curso_matricular, curso_levantar, situacion_especial)
+        
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
+        
+        if solicitud is None:
+            
+            id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Levantamiento").id
+        
+            solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, semestre, situacion_especial)
+            
+
+        levantamiento = SolicitudesLevantamientoRepository.save_to_db(solicitud.id, curso_matricular, 
+                                                          curso_levantar, id_estado)
+        
+        if levantamiento is None:
+            return False
+        
+        return True
+        

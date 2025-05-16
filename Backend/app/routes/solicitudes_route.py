@@ -74,4 +74,21 @@ def validar_registro_notas():
     else:
         return {'mensaje': 'Error al procesar registro de notas'}, 400
     
+
+@solicitud_bp.route('/levantamiento/crear', methods=['POST'])
+def crear_solicitud_levantamiento():
     
+    carne = request.form.get('carne')
+    semestre = request.form.get('semestre')
+    anho = request.form.get('anho')
+    curso_matricular = request.form.get('curso_matricular')
+    curso_levantar = request.form.get('curso_levantar')
+    situacion_especial = request.form.get('situacion_especial')
+    
+    response = LevantamientosService.create_solicitud(None, carne, semestre, anho, curso_matricular,
+                                        curso_levantar, situacion_especial)
+    
+    if response:
+        return {'mensaje': 'Solicitud creada con exito'}
+    else:
+        return {'mensaje': 'Error al crear solicitud'}, 400

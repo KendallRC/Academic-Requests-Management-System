@@ -8,6 +8,7 @@ from repositories.estudiante_repository import (InformeMatriculaEstudianteReposi
                                                     HorariosEstudianteRepository)
 from repositories.horarios_repository import HorarioRepository
 from application.dtos.horario_dto import HorarioDTO
+from application.services.levantamientos_service import LevantamientosService
 
 class InclusionesService():
     
@@ -126,21 +127,22 @@ class InclusionesService():
         solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, semestre, situacion_especial)
         
         if solicitud is None:
-            return None
+            return False
         
         if curso_levantar: 
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, grupo, True)
             if inclusion is None:
-                return None
-            levantamiento = SolicitudesLevantamientoRepository.save_to_db(solicitud.id, curso_matricular, 
-                                                          curso_levantar, id_estado)
-            if levantamiento is None:
-                return None
+                return False
+            levantamiento = LevantamientosService.create_solicitud(solicitud, carne, semestre, anho, 
+                                                                   curso_matricular, curso_levantar, 
+                                                                   situacion_especial)
+            if levantamiento is False:
+                return False
         else:
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, 
                                                                   grupo, False)
             if inclusion is None:
-                return None
+                return False
         
         return True
                          
