@@ -14,6 +14,8 @@ class CursosLevantamiento(db.Model):
     tipo = db.Column(db.Integer, db.ForeignKey('tipo_cursos.id'))
 
     tipo_curso = db.relationship('TipoCurso')
+    curso_matricular_data = db.relationship('Curso', foreign_keys=[curso_matricular])
+    curso_levantar_data = db.relationship('Curso', foreign_keys=[curso_levantar])
 
 
 class TipoCurso(db.Model):

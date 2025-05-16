@@ -25,11 +25,12 @@ class SolicitudesRepository:
             return None
     
     @staticmethod
-    def update_estado(id_solicitud, nuevo_estado):
+    def update_estado(id_solicitud, nuevo_estado, retroalimentacion):
       
         solicitud = Solicitudes.query.get(id_solicitud)
         if solicitud:
             solicitud.estado = nuevo_estado
+            solicitud.retroalimentacion = retroalimentacion
             db.session.commit()
             return True
         return False  # No se encontró la solicitud
@@ -80,8 +81,6 @@ class SolicitudesLevantamientoRepository:
         try:
             solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
             solicitud.estado = estado
-            print(solicitud.solicitud, solicitud.curso_matricular, solicitud.curso_levantar, 
-                  solicitud.estado)
             db.session.commit()
             return True
         except Exception as e:

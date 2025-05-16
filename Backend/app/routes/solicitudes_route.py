@@ -92,3 +92,18 @@ def crear_solicitud_levantamiento():
         return {'mensaje': 'Solicitud creada con exito'}
     else:
         return {'mensaje': 'Error al crear solicitud'}, 400
+    
+    
+@solicitud_bp.route('/levantamiento/aprobar_rechazar', methods=['POST'])
+def aprobar_rechazar_solicitud():
+    
+    id_solicitud = request.form.get('id_solicitud')
+    
+    solicitud = LevantamientosService()
+    
+    response = solicitud.aprobar_rechazar_solicitud(id_solicitud)
+    
+    if response != False:
+        return {'mensaje': 'Solicitud creada con exito'}
+    else:
+        return {'mensaje': 'Error al aprobar o rechazar solicitud'}, 400

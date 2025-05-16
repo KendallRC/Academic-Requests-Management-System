@@ -25,11 +25,13 @@ class SolicitudesLevantamiento(db.Model):
     curso_levantar = db.Column(db.String(255), db.ForeignKey('cursos_levantamiento.curso_levantar'))
     
     curso_levantamiento = db.relationship(
-        'CursosLevantamiento',
-        primaryjoin=(
-                        (curso_matricular==CursosLevantamiento.curso_matricular) and
-                        (curso_levantar==CursosLevantamiento.curso_levantar) )
-    )
+    'CursosLevantamiento',
+    primaryjoin=db.and_(
+        curso_matricular == CursosLevantamiento.curso_matricular,
+        curso_levantar == CursosLevantamiento.curso_levantar
+    ),
+    uselist=False
+)
     
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='levantamientos')

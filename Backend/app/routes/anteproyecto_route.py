@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from repositories.anteproyectos_repository import anteproyectos_desde_excel
+from repositories.anteproyectos_repository import AnteproyectosRepository
 from application.dtos.usuario_dto import UsuarioDTO
 from application.services.extracted_files.get_info_anteproyecto import get_info_anteproyecto
 
@@ -26,7 +26,7 @@ def registrar_usuarios_excel():
             return jsonify({"error": "No se encontraron usuarios válidos en el archivo"}), 400
 
         # Crear usuarios en la base de datos
-        anteproyectos_creados = anteproyectos_desde_excel(anteproyectos)
+        anteproyectos_creados = AnteproyectosRepository.anteproyectos_desde_excel(anteproyectos)
         
         return jsonify(anteproyectos_creados), 201
 
