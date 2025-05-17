@@ -1,7 +1,10 @@
 .table-container {
     width: 100%;
-    overflow-x: auto;
-    /* margin: 20px 0; */
+    /* overflow-x: auto; */
+    max-height: 400px; /* Set a maximum height for the table container */
+    position: relative;
+    /* overflow: hidden; */
+    overflow-y: auto; /* Enable vertical scrolling */
 }
 
 .custom-table {
@@ -9,16 +12,25 @@
     border-collapse: collapse;
     font-family: Arial, sans-serif;
     border-radius: 8px;
-    overflow: hidden;
 }
 
 .custom-table th,
 .custom-table td {
     border: none; 
-    padding: 15px;
-    /* font-weight: bold; */
-    
+    padding: 15px;    
 }
+
+.custom-table thead th {
+    position: sticky;
+    top: 0; /* Stick to the top of the table */
+    z-index: 2; 
+}
+
+.custom-table tbody td {
+    padding: 10px;
+    overflow-y: auto; /* Enable vertical scrolling */
+}
+
 
 .custom-table th {
     background-color: #002855;
@@ -57,7 +69,7 @@
     color: #333;
     font-size: 1.05rem;
 }
-
+/* 
 .status-badge {
     border-radius: 15px !important;
     font-weight: bold;
@@ -79,7 +91,7 @@
 
 .status-pending {
     background-color: #ffc107;
-    color: #856404;
+    /* color: #856404; 
 }
 
 .status-disabled {

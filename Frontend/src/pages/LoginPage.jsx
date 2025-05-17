@@ -8,7 +8,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import './LoginPage.css';
 
 const LoginPage = () => {
-    
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isSigningIn, setIsSigningIn] = useState(false);
@@ -16,26 +15,28 @@ const LoginPage = () => {
     const isTabletOrMobile = useMediaQuery({ query: '(max-width: 768px)' });
     const [showPassword, setShowPassword] = useState(false);
 
+    const navigate = useNavigate(); // Mueve useNavigate aquí
 
-    const doSignInWithEmailAndPassword = async (email, password) => {   } // TODO
+    const doSignInWithEmailAndPassword = async (email, password) => {
+        // TODO: Implement authentication logic
+    };
 
     const onSubmit = async (e) => {
-        
-        return <Navigate to="/inicio" replace />;
-        // e.preventDefault();
-        // if (!isSigningIn) {
-        //     setIsSigningIn(true);
-        //     try {
-        //         // await doSignInWithEmailAndPassword(email, password);// TODO
-        //     } catch (error) {
-        //         setIsSigningIn(false); // Ensure signing in state is reset
-        //         if (error.code === 'auth/invalid-credential') {
-        //             setErrorMessage('El correo y contraseña no coinciden con algún usuario registrado');
-        //         } else {
-        //             console.error('Unexpected error:', error);
-        //         }
-        //     }
-        // }
+        e.preventDefault(); // Asegúrate de prevenir el comportamiento por defecto del formulario
+        if (!isSigningIn) {
+            setIsSigningIn(true);
+            try {
+                await doSignInWithEmailAndPassword(email, password); // Implementa la lógica de autenticación
+                navigate('/inicio', { replace: true }); // Navega a /inicio después de iniciar sesión
+            } catch (error) {
+                setIsSigningIn(false); // Asegúrate de restablecer el estado de inicio de sesión
+                if (error.code === 'auth/invalid-credential') {
+                    setErrorMessage('El correo y contraseña no coinciden con algún usuario registrado');
+                } else {
+                    console.error('Unexpected error:', error);
+                }
+            }
+        }
     };
 
     return (
@@ -45,8 +46,6 @@ const LoginPage = () => {
                     <h1 className="login-title">Iniciar Sesión</h1>
                     <form onSubmit={onSubmit} className="login-form">
                         <div className="login-input-container">
-                            {//<label className="login-label">Correo @estudiantec.cr / @itcr.ac.cr</label>
-                            }
                             <input
                                 type="email"
                                 autoComplete="email"
@@ -58,8 +57,6 @@ const LoginPage = () => {
                             />
                         </div>
                         <div className="login-input-container password-container">
-                            {//<label className="login-label">Contraseña</label>
-                            }
                             <input
                                 type={showPassword ? "text" : "password"}
                                 autoComplete="current-password"
