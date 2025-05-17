@@ -55,3 +55,32 @@
     width: 100%;
     height: 100%;
 }
+
+.curso-icon-link {
+    color: inherit;            /* Mantiene el color original (white) */
+    text-decoration: none;     /* Quita el subrayado */
+    display: flex;             /* Asegura que se alinee como los demás iconos */
+    align-items: center;
+}
+
+.curso-icon:hover {
+    color: #72adf0;
+}
+
+@media (max-width: 768px) {
+    .curso-title,
+    .curso-icon {
+        font-size: 1.25rem;
+    }
+
+    .curso-search-input {
+        font-size: 14px;
+        height: auto;
+    }
+
+    .curso-icons {
+        gap: 0.5rem;
+    }
+
+
+}

@@ -266,6 +266,10 @@
         font-size: 14px;
     }
 
+    .anteproyecto-search-input{
+        height: auto;
+    }
+
     .anteproyecto-upload-text {
         font-size: 12px;
     }

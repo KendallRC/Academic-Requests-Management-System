@@ -4,6 +4,7 @@ import ModalMessage from '../../pages/ModalMessage';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import { HiPlus } from "react-icons/hi";
 import Tabla from '../tabla/Tabla';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Cursos = () => {
     const [data, setData] = useState([
@@ -93,7 +94,9 @@ const Cursos = () => {
                 <h1 className="curso-title">Cursos</h1>
                 <div className="curso-icons">
                     <PiTrashSimpleBold className="curso-icon" onClick={handleTrashClick} />
-                    <HiPlus className="curso-icon" />
+                    <Link to={'/cursos/add'} className="curso-icon-link">
+                        <HiPlus className="curso-icon" />
+                    </Link>
                 </div>
             </div>
 

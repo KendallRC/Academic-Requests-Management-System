@@ -14,7 +14,7 @@ import PrivateRoute from './contexts/authcontext/PrivateRoute'
 import Anteproyecto from './components/anteproyectos/Anteproyecto'
 import Perfil from './components/perfil/Perfil'
 import Cursos from './components/cursos/Cursos'
-
+import AddCurso from './components/cursos/AddCurso'
 
 const renderWithHeader = (Component) => (
   <>
@@ -33,7 +33,6 @@ function App() {
 
   return (
       <>
-        
       <Routes>
         <Route path="/" element={<Navigate to={"/login"} replace/>} />
         <Route path="/login" element={<LoginPage />} />
@@ -84,6 +83,14 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(Cursos)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cursos/add"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(AddCurso)
             // </PrivateRoute>
           }
         />

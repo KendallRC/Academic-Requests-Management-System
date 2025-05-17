@@ -52,7 +52,7 @@ body, html {
     transition: color 0.3s ease;
     color: var(--azulTEC);
     margin-right: 1rem;
-    margin-left: 0;
+    transform: translateX(-9px);
 }
 
 .perfil-header-icon:hover,
