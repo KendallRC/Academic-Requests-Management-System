@@ -47,6 +47,16 @@ const Menu = () => {
                             Anteproyectos
                         </NavLink>
                     </li>
+                    <li>
+                        <NavLink
+                            to="/cursos"
+                            className={({ isActive }) =>
+                                `menu-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            Cursos
+                        </NavLink>
+                    </li>
                 </ul>
             </nav>
         </header>

@@ -13,6 +13,7 @@ import Inclusion from './components/inclusion/Inclusion'
 import PrivateRoute from './contexts/authcontext/PrivateRoute'
 import Anteproyecto from './components/anteproyectos/Anteproyecto'
 import Perfil from './components/perfil/Perfil'
+import Cursos from './components/cursos/Cursos'
 
 
 const renderWithHeader = (Component) => (
@@ -75,6 +76,14 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(Perfil)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cursos"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Cursos)
             // </PrivateRoute>
           }
         />

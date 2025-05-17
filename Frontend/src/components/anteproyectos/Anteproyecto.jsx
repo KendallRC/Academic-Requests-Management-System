@@ -77,7 +77,7 @@ const Anteproyecto = () => {
     };
 
     const renderRow = (row) => (
-        <tr key={row.carnet}>
+        <tr>
             <td>{row.carnet}</td>
             <td>{row.nombre}</td>
             <td>{row.apellidos}</td>
@@ -115,7 +115,7 @@ const Anteproyecto = () => {
                 onChange={handleSearchChange} // Maneja el cambio en el input
             />
             <div className="anteproyecto-actions-container">
-                <Tabla headers={headers} data={filteredData} renderRow={renderRow} withFilter={withFilter} />
+                <Tabla headers={headers} data={filteredData} renderRow={renderRow} withFilter={withFilter} selectable={false}/>
                 <div className="anteproyecto-upload-section">
                     <label htmlFor="file-upload" className="anteproyecto-upload-button">
                         <FaDownload /> Seleccionar archivo

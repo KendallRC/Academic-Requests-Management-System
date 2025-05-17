@@ -40,9 +40,8 @@ const Perfil = () => {
             setModalMensaje('Cambios guardados exitosamente.');
 
             // Si no:
-            //setError("Ocurrió un error al guardar los cambios.");
             //setModalTipo('error');
-            //setModalMensaje('Error al guardar los cambios.');
+            //setModalMensaje('Ocurrió un error al guardar los cambios, por favor intente de nuevo.');
 
         } catch (err) {
             setModalTipo(1);

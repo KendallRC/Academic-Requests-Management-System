@@ -1,0 +1,57 @@
+.curso-container {
+    font-family: Arial, sans-serif;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* height: 100%; */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.curso-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.curso-title {
+    font-size: 1.8rem;
+    color: var(--azulTEC);
+    margin-top: 8px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.curso-icons {
+    display: flex;
+    gap: 1rem;
+}
+
+.curso-icon {
+    cursor: pointer;
+    font-size: 1.75rem;
+    color: var(--azulTEC);
+}
+
+.curso-search-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    background-color: #f5f5f5;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+    height: 54px;
+}
+
+.curso-actions-container {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+}

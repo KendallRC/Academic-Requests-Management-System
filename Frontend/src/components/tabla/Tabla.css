@@ -48,6 +48,11 @@
     cursor: pointer;
 }
 
+.selected-row {
+    background-color: #d6d6d6 !important;
+    color: white;
+}
+
 .custom-table td {
     color: #333;
     font-size: 1.05rem;
@@ -66,17 +71,19 @@
     align-content: center;
 }
 
-.status-approved {
-    background-color: #28a745;
-}
-
-.status-completed {
+.status-approved,
+.status-completed,
+.status-enabled {
     background-color: #28a745;
 }
 
 .status-pending {
     background-color: #ffc107;
     color: #856404;
+}
+
+.status-disabled {
+    background-color: #ff3d3d;
 }
 
 .custom-table td:last-child {
@@ -123,4 +130,3 @@
         height: 40px;
     }
 }
-
