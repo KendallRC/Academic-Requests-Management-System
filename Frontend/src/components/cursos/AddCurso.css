@@ -1,0 +1,69 @@
+.add-curso-container {
+    font-family: Arial, sans-serif;
+    color: black;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: hidden
+}
+
+.add-curso-header {
+    display: flex;
+    align-items: center;
+    color:  var(--azulTEC);
+    box-sizing: border-box;
+    margin-top: 8px;
+    margin-bottom: 30px;
+}
+
+.add-curso-header-icon {
+    font-size: 2rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    margin-right: 1rem;
+    transform: translateX(-9px);
+}
+
+.add-curso-header-icon:hover {
+    color: #72adf0;
+}
+
+.add-curso-icon-link {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.add-curso-title {
+    font-size: 1.8rem;
+    margin: 0;
+    padding: 0;
+}
+
+.add-curso-field {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.add-curso-label {
+    min-width: 120px;
+    font-weight: 600;
+    font-size: 16px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+.add-curso-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 0.5rem 0;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+    color: black;
+}
