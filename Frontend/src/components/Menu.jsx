@@ -17,7 +17,7 @@ const Menu = () => {
                             Dashboard
                         </NavLink>
                     </li>
-                    {/* <li>
+                    <li>
                         <NavLink
                             to="/inclusion"
                             className={({ isActive }) =>
@@ -36,7 +36,7 @@ const Menu = () => {
                         >
                             Levantamientos
                         </NavLink>
-                    </li> */}
+                    </li>
                     <li>
                         <NavLink
                             to="/anteproyectos"

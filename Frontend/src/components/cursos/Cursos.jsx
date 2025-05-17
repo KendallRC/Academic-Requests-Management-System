@@ -43,11 +43,11 @@ const Cursos = () => {
             setData(newData);
             setSelectedCursos([]);
             setModalTipo(1);
-            if (selectedCodigos > 1) setModalMensaje('Los cursos fueron eliminados exitosamente.');
+            if (selectedCodigos.length > 1) setModalMensaje('Los cursos fueron eliminados exitosamente.');
             else setModalMensaje(`El curso ${selectedCodigos[0]} fue eliminado exitosamente.`);
 
             // Si no:
-            //setModalTipo('error');
+            //setModalTipo(1);
             //setModalMensaje('Ocurrió un error al eliminar los cursos, por favor intente de nuevo.');
 
         } catch (err) {

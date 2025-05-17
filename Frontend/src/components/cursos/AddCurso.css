@@ -4,7 +4,6 @@
     padding: 0;
     margin: 0;
     box-sizing: border-box;
-    overflow: hidden
 }
 
 .add-curso-header {
@@ -66,4 +65,92 @@
     font-size: 16px;
     box-sizing: border-box;
     color: black;
+}
+
+.add-curso-options {
+    display: flex;
+    justify-content: space-between; /* Esto separa los hijos */
+    align-items: top;
+    color: var(--azulTEC);
+    box-sizing: border-box;
+    margin-top: 25px;
+    gap: 20px;
+    text-align: left;
+}
+
+.add-curso-option{
+    flex: 1;
+}
+
+.add-curso-select{
+    text-align: left;
+    width: 100%;
+}
+
+.add-curso-save-container {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.add-curso-save-btn{
+    margin-top: 40px;
+    align-items: right;
+    padding: 1rem;
+    background-color: #004379;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 250px;
+}
+
+.add-curso-save-btn:hover{
+    background-color: var(--azulTEC);
+}
+
+@media (max-width: 900px) {
+    .add-curso-options {
+        flex-direction: column;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .add-curso-title{
+        font-size: 1.25rem;
+    }
+
+    .add-curso-header-icon {
+        font-size: 1.45rem;
+        margin-right: 0.75rem;
+    }
+
+    .add-curso-h3{
+        font-size: 1rem;
+    }
+
+    .add-curso-label {
+        min-width: 100px;
+        font-size: 12px;
+    }
+
+    .add-curso-input {
+        min-width: 180px;
+        padding: 0.25rem 0;
+        font-size: 12px;
+    }
+
+    .add-curso-select{
+        font-size: 0.75rem;
+    }
+
+    .add-curso-save-btn{
+        height: 35px;
+        text-align: center;
+        font-size: 0.75rem;
+        width: 150px;
+        padding: 0.5rem;
+    }
+
 }
