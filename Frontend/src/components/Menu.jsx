@@ -19,22 +19,22 @@ const Menu = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/inclusion"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                        >
-                            Inclusiones
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
                             to="/levantamiento"
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
                         >
                             Levantamientos
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
+                            to="/inclusion"
+                            className={({ isActive }) =>
+                                `menu-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            Inclusiones
                         </NavLink>
                     </li>
                     <li>
@@ -55,6 +55,16 @@ const Menu = () => {
                             }
                         >
                             Cursos
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
+                            to="/solicitudes/edit"
+                            className={({ isActive }) =>
+                                `menu-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            Programación de solicitudes
                         </NavLink>
                     </li>
                 </ul>
