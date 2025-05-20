@@ -39,24 +39,31 @@ CREATE TABLE tipo_solicitudes (
     nombre VARCHAR(255) NOT NULL
 );
 
+CREATE TABLE periodos (
+    id INT PRIMARY KEY,
+    nombre VARCHAR(20) NOT NULL
+);
+
+
 CREATE TABLE recepcion_solicitudes_levantamiento (
-    semestre INT,
+    periodo INT,
     anho INT,
     fecha_inicial DATE,
     fecha_final DATE,
     estado BOOLEAN NOT NULL,
-    PRIMARY KEY (semestre, anho)
+    PRIMARY KEY (periodo, anho),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
 );
 
 CREATE TABLE recepcion_solicitudes_inclusion (
-    semestre INT,
+    periodo INT,
     anho INT,
     fecha_inicial DATE,
     fecha_final DATE,
     estado BOOLEAN NOT NULL,
-    PRIMARY KEY (semestre, anho)
+    PRIMARY KEY (periodo, anho),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
 );
-
 
 CREATE TABLE solicitudes (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -64,11 +71,12 @@ CREATE TABLE solicitudes (
     carne_estudiante VARCHAR(20) NOT NULL,
     estado INT NOT NULL,
     anho YEAR NOT NULL,
-	semestre int NOT NULL,
+	periodo int NOT NULL,
     retroalimentacion VARCHAR(255),
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
-    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne)
+    FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
 );
 
 CREATE TABLE cursos (
@@ -167,10 +175,11 @@ CREATE TABLE registro_cursos_estudiante (
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	estudiante VARCHAR(20) NOT NULL ,         -- Puede ser el número de carne o ID del estudiante
-    semestre VARCHAR(10) NOT NULL,         -- Semestre (ej: S1, S2)
+    periodo INT NOT NULL,         -- Semestre (ej: S1, S2)
     anho YEAR NOT NULL,                     -- Año (ej: 2025)
-    UNIQUE (estudiante, semestre, anho),
-	FOREIGN KEY (estudiante) REFERENCES usuarios(carne)
+    UNIQUE (estudiante, periodo, anho),
+	FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
 );
 
 CREATE TABLE horarios_estudiante (
@@ -222,18 +231,24 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 ('Levantamiento'),
 ('Inclusion');
 
-INSERT INTO recepcion_solicitudes_levantamiento(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
+INSERT INTO periodos (id, nombre)
+VALUES 
+  (0, 'Verano'),
+  (1, 'Semestre I'),
+  (2, 'Semestre II');
+
+INSERT INTO recepcion_solicitudes_levantamiento(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),
 (2, 2025, NULL, NULL, FALSE),
 (2, 2022, NULL, NULL, FALSE);
 
-INSERT INTO recepcion_solicitudes_inclusion(semestre, anho, fecha_inicial, fecha_final, estado) VALUES
+INSERT INTO recepcion_solicitudes_inclusion(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),
 (2, 2025, NULL, NULL, FALSE),
 (2, 2022, NULL, NULL, FALSE);
 
 -- Solicitudes
-INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,semestre, retroalimentacion) VALUES 
+INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,periodo, retroalimentacion) VALUES 
 (1, 1, '2022049438',2022,2, NULL),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos'),
 (2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
@@ -302,7 +317,7 @@ VALUES
 
 
 INSERT INTO informe_matricula_estudiante (
-    estudiante, semestre, anho
+    estudiante, periodo, anho
 ) VALUES (
     '2022049438', 1, 2025
 );
