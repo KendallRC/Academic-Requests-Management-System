@@ -6,7 +6,7 @@ from sqlalchemy.orm import joinedload
 class SolicitudesRepository:
    
     @staticmethod
-    def save_to_db(tipo, carne_estudiante, estado, anho, periodo, retroalimentacion=None):
+    def save_to_db(tipo, carne_estudiante, estado, anho, periodo, retroalimentacion=""):
         nueva_solicitud = Solicitudes(
             tipo=tipo,
             carne_estudiante=carne_estudiante,
@@ -31,13 +31,22 @@ class SolicitudesRepository:
         if solicitud:
             solicitud.estado = nuevo_estado
             solicitud.retroalimentacion = retroalimentacion
-            db.session.commit()
-            return True
+            try: 
+                db.session.commit()
+                return True
+            except:
+                db.session.rollback()
+                return False
         return False  # No se encontró la solicitud
-        
+    
     @staticmethod
     def get_solicitud_filter_by_id(id_solicitud):
         return Solicitudes.query.filter_by(id=id_solicitud).first()
+    
+    @staticmethod
+    def get_solicitud_filter_by_carne_periodo_anho(carne, periodo, anho):
+        return Solicitudes.query.filter_by(carne_estudiante=carne, periodo=periodo, anho=anho).first()
+        
     
     @staticmethod
     def obtener_solicitudes_por_estudiante(carne_estudiante):
@@ -85,7 +94,6 @@ class SolicitudesLevantamientoRepository:
             return True
         except Exception as e:
             db.session.rollback()
-            print(f"Error al actualizar el estado: {e}")
             return False
        
        
@@ -115,6 +123,11 @@ class SolicitudesInclusionRepository:
     @staticmethod
     def get_solicitud_filter_by_id(id_solicitud):
         return SolicitudesInclusion.query.filter_by(solicitud=id_solicitud).first()
+    
+    @staticmethod
+    def get_solicitud_filter_by_id_curso_grupo(solicitud, curso_matricular, numero_grupo):
+        return SolicitudesInclusion.query.filter_by(solicitud=solicitud, curso=curso_matricular, 
+                                                    numero_grupo=numero_grupo).first()
     
     
     

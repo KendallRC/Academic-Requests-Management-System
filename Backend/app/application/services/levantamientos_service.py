@@ -15,6 +15,8 @@ class LevantamientosService:
         
         carne = solicitud.solicitud_data.carne_estudiante
         
+        resultado_solicitud = {"result": "Pendiente", "retroalimentacion": ""}
+        
         if solicitud.curso_levantamiento.curso_levantar_data.nombre == "Anteproyecto":
             
             anteproyecto = AnteproyectosRepository.get_filter_by_estudiante(carne)
@@ -22,31 +24,43 @@ class LevantamientosService:
             if anteproyecto is not None:
                 
                 estado_anteproyecto = anteproyecto.estado_anteproyecto.descripcion
-               
+                
                 if estado_anteproyecto == "Reprobado":
-                    return False
-        
+                    resultado_solicitud["result"] = "Rechazada"
+                    resultado_solicitud["retroalimentacion"] = ("El anteproyecto del estudiante " +
+                                            "ha sido reprobado.\n")
+                   
         if (not self._validate_curso_levantable(solicitud)):
-            self._save_solicitud("Rechazada", solicitud, "El curso no se puede levantar, es indispensable")
-            return False
+            resultado_solicitud["result"] = "Rechazada"
+            resultado_solicitud += "El curso no se puede levantar, es indispensable.\n"
             
         if (not self._validate_aprobado_nota_50(solicitud)):
-            self._save_solicitud("Rechazada", solicitud, "La nota del estudiante en el curso a levantar " +
-                                 "no es mayor a 50")
-            return False
+            resultado_solicitud["result"] = "Rechazada"
+            resultado_solicitud += "La nota del estudiante en el curso a levantar no es mayor a 50.\n"
         
-        estado_curso = not self._validate_estado_curso(solicitud)
+        response, estado_curso = not self._validate_estado_curso(solicitud)
         
-        if(estado_curso):
-            estado = self._save_solicitud("Rechazada", solicitud, "El curso se encuentra en estado " +
-                                         estado_curso)
-            return False
-           
+        if(response is False):
+            resultado_solicitud["result"] = "Rechazada"
+            resultado_solicitud["retroalimentacion"] += ("El curso se encuentra en estado " + 
+                estado_curso + ".\n")
         
-        self._save_solicitud("Aprobada", solicitud,  "Solicitud aprobada con exito")
+        
+        if resultado_solicitud["result"] == "Rechazada":
+            solicitud = self._save_solicitud("Rechazada", solicitud,  
+                                             resultado_solicitud["retroalimentacion"])
+            if solicitud is False:
+                return False, "Error al guardar la solicitud"
+            return False, resultado_solicitud["retroalimentacion"]
+
+    
+        solicitud = self._save_solicitud("Aprobada", solicitud,  "Solicitud aprobada con exito")
+        
+        if solicitud is False:
+            return False, "Error al guardar la solicitud"
 
         # La solicitud de levantamiento cumple con todo lo necesario
-        return True
+        return True, "Solicitud de levantamiento aprobada con exito"
 
 
     def _save_solicitud(self, estado, solicitud, retroalimentacion):
@@ -54,13 +68,18 @@ class LevantamientosService:
         id_solicitud = solicitud.solicitud
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
-        SolicitudesLevantamientoRepository.update_estado(id_solicitud, id_estado)
+        result = SolicitudesLevantamientoRepository.update_estado(id_solicitud, id_estado)
+        
+        if result is False:
+            return False
         
         if estado == 'Rechazada':
-            SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+            result = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+            return result
             
         elif solicitud.solicitud_data.tipo_rel.nombre == "Levantamiento":
-            SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+            result = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+            return result
         
     def _get_curso(self, codigo_curso, carne):
        
@@ -91,8 +110,8 @@ class LevantamientosService:
         estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
         
         if(curso is None or curso[0] not in estados_curso):
-            return True
-        return curso[0]
+            return True, None
+        return False, curso[0]
         
     
     def _validate_curso_levantable(self, solicitud):
@@ -109,36 +128,41 @@ class LevantamientosService:
         carne = registro["carne"]
         cursos = registro["cursos"]
         
-        if(carne == carne_estudiante):
+        # Se verifica si el carné del estudiante existe en el registro
+        if(carne == carne_estudiante): 
             for curso in cursos:
+                # Se guardan los cursos del estudiante en la base
                 if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
-                    RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
+                    result = RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
                                                     curso["estado"])
-                
-            return True
+                    if result is None:
+                        return False, "No se pudo guardar el curso en la base de datos"
+            # Se guardaron todos los archivos
+            return True, "Registro guardado correctamente"
         
-        return False
+        # El informe no pertenece al estudiante
+        return False, "El informe no es valido, no coincide con los datos del estudiante"
     
     
     @staticmethod
     def create_solicitud(solicitud, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial):
         
-        print(solicitud, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial)
-        
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
         
+        # Si la solicitud no ha sido creada anteriormente
         if solicitud is None:
-            
             id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Levantamiento").id
-        
             solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, periodo, situacion_especial)
             
-
+            if solicitud is None:
+                return False, "No se pudo crear la solicitud"
+        
+        # Se crea la solicitud de levantamiento
         levantamiento = SolicitudesLevantamientoRepository.save_to_db(solicitud.id, curso_matricular, 
                                                           curso_levantar, id_estado)
         
         if levantamiento is None:
-            return False
+            return False, "No se pudo guardar la solicitud de levantamiento"
         
-        return True
+        return True, "Solicitud de levantamiento creada correctamente"
         

@@ -1,10 +1,11 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from repositories.solicitudes_repository import SolicitudesRepository
 from repositories.grupo_repository import GruposRepository
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from repositories.estudiante_repository import InformeMatriculaEstudianteRepository
 from application.dtos.horario_dto import HorarioDTO
+from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 
@@ -64,3 +65,23 @@ def obtener_informe(estudiante, periodo, anho):
     else:
         # Si no se encuentra, retorna un error 404
         return jsonify({'message': 'Curso no encontrado'}), 404
+    
+    
+
+@prueba_bp.route('/inclusion/aprobar', methods=['POST'])
+def aceptar_solicitud_inclusion_manual():
+    
+    data = request.get_json()
+    
+    carne = data.get('carne')
+    curso_matricular = data.get('curso_matricular')
+    curso_levantar = data.get('curso_levantar')
+    grupo = data.get('grupo')
+    
+    response = RecepcionSolicitudesInclusionRepository.get_last()
+    
+    return jsonify({'periodo': response.periodo, 'anho': response.anho}), 200
+     
+    inclusion = InclusionesService()
+    
+    response = inclusion.aprobar_solicitud

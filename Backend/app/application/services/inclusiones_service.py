@@ -7,26 +7,17 @@ from repositories.grupo_repository import GruposRepository
 from repositories.estudiante_repository import (InformeMatriculaEstudianteRepository, 
                                                     HorariosEstudianteRepository)
 from repositories.horarios_repository import HorarioRepository
+from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 from application.dtos.horario_dto import HorarioDTO
 from application.services.levantamientos_service import LevantamientosService
 
 class InclusionesService():
-    
-    def __init__(self):
         
-        self.id_solicitud = None
-     
-    def aprobar_rechazar_solicitud(self):
+    # Funcion que acepta (pendiente) o rechaza las solicitudes de inclusion
+    # Es utilizada por el sistema
+    def aprobar_rechazar_solicitud(self, id_solicitud):
         
-        solicitud_inclusion = SolicitudesInclusionRepository.get_solicitud_filter_by_id(self.id_solicitud)
-
-        if(solicitud_inclusion.levantamiento):
-            solicitud_levantamiento = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(
-                self.id_solicitud)
-            
-            if(not solicitud_levantamiento.estado):
-                id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
-                return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+        solicitud_inclusion = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
                 
         curso = solicitud_inclusion.curso
         grupo = solicitud_inclusion.numero_grupo
@@ -34,17 +25,79 @@ class InclusionesService():
         estudiante = solicitud_inclusion.solicitud_data.carne_estudiante
         periodo = solicitud_inclusion.solicitud_data.periodo
         anho = solicitud_inclusion.solicitud_data.anho
-       
-        if(not self._validate_cupos(curso, grupo) 
-            or not self._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
-                
-            id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
-            SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
-            return "No se acepta la inclusion"
-            
+        retroalimentacion = solicitud_inclusion.solicitud_data.retroalimentacion
         
-        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Pendiente").id
-        return SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
+        if(not self._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
+                
+            retroalimentacion += "Tiene un horario que coincide con el del grupo.\n"
+            result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+            
+            if result is False:
+                return False, "No se puedo crear la solicitud"
+            
+            return False, "El estudiante tiene un horario que coincide con el del grupo"
+            
+        # La solicitud no ha sido rechazada por el levantamiento
+        if not solicitud_inclusion.solicitud_data.estado_rel.nombre == "Rechazada":
+            result = self._save_solicitud(id_solicitud, "Pendiente", "")
+            
+            if result is False:
+                return False, "No se puedo crear la solicitud"
+            
+            return True, "Solicitud aceptada estado Pendiente"
+    
+    def _save_solicitud(id_solicitud, estado, retroalimentacion):
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
+        solicitud = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+        return solicitud
+    
+    # Funcion que aprueba las solicitudes de inclusion que son aceptadas manualmente por la asistente
+    @staticmethod
+    def aprobar_solicitud(carne, curso_matricular, numero_grupo):
+        
+        grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
+        
+        if grupo:
+            
+            if grupo.cupos == 0:
+                return False, "El grupo ya está lleno, no puede aceptarse la inclusion"
+        
+        else:
+            return False, "El grupo no existe"
+        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        
+        anho = recepcion_solicitudes.anho
+        periodo = recepcion_solicitudes.periodo
+        
+        solicitud = (SolicitudesRepository.
+                     get_solicitud_filter_by_carne_periodo_anho(carne, periodo, anho))
+        
+        if solicitud is None:
+            return False, "No existe solicitud para el estudiante"
+        
+        solicitud_inclusion = (
+            SolicitudesInclusionRepository
+            .get_solicitud_filter_by_id_curso_grupo(
+                solicitud.id, curso_matricular, numero_grupo)
+        )
+        
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Aprobada").id
+        
+        result = SolicitudesRepository.update_estado(solicitud_inclusion.solicitud, 
+                                            id_estado, "Solicitud Aprobada")
+        
+        if result is False:
+            return False, "No se pudo guardar la solicitud"
+        
+        print("LOS VALORES SON ", grupo.codigo_curso, 
+                                                         grupo.numero, grupo.cupos - 1)
+        result = GruposRepository.update_cupos(grupo.codigo_curso, 
+                                                         grupo.numero, grupo.cupos - 1)
+        if result is False:
+            return False, "No se pudo actualizar los cupos"
+        
+        return True, "Solicitud aceptada"
         
         
     def _validate_cupos(self, codigo_curso, numero_grupo):
@@ -53,8 +106,8 @@ class InclusionesService():
         
         cantidad_cupos = grupo.cupos
         if(cantidad_cupos > 0):
-            return True
-        return False
+            return True, "El grupo tiene cupos disponibles"
+        return False, "El grupo no tiene cupos disponibles"
 
 
     def _validate_choque_horario(self, codigo_curso, numero_grupo, estudiante, periodo, anho):
@@ -92,12 +145,9 @@ class InclusionesService():
             or periodo_informe != periodo 
             or anho_informe != anho ):
     
-            return False
+            return False, "El archivo no corresponde con el estudiante"
         
-        self._save_informe(informe_matricula, carne, periodo, anho)
-        
-        return True
-        
+        return self._save_informe(informe_matricula, carne, periodo, anho)
 
     def _save_informe(self, informe_matricula, carne, periodo, anho):
         
@@ -105,17 +155,30 @@ class InclusionesService():
         
         informe = InformeMatriculaEstudianteRepository.create(carne, periodo, anho)
         
+        if informe is None:
+            return False, "No se pudo guardar el informe"
+        
         for horario in horarios:
             horario_repository = HorarioRepository.get_horario(horario["dia"], horario["hora_entrada"], 
                                                     horario["hora_salida"])
             if horario_repository:
-                HorariosEstudianteRepository.create(informe.id, horario_repository.id) 
+                horario_estudiante_create = HorariosEstudianteRepository.create(informe.id, 
+                                                                                horario_repository.id) 
+                
+                if horario_estudiante_create is None:
+                    return False, "No se pudo guardar el horario"
             else:
                 horario_create = HorarioRepository.create(horario["dia"], horario["hora_entrada"], 
                                                     horario["hora_salida"])
-                HorariosEstudianteRepository.create(informe.id, horario_create.id) 
+                if horario_create is None:
+                    return False, "No se pudo guardar el horario"
                 
-        return True
+                horario_estudiante_create = HorariosEstudianteRepository.create(informe.id,
+                                                                                horario_create.id) 
+                if horario_estudiante_create is None:
+                    return False, "No se pudo guardar el horario"
+                
+        return True, "El informe se ha guardado correctamente"
     
     @staticmethod
     def create_solicitud(carne, periodo, anho, curso_matricular, grupo, curso_levantar, situacion_especial):
@@ -127,24 +190,24 @@ class InclusionesService():
         solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, periodo, situacion_especial)
         
         if solicitud is None:
-            return False
+            return False, "No se pudo guardar la solicitud"
         
         if curso_levantar: 
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, grupo, True)
             if inclusion is None:
-                return False
+                return False, "No se pudo guardar la solicitud de inclusion"
             levantamiento = LevantamientosService.create_solicitud(solicitud, carne, periodo, anho, 
                                                                    curso_matricular, curso_levantar, 
                                                                    situacion_especial)
             if levantamiento is False:
-                return False
+                return False, "No se pudo guardar el levantamiento"
         else:
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, 
                                                                   grupo, False)
             if inclusion is None:
-                return False
+                return False, "No se pudo guardar la solicitud de inclusion"
         
-        return True
+        return True, "La solicitud se ha guardado correctamente"
                          
     
         

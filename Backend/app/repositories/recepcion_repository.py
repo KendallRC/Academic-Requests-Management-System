@@ -2,60 +2,86 @@ from datetime import date
 from domain.recepcion_solicitudes import RecepcionSolicitudesLevantamiento, RecepcionSolicitudesInclusion
 from extensions import db
 
-def cambiar_estado_recepcion_levantamiento():
-    today = date.today()
-    anho = today.year
-    mes = today.month
+class RecepcionSolicitudesInclusionRepository:
 
-    # Definir periodo según mes actual
-    periodo = 1 if mes <= 6 else 2
+    def cambiar_estado_recepcion_inclusion():
+        today = date.today()
+        anho = today.year
+        mes = today.month
 
-    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
+        # Definir periodo según mes actual
+        periodo = 1 if mes <= 6 else 2
 
-    if not recepcion:
-        return None  # No se encontró el registro
+        recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
 
-    recepcion.estado = not recepcion.estado
-    db.session.commit()
+        if not recepcion:
+            return None  # No se encontró el registro
 
-    return recepcion.estado
+        recepcion.estado = not recepcion.estado
+        db.session.commit()
 
-def cambiar_estado_recepcion_inclusion():
-    today = date.today()
-    anho = today.year
-    mes = today.month
+        return recepcion.estado
 
-    # Definir periodo según mes actual
-    periodo = 1 if mes <= 6 else 2
+    def cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho):
+        recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
 
-    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        if not recepcion:
+            return None
 
-    if not recepcion:
-        return None  # No se encontró el registro
+        recepcion.estado = not recepcion.estado
+        db.session.commit()
 
-    recepcion.estado = not recepcion.estado
-    db.session.commit()
+        return recepcion.estado
 
-    return recepcion.estado
+    
+    def get_last():
+        
+        prioridad_periodo = db.case(
+        (RecepcionSolicitudesInclusion.periodo == 0, 3),
+        (RecepcionSolicitudesInclusion.periodo == 1, 1),
+        (RecepcionSolicitudesInclusion.periodo == 2, 2),
+        else_=0  # en caso de error
+        )
 
-def cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho):
-    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        # Consulta del periodo más reciente
+        ultima_recepcion = (
+            RecepcionSolicitudesInclusion.query
+            .order_by(db.desc(RecepcionSolicitudesInclusion.anho), db.desc(prioridad_periodo))
+            .first()
+        )
+        
+        return ultima_recepcion
+    
 
-    if not recepcion:
-        return None
+class RecepcionSolicitudesLevantamientoRepository():
+    
+    
+    def cambiar_estado_recepcion_levantamiento():
+        today = date.today()
+        anho = today.year
+        mes = today.month
 
-    recepcion.estado = not recepcion.estado
-    db.session.commit()
+        # Definir periodo según mes actual
+        periodo = 1 if mes <= 6 else 2
 
-    return recepcion.estado
+        recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
 
-def cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho):
-    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
+        if not recepcion:
+            return None  # No se encontró el registro
 
-    if not recepcion:
-        return None
+        recepcion.estado = not recepcion.estado
+        db.session.commit()
 
-    recepcion.estado = not recepcion.estado
-    db.session.commit()
+        return recepcion.estado
+    
+    
+    def cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho):
+        recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
 
-    return recepcion.estado
+        if not recepcion:
+            return None
+
+        recepcion.estado = not recepcion.estado
+        db.session.commit()
+
+        return recepcion.estado

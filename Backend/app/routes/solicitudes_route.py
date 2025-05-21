@@ -35,30 +35,36 @@ def validar_informe_matricula():
         return {'error': 'Archivo PDF inválido o faltante'}, 400
 
     solicitud = InclusionesService()
-    valido = solicitud.validate_informe_matricula(archivo, carne, periodo, anho)
-
-    return {'mensaje': 'Informe procesado', 'valido': valido}
+    result, mensaje = solicitud.validate_informe_matricula(archivo, carne, periodo, anho)
+    
+    if result is False:
+        return {'valor': False, 'mensaje': mensaje}, 400
+    
+    return {'valor': True, 'mensaje': mensaje}, 200
 
 
 
 @solicitud_bp.route('/inclusion/crear', methods=['POST'])
 def crear_solicitud_inclusion():
     
-    carne = request.form.get('carne')
-    periodo = request.form.get('periodo')
-    anho = request.form.get('anho')
-    curso_matricular = request.form.get('curso_matricular')
-    grupo = request.form.get('grupo')
-    curso_levantar = request.form.get('curso_levantar')
-    situacion_especial = request.form.get('situacion_especial')
+    data = request.get_json()
     
-    response = InclusionesService.create_solicitud(carne, periodo, anho, curso_matricular, grupo,
+    carne = data.get('carne')
+    periodo = data.get('periodo')
+    anho = data.get('anho')
+    curso_matricular = data.get('curso_matricular')
+    grupo = data.get('grupo')
+    curso_levantar = data.get('curso_levantar')
+    situacion_especial = data.get('situacion_especial')
+
+    
+    result, response = InclusionesService.create_solicitud(carne, periodo, anho, curso_matricular, grupo,
                                         curso_levantar, situacion_especial)
     
-    if response:
-        return {'mensaje': 'Solicitud creada con exito'}
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
     else:
-        return {'mensaje': 'Error al crear solicitud'}, 400
+        return {'valor': False, 'mensaje': response}, 400
     
     
     
@@ -67,33 +73,37 @@ def validar_registro_notas():
     archivo = request.files.get('registro_notas')
     carne = request.form.get('carne')
     
-    response = LevantamientosService.validate_estudiante(archivo, carne)
+    result, response = LevantamientosService.validate_estudiante(archivo, carne)
     
-    if response:
-        return {'mensaje': 'Registro de notas procesado con exito'}
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
     else:
-        return {'mensaje': 'Error al procesar registro de notas'}, 400
+        return {'valor': False, 'mensaje': response}, 400
     
 
 @solicitud_bp.route('/levantamiento/crear', methods=['POST'])
 def crear_solicitud_levantamiento():
     
-    carne = request.form.get('carne')
-    periodo = request.form.get('periodo')
-    anho = request.form.get('anho')
-    curso_matricular = request.form.get('curso_matricular')
-    curso_levantar = request.form.get('curso_levantar')
-    situacion_especial = request.form.get('situacion_especial')
+    data = request.get_json()
+
+    carne = data.get('carne')
+    periodo = data.get('periodo')
+    anho = data.get('anho')
+    curso_matricular = data.get('curso_matricular')
+    curso_levantar = data.get('curso_levantar')
+    situacion_especial = data.get('situacion_especial')
+
     
-    response = LevantamientosService.create_solicitud(None, carne, periodo, anho, curso_matricular,
+    result, response = LevantamientosService.create_solicitud(None, carne, periodo, anho, curso_matricular,
                                         curso_levantar, situacion_especial)
     
-    if response:
-        return {'mensaje': 'Solicitud creada con exito'}
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
     else:
-        return {'mensaje': 'Error al crear solicitud'}, 400
+        return {'valor': False, 'mensaje': response}, 400
     
-    
+
+# ESTA NO VA ACÁ --------------------------------------------------------
 @solicitud_bp.route('/levantamiento/aprobar_rechazar', methods=['POST'])
 def aprobar_rechazar_solicitud():
     
@@ -107,3 +117,20 @@ def aprobar_rechazar_solicitud():
         return {'mensaje': 'Solicitud creada con exito'}
     else:
         return {'mensaje': 'Error al aprobar o rechazar solicitud'}, 400
+    
+
+@solicitud_bp.route('/inclusion/aprobar', methods=['POST'])
+def aceptar_solicitud_inclusion():
+    
+    data = request.get_json()
+    
+    carne = data.get('carne')
+    curso_matricular = data.get('curso_matricular')
+    grupo = data.get('grupo')
+    
+    result, response = InclusionesService.aprobar_solicitud(carne, curso_matricular, grupo)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400

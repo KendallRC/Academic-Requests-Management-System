@@ -13,9 +13,14 @@ class InformeMatriculaEstudianteRepository:
             periodo=periodo,
             anho=anho
         )
-        db.session.add(nuevo)
-        db.session.commit()
-        return nuevo
+        try:
+            db.session.add(nuevo)
+            db.session.commit()
+            return nuevo
+        except:
+            db.session.rollback()
+            return None
+        
 
 
     @staticmethod

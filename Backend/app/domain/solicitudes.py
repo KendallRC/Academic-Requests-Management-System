@@ -1,6 +1,7 @@
 from extensions import db
 from sqlalchemy import ForeignKeyConstraint
 from domain.curso import CursosLevantamiento
+from domain.grupo import Grupo
 
 
 class Solicitudes(db.Model):
@@ -50,6 +51,14 @@ class SolicitudesInclusion(db.Model):
     
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='inclusiones')
+    
+    # Relación hacia grupo
+    grupo = db.relationship(
+        'Grupo',
+        primaryjoin='and_(SolicitudesInclusion.curso == Grupo.codigo_curso, '
+                    'SolicitudesInclusion.numero_grupo == Grupo.numero)',
+        backref='inclusiones'
+    )
     
     __table_args__ = (
         ForeignKeyConstraint(

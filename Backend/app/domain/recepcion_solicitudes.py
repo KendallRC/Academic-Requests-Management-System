@@ -1,6 +1,12 @@
 from extensions import db
 from datetime import date
 
+class Periodo(db.Model):
+    __tablename__ = 'periodos'
+
+    id = db.Column(db.Integer, primary_key=True)  # 0 = Verano, 1 = I Semestre, 2 = II Semestre
+    nombre = db.Column(db.String(50), nullable=False)
+
 class RecepcionSolicitudesLevantamiento(db.Model):
     __tablename__ = 'recepcion_solicitudes_levantamiento'
 

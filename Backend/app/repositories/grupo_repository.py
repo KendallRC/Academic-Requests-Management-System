@@ -27,3 +27,16 @@ class GruposRepository:
         if grupo:
             return grupo.horarios
         return []
+    
+    @staticmethod
+    def update_cupos(codigo_curso, numero_grupo, cantidad_cupos):
+        grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero_grupo).first()
+        if grupo:
+            grupo.cupos = cantidad_cupos
+            try:
+                db.session.commit()
+                return True
+            except Exception as e:
+                db.session.rollback()
+                return False
+        return False
