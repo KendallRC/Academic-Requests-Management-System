@@ -4,13 +4,13 @@ from extensions import db
 class InformeMatriculaEstudianteRepository:
     
     @staticmethod
-    def create(estudiante, semestre, anho):
-        existente = InformeMatriculaEstudianteRepository.get_informe(estudiante, semestre, anho)
+    def create(estudiante, periodo, anho):
+        existente = InformeMatriculaEstudianteRepository.get_informe(estudiante, periodo, anho)
         if existente: 
             return existente
         nuevo = InformeMatriculaEstudiante(
             estudiante=estudiante,
-            semestre=semestre,
+            periodo=periodo,
             anho=anho
         )
         db.session.add(nuevo)
@@ -23,15 +23,15 @@ class InformeMatriculaEstudianteRepository:
         return InformeMatriculaEstudiante.query.all()
     
     @staticmethod
-    def get_informe(estudiante, semestre, anho):
+    def get_informe(estudiante, periodo, anho):
         return InformeMatriculaEstudiante.query.filter_by(estudiante=estudiante, 
-                                                          semestre=semestre, anho=anho).first()
+                                                          periodo=periodo, anho=anho).first()
     
 
     @staticmethod
-    def get_informe_id(estudiante, semestre, anho):
+    def get_informe_id(estudiante, periodo, anho):
         return InformeMatriculaEstudiante.query.filter_by(estudiante=estudiante, 
-                                                          semestre=semestre, anho=anho).first().id
+                                                          periodo=periodo, anho=anho).first().id
 
 
 class HorariosEstudianteRepository:

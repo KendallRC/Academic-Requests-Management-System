@@ -121,9 +121,9 @@ class LevantamientosService:
     
     
     @staticmethod
-    def create_solicitud(solicitud, carne, semestre, anho, curso_matricular, curso_levantar, situacion_especial):
+    def create_solicitud(solicitud, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial):
         
-        print(solicitud, carne, semestre, anho, curso_matricular, curso_levantar, situacion_especial)
+        print(solicitud, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial)
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
         
@@ -131,7 +131,7 @@ class LevantamientosService:
             
             id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Levantamiento").id
         
-            solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, semestre, situacion_especial)
+            solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, periodo, situacion_especial)
             
 
         levantamiento = SolicitudesLevantamientoRepository.save_to_db(solicitud.id, curso_matricular, 

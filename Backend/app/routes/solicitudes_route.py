@@ -28,14 +28,14 @@ def listar_solicitudes():
 def validar_informe_matricula():
     archivo = request.files.get('informe')
     carne = request.form.get('carne')
-    semestre = request.form.get('semestre')
+    periodo = request.form.get('periodo')
     anho = request.form.get('anho')
 
     if not archivo or archivo.filename == '' or not archivo.filename.lower().endswith('.pdf'):
         return {'error': 'Archivo PDF inválido o faltante'}, 400
 
     solicitud = InclusionesService()
-    valido = solicitud.validate_informe_matricula(archivo, carne, semestre, anho)
+    valido = solicitud.validate_informe_matricula(archivo, carne, periodo, anho)
 
     return {'mensaje': 'Informe procesado', 'valido': valido}
 
@@ -45,14 +45,14 @@ def validar_informe_matricula():
 def crear_solicitud_inclusion():
     
     carne = request.form.get('carne')
-    semestre = request.form.get('semestre')
+    periodo = request.form.get('periodo')
     anho = request.form.get('anho')
     curso_matricular = request.form.get('curso_matricular')
     grupo = request.form.get('grupo')
     curso_levantar = request.form.get('curso_levantar')
     situacion_especial = request.form.get('situacion_especial')
     
-    response = InclusionesService.create_solicitud(carne, semestre, anho, curso_matricular, grupo,
+    response = InclusionesService.create_solicitud(carne, periodo, anho, curso_matricular, grupo,
                                         curso_levantar, situacion_especial)
     
     if response:
@@ -79,13 +79,13 @@ def validar_registro_notas():
 def crear_solicitud_levantamiento():
     
     carne = request.form.get('carne')
-    semestre = request.form.get('semestre')
+    periodo = request.form.get('periodo')
     anho = request.form.get('anho')
     curso_matricular = request.form.get('curso_matricular')
     curso_levantar = request.form.get('curso_levantar')
     situacion_especial = request.form.get('situacion_especial')
     
-    response = LevantamientosService.create_solicitud(None, carne, semestre, anho, curso_matricular,
+    response = LevantamientosService.create_solicitud(None, carne, periodo, anho, curso_matricular,
                                         curso_levantar, situacion_especial)
     
     if response:

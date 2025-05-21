@@ -7,10 +7,10 @@ def cambiar_estado_recepcion_levantamiento():
     anho = today.year
     mes = today.month
 
-    # Definir semestre según mes actual
-    semestre = 1 if mes <= 6 else 2
+    # Definir periodo según mes actual
+    periodo = 1 if mes <= 6 else 2
 
-    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, semestre=semestre).first()
+    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
 
     if not recepcion:
         return None  # No se encontró el registro
@@ -25,10 +25,10 @@ def cambiar_estado_recepcion_inclusion():
     anho = today.year
     mes = today.month
 
-    # Definir semestre según mes actual
-    semestre = 1 if mes <= 6 else 2
+    # Definir periodo según mes actual
+    periodo = 1 if mes <= 6 else 2
 
-    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, semestre=semestre).first()
+    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
 
     if not recepcion:
         return None  # No se encontró el registro
@@ -38,8 +38,8 @@ def cambiar_estado_recepcion_inclusion():
 
     return recepcion.estado
 
-def cambiar_estado_inclusion_por_semestre_y_anho(semestre, anho):
-    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, semestre=semestre).first()
+def cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho):
+    recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
 
     if not recepcion:
         return None
@@ -49,8 +49,8 @@ def cambiar_estado_inclusion_por_semestre_y_anho(semestre, anho):
 
     return recepcion.estado
 
-def cambiar_estado_levantamiento_por_semestre_y_anho(semestre, anho):
-    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, semestre=semestre).first()
+def cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho):
+    recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
 
     if not recepcion:
         return None

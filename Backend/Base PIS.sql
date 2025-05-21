@@ -175,7 +175,7 @@ CREATE TABLE registro_cursos_estudiante (
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	estudiante VARCHAR(20) NOT NULL ,         -- Puede ser el número de carne o ID del estudiante
-    periodo INT NOT NULL,         -- Semestre (ej: S1, S2)
+    periodo INT NOT NULL,         -- periodo (ej: S1, S2)
     anho YEAR NOT NULL,                     -- Año (ej: 2025)
     UNIQUE (estudiante, periodo, anho),
 	FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
@@ -234,8 +234,8 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 INSERT INTO periodos (id, nombre)
 VALUES 
   (0, 'Verano'),
-  (1, 'Semestre I'),
-  (2, 'Semestre II');
+  (1, 'periodo I'),
+  (2, 'periodo II');
 
 INSERT INTO recepcion_solicitudes_levantamiento(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
 (1,2025, NULL, NULL, FALSE),

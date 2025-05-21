@@ -21,10 +21,10 @@ class InformeMatriculaEstudiante(db.Model):
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'), nullable=False)
-    semestre = db.Column(db.String(10), nullable=False)
+    periodo = db.Column(db.String(10), nullable=False)
     anho = db.Column(db.Integer, nullable=False)
     
-    __table_args__ = (db.UniqueConstraint('estudiante', 'semestre', 'anho'),)
+    __table_args__ = (db.UniqueConstraint('estudiante', 'periodo', 'anho'),)
 
     horarios = db.relationship('Horario', secondary='horarios_estudiante',
                                

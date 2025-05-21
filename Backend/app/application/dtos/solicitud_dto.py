@@ -5,7 +5,7 @@ class SolicitudDTO:
         self.estado = solicitud.estado_rel.descripcion if solicitud.estado_rel else None
         self.estudiante = solicitud.estudiante
         self.anho = solicitud.anho
-        self.semestre = solicitud.semestre
+        self.periodo = solicitud.periodo
         self.retroalimentacion = solicitud.retroalimentacion
 
 
@@ -15,7 +15,7 @@ class SolicitudDTO:
             'tipo': self.tipo,
             'estado': self.estado,
             'anho': self.anho,
-            'semestre': self.semestre,
+            'periodo': self.periodo,
             'retroalimentacion': self.retroalimentacion,
             'estudiante': self.estudiante
         }

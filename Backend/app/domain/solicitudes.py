@@ -11,7 +11,7 @@ class Solicitudes(db.Model):
     carne_estudiante = db.Column(db.String(20), db.ForeignKey('usuarios.carne'))
     estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     anho = db.Column(db.Integer)
-    semestre = db.Column(db.Integer)
+    periodo = db.Column(db.Integer, db.ForeignKey('periodos.id'))
     retroalimentacion = db.Column(db.String(255))
 
     estado_rel = db.relationship('EstadoSolicitudes', backref='solicitudes')

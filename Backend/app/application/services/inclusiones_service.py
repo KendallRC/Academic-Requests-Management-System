@@ -32,11 +32,11 @@ class InclusionesService():
         grupo = solicitud_inclusion.numero_grupo
         
         estudiante = solicitud_inclusion.solicitud_data.carne_estudiante
-        semestre = solicitud_inclusion.solicitud_data.semestre
+        periodo = solicitud_inclusion.solicitud_data.periodo
         anho = solicitud_inclusion.solicitud_data.anho
        
         if(not self._validate_cupos(curso, grupo) 
-            or not self._validate_choque_horario(curso, grupo, estudiante, semestre, anho)):
+            or not self._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
                 
             id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Rechazada").id
             SolicitudesRepository.update_estado(self.id_solicitud, id_estado)
@@ -57,10 +57,10 @@ class InclusionesService():
         return False
 
 
-    def _validate_choque_horario(self, codigo_curso, numero_grupo, estudiante, semestre, anho):
+    def _validate_choque_horario(self, codigo_curso, numero_grupo, estudiante, periodo, anho):
         
         horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
-                                                                              semestre, anho).horarios
+                                                                              periodo, anho).horarios
        
         horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
        
@@ -80,30 +80,30 @@ class InclusionesService():
         return True
 
 
-    def validate_informe_matricula(self, file, carne, semestre, anho):
+    def validate_informe_matricula(self, file, carne, periodo, anho):
         
         informe_matricula = get_horario(file)
      
         carne_informe = informe_matricula["carne"]
-        semestre_informe = informe_matricula["semestre"]
+        periodo_informe = informe_matricula["periodo"]
         anho_informe = informe_matricula["anho"]
         
         if (carne_informe != carne 
-            or semestre_informe != semestre 
+            or periodo_informe != periodo 
             or anho_informe != anho ):
     
             return False
         
-        self._save_informe(informe_matricula, carne, semestre, anho)
+        self._save_informe(informe_matricula, carne, periodo, anho)
         
         return True
         
 
-    def _save_informe(self, informe_matricula, carne, semestre, anho):
+    def _save_informe(self, informe_matricula, carne, periodo, anho):
         
         horarios = informe_matricula["horario"]
         
-        informe = InformeMatriculaEstudianteRepository.create(carne, semestre, anho)
+        informe = InformeMatriculaEstudianteRepository.create(carne, periodo, anho)
         
         for horario in horarios:
             horario_repository = HorarioRepository.get_horario(horario["dia"], horario["hora_entrada"], 
@@ -118,13 +118,13 @@ class InclusionesService():
         return True
     
     @staticmethod
-    def create_solicitud(carne, semestre, anho, curso_matricular, grupo, curso_levantar, situacion_especial):
+    def create_solicitud(carne, periodo, anho, curso_matricular, grupo, curso_levantar, situacion_especial):
       
         id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Inclusion").id
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
 
-        solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, semestre, situacion_especial)
+        solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, periodo, situacion_especial)
         
         if solicitud is None:
             return False
@@ -133,7 +133,7 @@ class InclusionesService():
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, grupo, True)
             if inclusion is None:
                 return False
-            levantamiento = LevantamientosService.create_solicitud(solicitud, carne, semestre, anho, 
+            levantamiento = LevantamientosService.create_solicitud(solicitud, carne, periodo, anho, 
                                                                    curso_matricular, curso_levantar, 
                                                                    situacion_especial)
             if levantamiento is False:
