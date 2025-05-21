@@ -128,7 +128,29 @@ def aceptar_solicitud_inclusion():
     curso_matricular = data.get('curso_matricular')
     grupo = data.get('grupo')
     
-    result, response = InclusionesService.aprobar_solicitud(carne, curso_matricular, grupo)
+    solicitud = InclusionesService()
+
+    result, response = solicitud.aprobar_solicitud(carne, curso_matricular, grupo)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+    
+    
+@solicitud_bp.route('/inclusion/rechazar', methods=['POST'])
+def rechazar_solicitud_inclusion():
+    
+    data = request.get_json()
+    
+    carne = data.get('carne')
+    curso_matricular = data.get('curso_matricular')
+    grupo = data.get('grupo')
+    retroalimentacion = data.get('retroalimentacion')
+    
+    solicitud = InclusionesService()
+
+    result, response = solicitud.rechazar_solicitud(carne, curso_matricular, grupo, retroalimentacion)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200

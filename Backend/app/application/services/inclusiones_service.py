@@ -46,14 +46,9 @@ class InclusionesService():
             
             return True, "Solicitud aceptada estado Pendiente"
     
-    def _save_solicitud(id_solicitud, estado, retroalimentacion):
-        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
-        solicitud = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
-        return solicitud
     
     # Funcion que aprueba las solicitudes de inclusion que son aceptadas manualmente por la asistente
-    @staticmethod
-    def aprobar_solicitud(carne, curso_matricular, numero_grupo):
+    def aprobar_solicitud(self, carne, curso_matricular, numero_grupo):
         
         grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
         
@@ -71,35 +66,66 @@ class InclusionesService():
         periodo = recepcion_solicitudes.periodo
         
         solicitud = (SolicitudesRepository.
-                     get_solicitud_filter_by_carne_periodo_anho(carne, periodo, anho))
-        
-        if solicitud is None:
-            return False, "No existe solicitud para el estudiante"
-        
-        solicitud_inclusion = (
-            SolicitudesInclusionRepository
-            .get_solicitud_filter_by_id_curso_grupo(
-                solicitud.id, curso_matricular, numero_grupo)
+            get_solicitud_filter_by_carne_periodo_anho_curso_grupo(curso_matricular, grupo.numero, 
+                                                                   anho, periodo, carne)
         )
         
-        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Aprobada").id
-        
-        result = SolicitudesRepository.update_estado(solicitud_inclusion.solicitud, 
-                                            id_estado, "Solicitud Aprobada")
+        if solicitud.estado_rel.nombre == "Aprobada":
+            return True, "Solicitud aceptada"
+            
+        result = self._save_solicitud(solicitud.id, "Aprobada", "Solicitud Aprobada")
         
         if result is False:
-            return False, "No se pudo guardar la solicitud"
+            return False, "No se pudo aprobar la solicitud"
         
-        print("LOS VALORES SON ", grupo.codigo_curso, 
-                                                         grupo.numero, grupo.cupos - 1)
+        
         result = GruposRepository.update_cupos(grupo.codigo_curso, 
                                                          grupo.numero, grupo.cupos - 1)
         if result is False:
             return False, "No se pudo actualizar los cupos"
         
         return True, "Solicitud aceptada"
+    
+    # Funcion que rechaza las solicitudes de inclusion que son rechazadas manualmente por la asistente
+    def rechazar_solicitud(self, carne, curso_matricular, numero_grupo, retroalimentacion):
         
+        grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
         
+        if grupo is None:
+            return False, "El grupo no existe"
+          
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        
+        anho = recepcion_solicitudes.anho
+        periodo = recepcion_solicitudes.periodo
+       
+        solicitud = (SolicitudesRepository.
+            get_solicitud_filter_by_carne_periodo_anho_curso_grupo(curso_matricular, grupo.numero, 
+                                                                   anho, periodo, carne)
+        )
+        
+        result = self._save_solicitud(solicitud.id, 
+                                      "Rechazada", retroalimentacion)
+        
+        if result is False:
+            return False, "No se pudo rechazar la solicitud"
+        
+        if solicitud.estado_rel.nombre == "Rechazada":
+        
+            result = GruposRepository.update_cupos(grupo.codigo_curso, 
+                                                         grupo.numero, grupo.cupos + 1)
+            if result is False:
+                return False, "No se pudo actualizar los cupos"
+        
+        return True, "Solicitud Rechazada"
+        
+    
+    def _save_solicitud(self, id_solicitud, estado, retroalimentacion):
+        id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
+        solicitud = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
+        return solicitud
+    
+    
     def _validate_cupos(self, codigo_curso, numero_grupo):
         
         grupo = GruposRepository.get_grupo(codigo_curso, numero_grupo)

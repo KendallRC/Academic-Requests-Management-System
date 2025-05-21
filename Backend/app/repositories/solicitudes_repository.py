@@ -34,8 +34,9 @@ class SolicitudesRepository:
             try: 
                 db.session.commit()
                 return True
-            except:
+            except Exception as e:
                 db.session.rollback()
+                print("EL ERROR ES ", e)
                 return False
         return False  # No se encontró la solicitud
     
@@ -46,7 +47,18 @@ class SolicitudesRepository:
     @staticmethod
     def get_solicitud_filter_by_carne_periodo_anho(carne, periodo, anho):
         return Solicitudes.query.filter_by(carne_estudiante=carne, periodo=periodo, anho=anho).first()
-        
+     
+    @staticmethod
+    def get_solicitud_filter_by_carne_periodo_anho_curso_grupo(curso, grupo, anho, periodo, carne):
+        return Solicitudes.query.join(SolicitudesInclusion, 
+                                      SolicitudesInclusion.solicitud == 
+                                      Solicitudes.id).filter(
+            SolicitudesInclusion.curso == curso,
+            SolicitudesInclusion.numero_grupo == grupo,
+            Solicitudes.anho == anho,
+            Solicitudes.periodo == periodo,
+            Solicitudes.carne_estudiante == carne
+        ).first()   
     
     @staticmethod
     def obtener_solicitudes_por_estudiante(carne_estudiante):
@@ -56,6 +68,14 @@ class SolicitudesRepository:
             .filter(Solicitudes.estudiante == carne_estudiante)
             .all()
         )
+        
+    @staticmethod
+    def get_solicitudes_filter_by_ids_periodo(lista_ids, periodo, anho):
+        return Solicitudes.query.filter(
+            Solicitudes.id.in_(lista_ids),
+            Solicitudes.periodo == periodo,
+            Solicitudes.anho == anho
+        ).first()
 
     @staticmethod
     def obtener_todas_solicitudes():
@@ -125,9 +145,9 @@ class SolicitudesInclusionRepository:
         return SolicitudesInclusion.query.filter_by(solicitud=id_solicitud).first()
     
     @staticmethod
-    def get_solicitud_filter_by_id_curso_grupo(solicitud, curso_matricular, numero_grupo):
-        return SolicitudesInclusion.query.filter_by(solicitud=solicitud, curso=curso_matricular, 
-                                                    numero_grupo=numero_grupo).first()
+    def get_solicitud_filter_by_curso_grupo(curso_matricular, numero_grupo):
+        return SolicitudesInclusion.query.filter_by(curso=curso_matricular, 
+                                                    numero_grupo=numero_grupo).all()
     
     
     
