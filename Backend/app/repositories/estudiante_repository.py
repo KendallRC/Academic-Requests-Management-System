@@ -76,6 +76,6 @@ class RegistroCursosRepository:
 
     @staticmethod
     def get_by_estudiante_and_curso(estudiante, curso):
-        return RegistroCursosEstudiante.query.get((estudiante, curso))
+        return RegistroCursosEstudiante.query.filter_by(estudiante=estudiante, curso=curso).first()
 
     

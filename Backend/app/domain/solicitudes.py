@@ -32,7 +32,7 @@ class SolicitudesLevantamiento(db.Model):
         curso_levantar == CursosLevantamiento.curso_levantar
     ),
     uselist=False
-)
+    )
     
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='levantamientos')

@@ -39,12 +39,15 @@ class InclusionesService():
             
         # La solicitud no ha sido rechazada por el levantamiento
         if not solicitud_inclusion.solicitud_data.estado_rel.nombre == "Rechazada":
-            result = self._save_solicitud(id_solicitud, "Pendiente", "")
+            result = self._save_solicitud(id_solicitud, "Pendiente", "Solicitud cumple los requisitos")
             
             if result is False:
                 return False, "No se puedo crear la solicitud"
             
             return True, "Solicitud aceptada estado Pendiente"
+        
+        return False, retroalimentacion
+        
     
     
     # Funcion que aprueba las solicitudes de inclusion que son aceptadas manualmente por la asistente
@@ -105,7 +108,7 @@ class InclusionesService():
         )
         
         result = self._save_solicitud(solicitud.id, 
-                                      "Rechazada", retroalimentacion)
+                                      "Rechazada", retroalimentacion + "\n")
         
         if result is False:
             return False, "No se pudo rechazar la solicitud"
@@ -142,7 +145,7 @@ class InclusionesService():
                                                                               periodo, anho).horarios
        
         horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
-       
+        
         for horario_e in horario_estudiante:
             
             horario_e = HorarioDTO(horario_e).to_dict()

@@ -18,8 +18,8 @@ def get_horario(archivo_pdf):
     
     carne = re.search(r'Carrera\s*(\d{10})', texto, re.DOTALL).group(1)
     resultados["carne"] = carne
-    
-    periodo_año = re.search(r'periodo\s*(\d+)\s*(\d{4})', texto)
+ 
+    periodo_año = re.search(r'SEMESTRE\s*(\d+)\s*(\d{4})', texto)
     periodo = periodo_año.group(1)
     año = periodo_año.group(2)
     

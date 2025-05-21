@@ -59,6 +59,19 @@ class SolicitudesRepository:
             Solicitudes.periodo == periodo,
             Solicitudes.carne_estudiante == carne
         ).first()   
+                                      
+    @staticmethod
+    def get_solicitud_filter_by_carne_periodo_anho_levantar_matricular(curso_matricular, 
+                                                                 curso_levantar, anho, periodo, carne):
+        return Solicitudes.query.join(SolicitudesLevantamiento, 
+                                      SolicitudesLevantamiento.solicitud == 
+                                      Solicitudes.id).filter(
+            SolicitudesLevantamiento.curso_levantar == curso_levantar,
+            SolicitudesLevantamiento.curso_matricular == curso_matricular,
+            Solicitudes.anho == anho,
+            Solicitudes.periodo == periodo,
+            Solicitudes.carne_estudiante == carne
+        ).first()   
     
     @staticmethod
     def obtener_solicitudes_por_estudiante(carne_estudiante):

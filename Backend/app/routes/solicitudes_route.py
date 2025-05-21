@@ -105,9 +105,10 @@ def crear_solicitud_levantamiento():
 
 # ESTA NO VA ACÁ --------------------------------------------------------
 @solicitud_bp.route('/levantamiento/aprobar_rechazar', methods=['POST'])
-def aprobar_rechazar_solicitud():
+def aprobar_rechazar_solicitud_levantamiento():
     
-    id_solicitud = request.form.get('id_solicitud')
+    data = request.get_json()
+    id_solicitud = data.get('id_solicitud')
     
     solicitud = LevantamientosService()
     
@@ -117,6 +118,23 @@ def aprobar_rechazar_solicitud():
         return {'mensaje': 'Solicitud creada con exito'}
     else:
         return {'mensaje': 'Error al aprobar o rechazar solicitud'}, 400
+    
+
+# ESTA NO VA ACÁ --------------------------------------------------------
+@solicitud_bp.route('/inclusion/aprobar_rechazar', methods=['POST'])
+def aprobar_rechazar_solicitud_inclusion():
+    
+    data = request.get_json()
+    id_solicitud = data.get('id_solicitud')
+    
+    solicitud = InclusionesService()
+    
+    result, response = solicitud.aprobar_rechazar_solicitud(id_solicitud)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
     
 
 @solicitud_bp.route('/inclusion/aprobar', methods=['POST'])
@@ -151,6 +169,46 @@ def rechazar_solicitud_inclusion():
     solicitud = InclusionesService()
 
     result, response = solicitud.rechazar_solicitud(carne, curso_matricular, grupo, retroalimentacion)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+    
+    
+@solicitud_bp.route('/levantamiento/aprobar', methods=['POST'])
+def aceptar_solicitud_levantamiento():
+    
+    data = request.get_json()
+    
+    carne = data.get('carne')
+    curso_matricular = data.get('curso_matricular')
+    curso_levantar = data.get('curso_levantar')
+    
+    solicitud = LevantamientosService()
+
+    result, response = solicitud.aprobar_solicitud(carne, curso_matricular, curso_levantar)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+    
+    
+@solicitud_bp.route('/levantamiento/rechazar', methods=['POST'])
+def rechazar_solicitud_levantamiento():
+    
+    data = request.get_json()
+    
+    carne = data.get('carne')
+    curso_matricular = data.get('curso_matricular')
+    curso_levantar = data.get('curso_levantar')
+    retroalimentacion = data.get('retroalimentacion')
+    
+    solicitud = LevantamientosService()
+
+    result, response = solicitud.rechazar_solicitud(carne, curso_matricular, 
+                                                    curso_levantar, retroalimentacion)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200

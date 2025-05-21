@@ -6,18 +6,21 @@ from repositories.solicitudes_repository import (SolicitudesLevantamientoReposit
 from repositories.estudiante_repository import RegistroCursosRepository
 from repositories.curso_repository import CursoRepository
 from repositories.anteproyectos_repository import AnteproyectosRepository
+from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 
 class LevantamientosService:
  
     def aprobar_rechazar_solicitud(self, id_solicitud):
         
-        solicitud = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(id_solicitud)
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
         
-        carne = solicitud.solicitud_data.carne_estudiante
+        carne = solicitud.carne_estudiante
         
         resultado_solicitud = {"result": "Pendiente", "retroalimentacion": ""}
         
-        if solicitud.curso_levantamiento.curso_levantar_data.nombre == "Anteproyecto":
+        solicitud_levantamiento = solicitud.levantamientos[0]
+        
+        if solicitud_levantamiento.curso_levantamiento.curso_levantar_data.nombre == "Anteproyecto":
             
             anteproyecto = AnteproyectosRepository.get_filter_by_estudiante(carne)
             
@@ -30,15 +33,15 @@ class LevantamientosService:
                     resultado_solicitud["retroalimentacion"] = ("El anteproyecto del estudiante " +
                                             "ha sido reprobado.\n")
                    
-        if (not self._validate_curso_levantable(solicitud)):
+        if (not self._validate_curso_levantable(solicitud_levantamiento)):
             resultado_solicitud["result"] = "Rechazada"
-            resultado_solicitud += "El curso no se puede levantar, es indispensable.\n"
+            resultado_solicitud["retroalimentacion"] += "El curso no se puede levantar, es indispensable.\n"
             
-        if (not self._validate_aprobado_nota_50(solicitud)):
+        if (not self._validate_aprobado_nota_50(solicitud_levantamiento)):
             resultado_solicitud["result"] = "Rechazada"
-            resultado_solicitud += "La nota del estudiante en el curso a levantar no es mayor a 50.\n"
+            resultado_solicitud["retroalimentacion"] += "La nota del estudiante en el curso a levantar no es mayor a 50.\n"
         
-        response, estado_curso = not self._validate_estado_curso(solicitud)
+        response, estado_curso = self._validate_estado_curso(solicitud_levantamiento)
         
         if(response is False):
             resultado_solicitud["result"] = "Rechazada"
@@ -62,10 +65,51 @@ class LevantamientosService:
         # La solicitud de levantamiento cumple con todo lo necesario
         return True, "Solicitud de levantamiento aprobada con exito"
 
+    # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
+    def aprobar_solicitud(self, carne, curso_matricular, curso_levantar):
+        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        
+        anho = recepcion_solicitudes.anho
+        periodo = recepcion_solicitudes.periodo
+        
+        solicitud = (SolicitudesRepository.
+            get_solicitud_filter_by_carne_periodo_anho_levantar_matricular(curso_matricular, 
+                                                                           curso_levantar, 
+                                                                   anho, periodo, carne)
+        )
+        
+        result = self._save_solicitud("Aprobada", solicitud, "Solicitud Aprobada")
+        
+        if result is False:
+            return False, "No se pudo aprobar la solicitud"
+      
+        return True, "Solicitud aceptada"
+    
+        # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
+    def rechazar_solicitud(self, carne, curso_matricular, curso_levantar, retroalimentacion):
+        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        
+        anho = recepcion_solicitudes.anho
+        periodo = recepcion_solicitudes.periodo
+        
+        solicitud = (SolicitudesRepository.
+            get_solicitud_filter_by_carne_periodo_anho_levantar_matricular(curso_matricular, 
+                                                                           curso_levantar, 
+                                                                   anho, periodo, carne)
+        )
+        
+        result = self._save_solicitud("Rechazada", solicitud, retroalimentacion + "\n")
+        
+        if result is False:
+            return False, "No se pudo rechazar la solicitud"
+      
+        return True, "Solicitud rechazada"
 
     def _save_solicitud(self, estado, solicitud, retroalimentacion):
         
-        id_solicitud = solicitud.solicitud
+        id_solicitud = solicitud.id
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
         result = SolicitudesLevantamientoRepository.update_estado(id_solicitud, id_estado)
@@ -74,10 +118,14 @@ class LevantamientosService:
             return False
         
         if estado == 'Rechazada':
+            # Se rechaza tambien en la tabla solicitudes
             result = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
             return result
-            
-        elif solicitud.solicitud_data.tipo_rel.nombre == "Levantamiento":
+        
+        
+        # Si se aprueba y la solicitud es de levantamiento, tambien se aprueba en solicitudes
+        # Si es de inclusion pero lleva levantamiento, no la acepta porque falta la inclusion
+        elif solicitud.tipo_rel.nombre == "Levantamiento":
             result = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
             return result
         
@@ -93,8 +141,8 @@ class LevantamientosService:
         carne = solicitud.solicitud_data.carne_estudiante
         
         curso = self._get_curso(codigo_curso, carne)
-        
-        if(curso is None or curso[1] > 50):
+      
+        if(curso is None or curso.nota > 50):
             return True
         return False
             
@@ -109,9 +157,9 @@ class LevantamientosService:
         
         estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
         
-        if(curso is None or curso[0] not in estados_curso):
-            return True, None
-        return False, curso[0]
+        if(curso is None or curso.estado not in estados_curso):
+            return True, curso.estado
+        return False, curso.estado
         
     
     def _validate_curso_levantable(self, solicitud):

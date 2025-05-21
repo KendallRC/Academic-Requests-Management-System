@@ -67,21 +67,3 @@ def obtener_informe(estudiante, periodo, anho):
         return jsonify({'message': 'Curso no encontrado'}), 404
     
     
-
-@prueba_bp.route('/inclusion/aprobar', methods=['POST'])
-def aceptar_solicitud_inclusion_manual():
-    
-    data = request.get_json()
-    
-    carne = data.get('carne')
-    curso_matricular = data.get('curso_matricular')
-    curso_levantar = data.get('curso_levantar')
-    grupo = data.get('grupo')
-    
-    response = RecepcionSolicitudesInclusionRepository.get_last()
-    
-    return jsonify({'periodo': response.periodo, 'anho': response.anho}), 200
-     
-    inclusion = InclusionesService()
-    
-    response = inclusion.aprobar_solicitud

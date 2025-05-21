@@ -72,7 +72,7 @@ CREATE TABLE solicitudes (
     estado INT NOT NULL,
     anho YEAR NOT NULL,
 	periodo int NOT NULL,
-    retroalimentacion VARCHAR(255),
+    retroalimentacion VARCHAR(255) NOT NULL DEFAULT '',
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne),
@@ -175,7 +175,7 @@ CREATE TABLE registro_cursos_estudiante (
 CREATE TABLE informe_matricula_estudiante (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	estudiante VARCHAR(20) NOT NULL ,         -- Puede ser el número de carne o ID del estudiante
-    periodo INT NOT NULL,         -- periodo (ej: S1, S2)
+    periodo INT NOT NULL,         -- Semestre (ej: S1, S2)
     anho YEAR NOT NULL,                     -- Año (ej: 2025)
     UNIQUE (estudiante, periodo, anho),
 	FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
@@ -234,24 +234,16 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 INSERT INTO periodos (id, nombre)
 VALUES 
   (0, 'Verano'),
-  (1, 'periodo I'),
-  (2, 'periodo II');
+  (1, 'Semestre I'),
+  (2, 'Semestre II');
 
 INSERT INTO recepcion_solicitudes_levantamiento(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
-(1,2025, NULL, NULL, FALSE),
-(2, 2025, NULL, NULL, FALSE),
+(1,2022, NULL, NULL, FALSE),
 (2, 2022, NULL, NULL, FALSE);
 
 INSERT INTO recepcion_solicitudes_inclusion(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
-(1,2025, NULL, NULL, FALSE),
-(2, 2025, NULL, NULL, FALSE),
+(1,2022, NULL, NULL, FALSE),
 (2, 2022, NULL, NULL, FALSE);
-
--- Solicitudes
-INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,periodo, retroalimentacion) VALUES 
-(1, 1, '2022049438',2022,2, NULL),
-(2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos'),
-(2, 2, '20220002', 2025,1, 'Aprobada por cumplimiento de requisitos');
 
 -- Cursos
 INSERT INTO cursos (codigo, nombre, estado) VALUES 
@@ -269,10 +261,6 @@ INSERT INTO cursos_levantamiento (curso_matricular, curso_levantar, tipo) VALUES
 ('IC2101', 'IC3101', 1),
 ('IC3101', 'IC3101', 2);
 
--- Solicitudes levantamiento
-INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
-(1, 'IC2101', 'IC3101', 1);
-
 -- Grupos
 INSERT INTO grupos (codigo_curso, numero, cupos) VALUES  
 ('IC3101', 1, 30),
@@ -280,11 +268,25 @@ INSERT INTO grupos (codigo_curso, numero, cupos) VALUES
 ('IC2001', 1, 20),
 ('IC2101', 4, 0);
 
+-- Solicitudes
+INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,periodo, retroalimentacion) VALUES 
+(2, 1, '2022049438',2022,2, ""),
+(2, 1, '2022049438', 2022,1, ""),
+(2, 1, '2022049438', 2022,2, ""),
+(1, 1, '2022049438', 2022,1, "");
+
+-- Solicitudes levantamiento
+INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
+(1, 'IC3101', 'IC3101', 1),
+(2, 'IC3101', 'IC3101', 1),
+(3, 'IC2101', 'IC3101', 1),
+(4, 'IC2101', 'IC3101', 1);
+
 -- Solicitudes inclusi�n,
 INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
-(2, 'IC3101', 1, false),
-(1, 'IC2101', 1, false),
-(3, 'IC2001', 1, false);
+(1, 'IC3101', 1, True),
+(2, 'IC3101', 1, True),
+(3, 'IC2101', 1, True);
 
 -- Estado de anteproyectos
 INSERT INTO estado_anteproyectos (descripcion) VALUES 
