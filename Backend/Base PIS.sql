@@ -44,7 +44,6 @@ CREATE TABLE periodos (
     nombre VARCHAR(20) NOT NULL
 );
 
-
 CREATE TABLE recepcion_solicitudes_levantamiento (
     periodo INT,
     anho INT,
