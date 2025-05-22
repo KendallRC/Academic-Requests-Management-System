@@ -6,7 +6,7 @@ class RecepcionSolicitudesInclusionRepository:
     
     @staticmethod
     def activate_lastest_recepcion_inclusiones():
-        lastest_one = RecepcionSolicitudesInclusionRepository.get_last()
+        lastest_one = RecepcionSolicitudesInclusionRepository.get_lastest()
         
         periodo = lastest_one.periodo
         anho = lastest_one.anho
@@ -22,7 +22,7 @@ class RecepcionSolicitudesInclusionRepository:
         
     @staticmethod
     def desactivate_lastest_recepcion_inclusiones():
-        lastest_one = RecepcionSolicitudesInclusionRepository.get_last()
+        lastest_one = RecepcionSolicitudesInclusionRepository.get_lastest()
         
         periodo = lastest_one.periodo
         anho = lastest_one.anho
