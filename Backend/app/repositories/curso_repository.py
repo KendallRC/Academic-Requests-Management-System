@@ -25,9 +25,33 @@ class CursoRepository:
 
     @staticmethod
     def save(codigo, nombre, estado=True):
-        curso = Curso(codigo=codigo, nombre=nombre, estado=estado)
-        db.session.add(curso)
-        db.session.commit()
+        curso_existe = Curso.query.filter_by(codigo=codigo).first()
+        if not curso_existe:
+            curso = Curso(codigo=codigo, nombre=nombre, estado=estado)
+            db.session.add(curso)
+            db.session.commit()
+            return True 
+        else:
+            return False
+        
+
+    def edit(codigo, nombre, estado):
+        curso = Curso.query.get(codigo)
+        if curso:
+            curso.nombre = nombre
+            curso.estado = estado
+            db.session.commit()
+            return curso
+        return None
+    
+    def delete(codigo):
+        curso = Curso.query.get(codigo)
+        if curso:
+            db.session.delete(curso)
+            db.session.commit()
+            return True
+        return False
+    
 
     @staticmethod
     def get_all():
@@ -36,3 +60,7 @@ class CursoRepository:
     @staticmethod
     def get_by_codigo(codigo):
         return Curso.query.get(codigo)
+
+    @staticmethod
+    def get_all_by_estado(estado):
+        return Curso.query.filter_by(estado=estado).all()

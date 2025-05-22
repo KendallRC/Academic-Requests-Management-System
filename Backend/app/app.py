@@ -34,6 +34,9 @@ def create_app():
     from routes.solicitudes_route import solicitud_bp
     app.register_blueprint(solicitud_bp)
 
+    from routes.curso_route import curso_bp
+    app.register_blueprint(curso_bp)
+
     # 🔹 Crear tablas si no existen
     with app.app_context():
         db.create_all()
