@@ -1,14 +1,11 @@
 # app/app.py
 from flask import Flask
-from extensions import db
+from extensions import db, scheduler
 from dotenv import load_dotenv
-from flask_apscheduler import APScheduler
+
 import os
 
 load_dotenv()
-
-# 🔹 Inicializar scheduler
-scheduler = APScheduler()
 
 def create_app():
     app = Flask(__name__)
@@ -20,8 +17,7 @@ def create_app():
     # 🔹 Inicializar extensiones
     db.init_app(app)
     scheduler.init_app(app)
-    scheduler.start()
-
+    
     # 🔹 Importar y registrar Blueprints
     from routes.prueba_route import prueba_bp
     app.register_blueprint(prueba_bp)
@@ -48,3 +44,4 @@ app = create_app()
 
 if __name__ == '__main__':
     app.run(debug=True)
+    scheduler.start()  # Solo aquí, una vez

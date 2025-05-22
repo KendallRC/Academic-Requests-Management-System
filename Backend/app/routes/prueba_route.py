@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 from flask import Blueprint, jsonify, request
 from repositories.solicitudes_repository import SolicitudesRepository
 from repositories.grupo_repository import GruposRepository
@@ -7,6 +7,7 @@ from application.services.levantamientos_service import LevantamientosService
 from repositories.estudiante_repository import InformeMatriculaEstudianteRepository
 from application.dtos.horario_dto import HorarioDTO
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
+from application.services.jobs.job import programar_jobs_recepcion_solicitudes
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 
@@ -71,22 +72,10 @@ def obtener_informe(estudiante, periodo, anho):
 @prueba_bp.route('/recepcion_solicitudes/asignar_fechas', methods=['POST'])
 def programar_evento():
     data = request.get_json()
-    nombre = data.get('nombre')
-    fecha_inicio = datetime.strptime(data.get('fecha_inicio'), '%Y-%m-%d').date()
-    fecha_final = datetime.strptime(data.get('fecha_final'), '%Y-%m-%d').date()
 
-    nuevo_evento = Evento(nombre=nombre, fecha_inicio=fecha_inicio, fecha_final=fecha_final, activo=True)
-    db.session.add(nuevo_evento)
-    db.session.commit()
+    fecha_inicial = datetime.strptime(data.get('fecha_inicial'), '%d/%m/%Y').date()
+    fecha_final = datetime.strptime(data.get('fecha_final'), '%d/%m/%Y').date()
 
-    # Programar el job para la fecha_final
-    trigger = DateTrigger(run_date=fecha_final)
-    scheduler.add_job(
-        func=desactivar_evento,
-        trigger=trigger,
-        args=[nuevo_evento.id],
-        id=f"desactivar_evento_{nuevo_evento.id}",
-        replace_existing=True
-    )
-
+    programar_jobs_recepcion_solicitudes(fecha_inicial, fecha_final)
+   
     return jsonify({"message": "Evento creado y job programado correctamente."})

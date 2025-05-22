@@ -93,6 +93,10 @@ class SolicitudesRepository:
     @staticmethod
     def obtener_todas_solicitudes():
         return Solicitudes.query.all()
+    
+    @staticmethod
+    def get_all_order_by_tipo():
+        return Solicitudes.query.order_by(Solicitudes.tipo.asc()).all()
 
 
 class SolicitudesLevantamientoRepository:
