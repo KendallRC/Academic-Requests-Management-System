@@ -11,10 +11,11 @@ class RecepcionSolicitudesService():
     
     
     @staticmethod
-    def activar_recepcion_solicitudes():
+    def desactivar_recepcion_solicitudes():
         
         result = RecepcionSolicitudesInclusionRepository.desactivate_lastest_recepcion_inclusiones()
         
         return result
+    
         
         

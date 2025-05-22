@@ -68,7 +68,7 @@ class LevantamientosService:
     # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
     def aprobar_solicitud(self, carne, curso_matricular, curso_levantar):
         
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
         anho = recepcion_solicitudes.anho
         periodo = recepcion_solicitudes.periodo
@@ -89,7 +89,7 @@ class LevantamientosService:
         # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
     def rechazar_solicitud(self, carne, curso_matricular, curso_levantar, retroalimentacion):
         
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
         anho = recepcion_solicitudes.anho
         periodo = recepcion_solicitudes.periodo

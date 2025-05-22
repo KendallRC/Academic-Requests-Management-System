@@ -67,7 +67,7 @@ class RecepcionSolicitudesInclusionRepository:
         return recepcion.estado
 
     
-    def get_last():
+    def get_lastest():
         
         prioridad_periodo = db.case(
         (RecepcionSolicitudesInclusion.periodo == 0, 3),
