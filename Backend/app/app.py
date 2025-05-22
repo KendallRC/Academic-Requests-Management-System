@@ -25,14 +25,14 @@ def create_app():
     from routes.usuario_route import usuario_bp
     app.register_blueprint(usuario_bp)
 
-    #from routes.anteproyecto_route import anteproyecto_bp
-    #app.register_blueprint(anteproyecto_bp)
+    from routes.anteproyecto_route import anteproyecto_bp
+    app.register_blueprint(anteproyecto_bp)
     
-    #from routes.recepcion_solicitudes_route import recepcion_bp
-    #app.register_blueprint(recepcion_bp)
+    from routes.recepcion_solicitudes_route import recepcion_bp
+    app.register_blueprint(recepcion_bp)
     
-    #from routes.solicitudes_route import solicitud_bp
-    #app.register_blueprint(solicitud_bp)
+    from routes.solicitudes_route import solicitud_bp
+    app.register_blueprint(solicitud_bp)
 
     # 🔹 Crear tablas si no existen
     with app.app_context():

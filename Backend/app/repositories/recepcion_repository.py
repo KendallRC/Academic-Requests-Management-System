@@ -1,5 +1,7 @@
 from datetime import date
-from domain.recepcion_solicitudes import RecepcionSolicitudesLevantamiento, RecepcionSolicitudesInclusion
+from domain.recepcion_solicitudes import (RecepcionSolicitudesLevantamiento, 
+                                            RecepcionSolicitudesInclusion,
+                                            Periodo)
 from extensions import db
 
 class RecepcionSolicitudesInclusionRepository:
@@ -118,3 +120,10 @@ class RecepcionSolicitudesLevantamientoRepository():
         db.session.commit()
 
         return recepcion.estado
+    
+
+class PeriodoRepository:
+    
+    @staticmethod
+    def get_periodo_filter_by_nombre(nombre):
+        return Periodo.query.filter_by(nombre=nombre).first()

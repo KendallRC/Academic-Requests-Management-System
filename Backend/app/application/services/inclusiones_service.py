@@ -7,9 +7,11 @@ from repositories.grupo_repository import GruposRepository
 from repositories.estudiante_repository import (InformeMatriculaEstudianteRepository, 
                                                     HorariosEstudianteRepository)
 from repositories.horarios_repository import HorarioRepository
-from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
+from repositories.recepcion_repository import (RecepcionSolicitudesInclusionRepository,
+                                               PeriodoRepository)
 from application.dtos.horario_dto import HorarioDTO
 from application.services.levantamientos_service import LevantamientosService
+
 class InclusionesService():
 
         
@@ -169,6 +171,13 @@ class InclusionesService():
         carne_informe = informe_matricula["carne"]
         periodo_informe = informe_matricula["periodo"]
         anho_informe = informe_matricula["anho"]
+        
+        periodo_verano = PeriodoRepository.get_periodo_filter_by_nombre("Verano").id
+        periodo_semestre_1 = PeriodoRepository.get_periodo_filter_by_nombre("Semestre I").id
+        
+        
+        if periodo == periodo_verano and periodo_informe == periodo_semestre_1:
+            periodo_informe = periodo_verano
         
         if (carne_informe != carne 
             or periodo_informe != periodo 

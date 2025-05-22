@@ -20,6 +20,7 @@ def get_horario(archivo_pdf):
     resultados["carne"] = carne
  
     periodo_año = re.search(r'SEMESTRE\s*(\d+)\s*(\d{4})', texto)
+
     periodo = periodo_año.group(1)
     año = periodo_año.group(2)
     
