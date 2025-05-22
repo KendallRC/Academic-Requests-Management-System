@@ -46,8 +46,7 @@ def login_usuario():
     usuario = obtener_usuario_por_credenciales(email, contrasena)
     
     if usuario:
-        usuario_dto = UsuarioDTO(usuario)
-        return jsonify(usuario_dto.to_dict()), 200
+        return jsonify(UsuarioDTO(usuario).to_dict()), 200
     else:
         return jsonify({"error": "Credenciales inválidas"}), 401
 

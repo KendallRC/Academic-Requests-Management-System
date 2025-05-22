@@ -1,16 +1,18 @@
 from domain.usuario import Usuario
 from extensions import db
 from application.dtos.usuario_dto import UsuarioDTO
-
+from werkzeug.security import generate_password_hash, check_password_hash
 # Repositorio para manejar la lógica de acceso a datos de los usuarios
 
 # Funcion para crear un nuevo usuario
 def crear_usuario(data):
+    hashed_password = generate_password_hash(data['contrasena'])
+
     nuevo = Usuario(
         nombre=data['nombre'],
         apellido=data['apellido'],
         email=data['email'],
-        contrasena=data['contrasena'],  # Aquí puedes cifrar si quieres
+        contrasena=hashed_password,
         rol=data['rol'],
         carne=data['carne']
     )
@@ -33,12 +35,12 @@ def usuarios_desde_excel(lista_datos):
                 'razon': 'Carne ya existe en la base de datos'
             })
             continue
-
+        hashed_password = generate_password_hash(data['contrasena'])
         nuevo = Usuario(
             nombre=data['nombre'],
             apellido=data['apellido'],
             email=data['correo'],
-            contrasena=data['contrasena'],  # Aquí puedes cifrar si quieres
+            contrasena=hashed_password,  # Aquí puedes cifrar si quieres
             rol=data['rol'],
             carne=data['carne']
         )
@@ -51,7 +53,10 @@ def usuarios_desde_excel(lista_datos):
 
 # Función para obtener un usuario por sus credenciales
 def obtener_usuario_por_credenciales(email, contrasena):
-    return Usuario.query.filter_by(email=email, contrasena=contrasena).first()
+    usuario = Usuario.query.filter_by(email=email).first()
+    if usuario and check_password_hash(usuario.contrasena, contrasena):
+        return usuario
+    return None
 
 # Función para modificar un usuario existente
 def actualizar_usuario(carne, datos_actualizados):
