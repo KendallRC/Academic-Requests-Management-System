@@ -44,6 +44,7 @@ CREATE TABLE periodos (
     nombre VARCHAR(20) NOT NULL
 );
 
+
 CREATE TABLE recepcion_solicitudes_levantamiento (
     periodo INT,
     anho INT,
@@ -299,11 +300,14 @@ INSERT INTO anteproyectos (carne, estado, empresa, contexto) VALUES
 
 INSERT INTO horarios (dia, hora_entrada, hora_salida)
 VALUES 
+	('Jueves', '09:30:00', '11:20:00'),
 	('Martes', '01:00:00', '02:50:00'),
     ('Lunes', '08:00:00', '10:00:00'),
     ('Martes', '10:30:00', '12:30:00'),
     ('Miércoles', '14:00:00', '16:00:00'),
     ('Miércoles', '01:00:00', '02:50:00');
+    
+    
 
 
 INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario)
@@ -312,7 +316,7 @@ VALUES
 	('IC3101', 1, 5),  -- BD301, grupo 1, horario 1
 	('IC3101', 1, 4),  -- BD301, grupo 1, horario 1
 	('IC2101', 1, 2),  -- BD301, grupo 1, horario 1
-    ('IC2101', 1, 1),  -- BD301, grupo 1, horario 1
+    ('IC3101', 1, 2),  -- BD301, grupo 1, horario 1
     ('IC2001', 1, 2), -- INF101, grupo 1, horario 2
     ('IC2001', 1, 3); -- MAT201, grupo 1, horario 3
 
