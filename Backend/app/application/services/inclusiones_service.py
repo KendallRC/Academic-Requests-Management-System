@@ -10,8 +10,8 @@ from repositories.horarios_repository import HorarioRepository
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 from application.dtos.horario_dto import HorarioDTO
 from application.services.levantamientos_service import LevantamientosService
-
 class InclusionesService():
+
         
     # Funcion que acepta (pendiente) o rechaza las solicitudes de inclusion
     # Es utilizada por el sistema
@@ -63,7 +63,7 @@ class InclusionesService():
         else:
             return False, "El grupo no existe"
         
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
         anho = recepcion_solicitudes.anho
         periodo = recepcion_solicitudes.periodo
@@ -97,7 +97,7 @@ class InclusionesService():
         if grupo is None:
             return False, "El grupo no existe"
           
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last()        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
         anho = recepcion_solicitudes.anho
         periodo = recepcion_solicitudes.periodo

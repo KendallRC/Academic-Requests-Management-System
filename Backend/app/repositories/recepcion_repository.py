@@ -3,6 +3,39 @@ from domain.recepcion_solicitudes import RecepcionSolicitudesLevantamiento, Rece
 from extensions import db
 
 class RecepcionSolicitudesInclusionRepository:
+    
+    @staticmethod
+    def activate_lastest_recepcion_inclusiones():
+        lastest_one = RecepcionSolicitudesInclusionRepository.get_lastest()
+        
+        periodo = lastest_one.periodo
+        anho = lastest_one.anho
+        
+        recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        recepcion.estado = True
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
+        
+    @staticmethod
+    def desactivate_lastest_recepcion_inclusiones():
+        lastest_one = RecepcionSolicitudesInclusionRepository.get_lastest()
+        
+        periodo = lastest_one.periodo
+        anho = lastest_one.anho
+        
+        recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        recepcion.estado = False
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
+        
 
     def cambiar_estado_recepcion_inclusion():
         today = date.today()
@@ -34,7 +67,7 @@ class RecepcionSolicitudesInclusionRepository:
         return recepcion.estado
 
     
-    def get_last():
+    def get_lastest():
         
         prioridad_periodo = db.case(
         (RecepcionSolicitudesInclusion.periodo == 0, 3),

@@ -6,4 +6,5 @@ python-dotenv
 mysqlclient
 pandas
 openpyxl
+flask_apscheduler
 werkzeug

@@ -2,19 +2,29 @@
 from flask import Flask
 from extensions import db
 from dotenv import load_dotenv
+from flask_apscheduler import APScheduler
 import os
 
 load_dotenv()
+
+# 🔹 Inicializar scheduler
+scheduler = APScheduler()
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object('config.Config')
 
+    # 🔹 Habilitar API del scheduler (opcional para monitoreo)
+    app.config['SCHEDULER_API_ENABLED'] = True
+
+    # 🔹 Inicializar extensiones
     db.init_app(app)
+    scheduler.init_app(app)
+    scheduler.start()
 
     # 🔹 Importar y registrar Blueprints
-    #from routes.prueba_route import prueba_bp
-    #app.register_blueprint(prueba_bp) 
+    from routes.prueba_route import prueba_bp
+    app.register_blueprint(prueba_bp)
 
     from routes.usuario_route import usuario_bp
     app.register_blueprint(usuario_bp)
@@ -28,6 +38,7 @@ def create_app():
     #from routes.solicitudes_route import solicitud_bp
     #app.register_blueprint(solicitud_bp)
 
+    # 🔹 Crear tablas si no existen
     with app.app_context():
         db.create_all()
 
