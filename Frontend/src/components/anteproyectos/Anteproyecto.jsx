@@ -179,7 +179,7 @@ const Anteproyecto = () => {
                 }}
             />
             <div className="anteproyecto-actions-container">
-                <Tabla headers={headers} data={filteredData} renderRow={renderRow} withFilter={withFilter} />
+                <Tabla headers={headers} data={filteredData} renderRow={renderRow}  />
                 <div className="anteproyecto-upload-section">
                     <label htmlFor="file-upload" className="anteproyecto-upload-button">
                         <FaDownload /> Seleccionar archivo

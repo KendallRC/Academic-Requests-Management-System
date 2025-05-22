@@ -41,13 +41,13 @@ const Tabla = ({ headers, data, renderRow, withFilter, onSelectionChange, select
                 </thead>
                 <tbody>
                     {data.map((row, index) => {
-                        const isSelected = selectable && selectedRows.includes(index);
-                        const rowProps = {
-                            key: index,
-                            onClick: () => handleRowClick(index),
-                            className: isSelected ? 'selected-row' : ''
-                        };
-                        return renderRow(row, index, rowProps);
+                        // const isSelected = selectable && selectedRows.includes(index);
+                        // const rowProps = {
+                        //     key: index,
+                        //     onClick: () => handleRowClick(index),
+                        //     className: isSelected ? 'selected-row' : ''
+                        // };
+                        return renderRow(row, index);
                     })}
                 </tbody>
             </table>
