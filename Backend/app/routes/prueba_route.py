@@ -7,7 +7,7 @@ from application.services.levantamientos_service import LevantamientosService
 from repositories.estudiante_repository import InformeMatriculaEstudianteRepository
 from application.dtos.horario_dto import HorarioDTO
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
-from application.services.jobs.job import programar_jobs_recepcion_solicitudes
+from application.jobs.recepcion_solicitudes_jobs import programar_jobs_recepcion_solicitudes
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 

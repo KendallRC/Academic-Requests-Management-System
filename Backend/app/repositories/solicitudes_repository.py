@@ -78,9 +78,10 @@ class SolicitudesRepository:
         return (
             db.session.query(Solicitudes)
             .options(joinedload(Solicitudes.estado_rel))
-            .filter(Solicitudes.estudiante == carne_estudiante)
+            .filter(Solicitudes.carne_estudiante == carne_estudiante)
             .all()
         )
+
         
     @staticmethod
     def get_solicitudes_filter_by_ids_periodo(lista_ids, periodo, anho):

@@ -1,9 +1,9 @@
 class SolicitudDTO:
     def __init__(self, solicitud):
         self.id = solicitud.id
-        self.tipo = solicitud.tipo_rel.descripcion if solicitud.tipo_rel else None
-        self.estado = solicitud.estado_rel.descripcion if solicitud.estado_rel else None
-        self.estudiante = solicitud.estudiante
+        self.tipo = solicitud.tipo_rel.nombre if solicitud.tipo_rel else None
+        self.estado = solicitud.estado_rel.nombre if solicitud.estado_rel else None
+        self.estudiante = solicitud.estudiante.carne
         self.anho = solicitud.anho
         self.periodo = solicitud.periodo
         self.retroalimentacion = solicitud.retroalimentacion

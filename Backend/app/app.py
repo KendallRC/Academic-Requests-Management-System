@@ -1,8 +1,6 @@
-# app/app.py
 from flask import Flask
-from extensions import db, scheduler
+from extensions import db, scheduler, jwt  
 from dotenv import load_dotenv
-
 import os
 
 load_dotenv()
@@ -11,14 +9,15 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object('config.Config')
 
-    # 🔹 Habilitar API del scheduler (opcional para monitoreo)
-    app.config['SCHEDULER_API_ENABLED'] = True
+    # 🔹 Configuración del JWT
+    app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 
     # 🔹 Inicializar extensiones
     db.init_app(app)
     scheduler.init_app(app)
-    
-    # 🔹 Importar y registrar Blueprints
+    jwt.init_app(app) 
+
+    # 🔹 Registrar Blueprints
     from routes.prueba_route import prueba_bp
     app.register_blueprint(prueba_bp)
 
@@ -36,6 +35,9 @@ def create_app():
 
     from routes.curso_route import curso_bp
     app.register_blueprint(curso_bp)
+    
+    from routes.login_route import login_bp
+    app.register_blueprint(login_bp)
 
     # 🔹 Crear tablas si no existen
     with app.app_context():
@@ -47,4 +49,4 @@ app = create_app()
 
 if __name__ == '__main__':
     app.run(debug=True)
-    scheduler.start()  # Solo aquí, una vez
+    scheduler.start()

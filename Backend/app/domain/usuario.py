@@ -1,5 +1,6 @@
 from extensions import db
 from domain.rol import Rol
+from werkzeug.security import generate_password_hash, check_password_hash
 
 class Usuario(db.Model):
     __tablename__ = 'usuarios'
@@ -13,4 +14,10 @@ class Usuario(db.Model):
     activo = db.Column(db.Boolean, nullable=False, default=True)
    
     rol_rel = db.relationship('Rol', backref='usuarios', lazy=True)
+    
+    def set_password(self, password):
+        self.contrasena = generate_password_hash(password)
+    
+    def check_password(self, password):
+        return check_password_hash(self.contrasena, password)
     

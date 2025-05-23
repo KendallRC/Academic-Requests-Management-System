@@ -1,14 +1,14 @@
 from flask import Blueprint, request, jsonify
-from repositories.usuario_repository import actualizar_usuario, eliminar_usuario, crear_usuario, obtener_usuario_por_credenciales, usuarios_desde_excel
-from application.dtos.usuario_dto import UsuarioDTO
+from repositories.usuario_repository import UserRepository
 from application.services.extracted_files.get_estudiantes_excel import procesar_archivo_usuarios
+from application.dtos.usuario_dto import UsuarioDTO
 
 usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
 @usuario_bp.route('/crear_usuario', methods=['POST'])
 def registrar_usuario():
     data = request.json
-    nuevo_usuario = crear_usuario(data)
+    nuevo_usuario = UserRepository.crear_usuario(data)
     return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201
 
 @usuario_bp.route('/usuarios_excel', methods=['POST'])
@@ -30,7 +30,7 @@ def registrar_usuarios_excel():
             return jsonify({"error": "No se encontraron usuarios válidos en el archivo"}), 400
 
         # Crear usuarios en la base de datos
-        usuarios_creados = usuarios_desde_excel(usuarios)
+        usuarios_creados = UserRepository.usuarios_desde_excel(usuarios)
         
         return jsonify(usuarios_creados), 201
 
@@ -43,7 +43,7 @@ def login_usuario():
     email = data.get('email')
     contrasena = data.get('contrasena')
     
-    usuario = obtener_usuario_por_credenciales(email, contrasena)
+    usuario = UserRepository.obtener_usuario_por_credenciales(email, contrasena)
     
     if usuario:
         return jsonify(UsuarioDTO(usuario).to_dict()), 200
@@ -53,15 +53,15 @@ def login_usuario():
 @usuario_bp.route('/<carne>', methods=['PUT'])
 def modificar_usuario(carne):
     datos = request.get_json()
-    usuario = actualizar_usuario(carne, datos)
+    usuario = UserRepository.actualizar_usuario(carne, datos)
     if not usuario:
         return jsonify({'mensaje': 'Usuario no encontrado'}), 404
 
-    return jsonify(UsuarioDTO(usuario).to_dict()), 200
+    return jsonify(UserRepository.UsuarioDTO(usuario).to_dict()), 200
 
 @usuario_bp.route('/<carne>', methods=['DELETE'])
 def borrar_usuario(carne):
-    exito = eliminar_usuario(carne)
+    exito = UserRepository.eliminar_usuario(carne)
     if not exito:
         return jsonify({'mensaje': 'Usuario no encontrado'}), 404
     return jsonify({'mensaje': 'Usuario eliminado correctamente'}), 200

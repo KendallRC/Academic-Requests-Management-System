@@ -3,18 +3,20 @@ from repositories.solicitudes_repository import SolicitudesRepository
 from application.dtos.solicitud_dto import SolicitudDTO
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
+from middleware.jwt_decorators import role_required
 
 solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 
+@role_required('Estudiante')  # Solo usuarios con rol 'admin' pueden entrar
 @solicitud_bp.route('/estudiante', methods=['GET'])
 def historial_solicitudes():
     data = request.get_json()
     carne = data.get('carne')
     solicitudes = SolicitudesRepository.obtener_solicitudes_por_estudiante(carne)
-
+  
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
-
-    return jsonify(solicitudes_dto), 200
+    
+    return {'solicitudes': solicitudes_dto}, 200
 
 @solicitud_bp.route('/historial', methods=['GET'])
 def listar_solicitudes():
