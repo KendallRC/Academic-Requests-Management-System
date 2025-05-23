@@ -9,7 +9,7 @@ def role_required(role):
             # Verifica que el token esté presente y válido
             verify_jwt_in_request()
             claims = get_jwt()  # Obtiene el payload del token
-
+        
             # Comprueba si el rol en el token es el esperado
             if claims.get("role", None) != role:
                 return jsonify(msg="No tienes permiso para acceder a esta ruta"), 403
