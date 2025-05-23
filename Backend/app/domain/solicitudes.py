@@ -15,6 +15,7 @@ class Solicitudes(db.Model):
     periodo = db.Column(db.Integer, db.ForeignKey('periodos.id'))
     retroalimentacion = db.Column(db.String(255))
 
+    estudiante = db.relationship('Usuario', backref='solicitudes')
     estado_rel = db.relationship('EstadoSolicitudes', backref='solicitudes')
     tipo_rel = db.relationship('TipoSolicitudes', backref='solicitudes')
 
@@ -49,6 +50,7 @@ class SolicitudesInclusion(db.Model):
     numero_grupo = db.Column(db.Integer)
     levantamiento = db.Column(db.Boolean)
     
+    curso_rel = db.relationship('Curso', backref='solicitudes_inclusion', lazy=True)
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='inclusiones')
     

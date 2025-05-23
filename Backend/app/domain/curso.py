@@ -4,8 +4,10 @@ class Curso(db.Model):
     __tablename__ = 'cursos'
     
     codigo = db.Column(db.String(255), primary_key=True)
-    nombre = db.Column(db.String(255))
-    estado = db.Column(db.Boolean)
+    nombre = db.Column(db.String(255), nullable=False)
+    estado = db.Column(db.Boolean, nullable=False)
+    activo = db.Column(db.Boolean, nullable=False, default=True)
+
 
 class CursosLevantamiento(db.Model):
     __tablename__ = 'cursos_levantamiento'

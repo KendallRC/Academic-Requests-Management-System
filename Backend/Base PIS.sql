@@ -26,6 +26,7 @@ CREATE TABLE usuarios (
     email VARCHAR(255) NOT NULL,
     contrasena VARCHAR(255) NOT NULL,
     rol INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
     FOREIGN KEY (rol) REFERENCES roles(id)
 );
 
@@ -82,7 +83,8 @@ CREATE TABLE solicitudes (
 CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
-    estado BOOLEAN NOT NULL
+    estado BOOLEAN NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1
 );
 
 CREATE TABLE tipo_cursos (
@@ -191,6 +193,15 @@ CREATE TABLE horarios_estudiante (
 
 );
 
+CREATE TABLE notificaciones (
+    id SERIAL PRIMARY KEY,        -- id autoincremental
+    usuario VARCHAR(255) NOT NULL,
+    texto TEXT NOT NULL,
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    FOREIGN KEY (usuario) REFERENCES usuarios(carne)
+
+);
 
 ----------------------------------------- INSERTS
 USE PIS;

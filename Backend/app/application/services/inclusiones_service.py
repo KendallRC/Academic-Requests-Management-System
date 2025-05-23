@@ -29,9 +29,33 @@ class InclusionesService():
         anho = solicitud_inclusion.solicitud_data.anho
         retroalimentacion = solicitud_inclusion.solicitud_data.retroalimentacion
         
+        if solicitud_inclusion.curso_rel.nombre == "Practica Profesional":
+            anteproyecto = solicitud_inclusion.solicitud_data.estudiante.anteproyectos
+            
+            if anteproyecto != None:
+                estado_anteproyecto = anteproyecto[0].estado_anteproyecto.descripcion
+                
+                if estado_anteproyecto == 'Rechazado':
+                    retroalimentacion += "El anteproyecto ha sido rechazado\n"
+                    result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+        
+                    if result is False:
+                        return False, "No se puedo crear la solicitud"
+                    
+                    return False, "El anteproyecto ha sido rechazado"
+            
+            else:
+                retroalimentacion += "El estudiante no tiene el anteproyecto\n"
+                result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+                        
+                if result is False:
+                    return False, "No se puedo crear la solicitud"
+                
+                return False, "El estudiante no tiene el anteproyecto"
+                
         if(not self._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
                 
-            retroalimentacion += "Tiene un horario que coincide con el del grupo.\n"
+            retroalimentacion += "Tiene choque de horario.\n"
             result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
             
             if result is False:

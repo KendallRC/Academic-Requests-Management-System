@@ -20,19 +20,6 @@ class LevantamientosService:
         
         solicitud_levantamiento = solicitud.levantamientos[0]
         
-        if solicitud_levantamiento.curso_levantamiento.curso_levantar_data.nombre == "Anteproyecto":
-            
-            anteproyecto = AnteproyectosRepository.get_filter_by_estudiante(carne)
-            
-            if anteproyecto is not None:
-                
-                estado_anteproyecto = anteproyecto.estado_anteproyecto.descripcion
-                
-                if estado_anteproyecto == "Reprobado":
-                    resultado_solicitud["result"] = "Rechazada"
-                    resultado_solicitud["retroalimentacion"] = ("El anteproyecto del estudiante " +
-                                            "ha sido reprobado.\n")
-                   
         if (not self._validate_curso_levantable(solicitud_levantamiento)):
             resultado_solicitud["result"] = "Rechazada"
             resultado_solicitud["retroalimentacion"] += "El curso no se puede levantar, es indispensable.\n"
