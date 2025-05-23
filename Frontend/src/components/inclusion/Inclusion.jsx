@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react'; // Added useMemo
 import './Inclusion.css';
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
-import InclusionDetail from './InclusionDetail'; // Import the new component
+import Detail from '../tabla/Detail';
+import { sortTableData } from '../../utils'; // Assuming utils.js is in ../tabla/ or adjust path
 
 const Inclusion = () => {
     const [solicitudes, setSolicitudes] = useState([
@@ -15,55 +16,68 @@ const Inclusion = () => {
 
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
 
     const handleSelectSolicitud = (solicitud) => {
         setSelectedSolicitud(solicitud);
     };
 
-    const handleAcceptSolicitud = (solicitudId) => {
-        console.log("Accepted:", solicitudId);
-        setSolicitudes(prevSolicitudes =>
-            prevSolicitudes.map(s =>
-                s.id === solicitudId ? { ...s, estado: 'Aprobada' } : s
-            )
-        );
-        // Optionally, clear selection or select next
-        // setSelectedSolicitud(null);
-    };
+    const requestSort = (headerDisplayOrKey) => {
+        const dataAccessKey = (typeof headerDisplayOrKey === 'object' && headerDisplayOrKey.key)
+            ? headerDisplayOrKey.key
+            : String(headerDisplayOrKey).toLowerCase();
 
-    const handleRejectSolicitud = (solicitudId) => {
-        console.log("Rejected:", solicitudId);
-        setSolicitudes(prevSolicitudes =>
-            prevSolicitudes.map(s =>
-                s.id === solicitudId ? { ...s, estado: 'Rechazada' } : s
-            )
-        );
-        // Optionally, clear selection or select next
-        // setSelectedSolicitud(null);
+        let direction = 'ascending';
+        if (sortConfig && sortConfig.key === dataAccessKey && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key: dataAccessKey, direction });
     };
 
     const handleChangeState = (solicitudId, newState) => {
-        setSolicitudes(prevSolicitudes =>
-            prevSolicitudes.map(s =>
-                s.id === solicitudId ? { ...s, estado: newState } : s
-            )
+        const newSolicitudes = solicitudes.map(s =>
+            s.id === solicitudId ? { ...s, estado: newState } : s
         );
-        // Ensure selectedSolicitud is also updated if it's the one being changed
-        if (selectedSolicitud && selectedSolicitud.id === solicitudId) {
-            setSelectedSolicitud(prev => ({ ...prev, estado: newState }));
+        setSolicitudes(newSolicitudes);
+
+        if (finalSortedAndFilteredList.length === 0) {
+            setSelectedSolicitud(null);
+        } else {
+            const processedItemIndex = finalSortedAndFilteredList.findIndex(s => s.id === solicitudId);
+
+            if (processedItemIndex !== -1) {
+                if (finalSortedAndFilteredList.length === 1) {
+                    setSelectedSolicitud(finalSortedAndFilteredList[0]);
+                } else {
+                    const nextIndex = (processedItemIndex + 1) % finalSortedAndFilteredList.length;
+                    setSelectedSolicitud(finalSortedAndFilteredList[nextIndex]);
+                }
+            } else {
+                setSelectedSolicitud(finalSortedAndFilteredList.length > 0 ? finalSortedAndFilteredList[0] : null);
+            }
         }
     };
 
-    const filteredSolicitudes = solicitudes.filter(s =>
-        s.carnet.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        s.estudiante.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredSolicitudes = useMemo(() => {
+        return solicitudes.filter(s => {
+            const term = searchTerm.toLowerCase();
+            return (
+                s.carnet.toLowerCase().includes(term) ||
+                s.nombre.toLowerCase().includes(term) ||
+                (s.estudiante && s.estudiante.toLowerCase().includes(term))
+            );
+        });
+    }, [solicitudes, searchTerm]);
+
 
     const currentPage = 1;
-    const totalPages = 4;
+    const totalPages = 4; // This should be dynamic
 
-    const tableHeaders = ['Carnet', 'Nombre', 'Estado'];
+    const tableHeaders = [
+        { name: 'Carnet', key: 'carnet' },
+        { name: 'Nombre', key: 'nombre' },
+        { name: 'Estado', key: 'estado' }
+    ]; // Using object array for headers for clarity
 
     const renderInclusionRow = (solicitud) => (
         <tr
@@ -74,7 +88,7 @@ const Inclusion = () => {
             <td className="inclusion-item-carnet">{solicitud.carnet}</td>
             <td className="inclusion-item-nombre">{solicitud.nombre}</td>
             <td className="inclusion-item-estado">
-                <span className={`status-badge status-${solicitud.estado.toLowerCase()}`}>
+                <span className={`status-badge status-${solicitud.estado.toLowerCase().replace(' ', '-')}`}>
                     {solicitud.estado}
                 </span>
             </td>
@@ -100,8 +114,12 @@ const Inclusion = () => {
 
                 <Tabla
                     headers={tableHeaders}
-                    data={filteredSolicitudes}
+                    data={filteredSolicitudes} // Pass only filtered data
                     renderRow={renderInclusionRow}
+                    withFilter={true}
+                    setData={setSolicitudes}
+                    sortConfig={sortConfig}
+                    onRequestSort={requestSort}
                 />
 
                 <div className="inclusion-pagination">
@@ -113,9 +131,10 @@ const Inclusion = () => {
                 </div>
             </div>
 
-            <InclusionDetail
+            <Detail
                 solicitud={selectedSolicitud}
                 onChangeState={handleChangeState}
+                tipoSolicitud="inclusion"
             />
         </div>
     );

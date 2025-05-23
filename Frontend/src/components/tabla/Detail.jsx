@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import './InclusionDetail.css';
-import Tabla from '../tabla/Tabla';
+import './Detail.css';
+import Tabla from './Tabla';
 
-const InclusionDetail = ({ solicitud, onChangeState }) => {
+const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
     const [showChangeStateOverlay, setShowChangeStateOverlay] = useState(false);
     const [newSelectedState, setNewSelectedState] = useState('');
 
@@ -17,7 +17,7 @@ const InclusionDetail = ({ solicitud, onChangeState }) => {
     }, [solicitud, showChangeStateOverlay]);
 
     if (!solicitud) {
-        return <div className="inclusion-detail-section empty">Seleccione una solicitud para ver los detalles.</div>;
+        return <div className="solicitud-detail-section empty">Seleccione una solicitud para ver los detalles.</div>;
     }
 
     const handleOpenChangeStateOverlay = () => {
@@ -44,7 +44,7 @@ const InclusionDetail = ({ solicitud, onChangeState }) => {
     };
 
     return (
-        <div className="inclusion-detail-section">
+        <div className="solicitud-detail-section">
             <div className="detail-header">
                 <div>
                     <h3>{solicitud.estudiante}</h3>
@@ -57,18 +57,27 @@ const InclusionDetail = ({ solicitud, onChangeState }) => {
                 )}
             </div>
 
-            <Tabla
-                data={[solicitud]}
-                renderRow={(item) => (
-                    <tr>
-                        <td>{item.curso}</td>
-                        <td>{item.sede}</td>
-                        <td>{item.grupo}</td>
-                        <td className="cupos-disponibles">{item.cupos}</td>
-                    </tr>
-                )}
-                headers={['Curso', 'Sede', 'Grupo', 'Cupos']}
-            />
+            {tipoSolicitud === 'inclusion' ? (                
+                <Tabla
+                    data={[solicitud]}
+                    renderRow={(item) => (
+                        <tr>
+                            <td>{item.curso}</td>
+                            <td>{item.sede}</td>
+                            <td>{item.grupo}</td>
+                            <td className="cupos-disponibles">{item.cupos}</td>
+                        </tr>
+                    )}
+                    headers={['Curso', 'Sede', 'Grupo', 'Cupos']}
+                />
+            ) : (
+                <>
+                <div className="detail-requisito">
+                    <p>Curso que desea matricular:</p>
+                    <div className="requisito-badge">{solicitud.requisito}</div>
+                </div>
+                </>
+            )}
 
             <div className="detail-requisito">
                 <p>Requiere levantar el requisito:</p>
@@ -122,4 +131,4 @@ const InclusionDetail = ({ solicitud, onChangeState }) => {
     );
 };
 
-export default InclusionDetail;
+export default Detail;

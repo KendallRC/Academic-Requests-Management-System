@@ -24,6 +24,7 @@ const Anteproyecto = () => {
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [newProject, setNewProject] = useState('');
     const [newStatus, setNewStatus] = useState('');
+    const [sortConfig, setSortConfig] = useState(null); 
 
     const headers = ['Carnet', 'Nombre', 'Apellidos', 'Nombre del proyecto', 'Estado'];
 
@@ -149,6 +150,19 @@ const Anteproyecto = () => {
         </tr>
     );
 
+    const requestSort = (headerDisplayOrKey) => {
+        const dataAccessKey = (typeof headerDisplayOrKey === 'object' && headerDisplayOrKey.key)
+            ? headerDisplayOrKey.key
+            : String(headerDisplayOrKey).toLowerCase();
+
+        let direction = 'ascending';
+        if (sortConfig && sortConfig.key === dataAccessKey && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key: dataAccessKey, direction });
+    };
+
+
     return (
         <div
             className={`anteproyecto-container ${isDragging ? 'dragging' : ''}`}
@@ -179,7 +193,15 @@ const Anteproyecto = () => {
                 }}
             />
             <div className="anteproyecto-actions-container">
-                <Tabla headers={headers} data={filteredData} renderRow={renderRow}  />
+                <Tabla 
+                    headers={headers} 
+                    data={filteredData} 
+                    renderRow={renderRow}
+                    setData={setFilteredData}
+                    sortConfig={sortConfig}
+                    onRequestSort={requestSort}
+                    withFilter={true}
+                />
                 <div className="anteproyecto-upload-section">
                     <label htmlFor="file-upload" className="anteproyecto-upload-button">
                         <FaDownload /> Seleccionar archivo
