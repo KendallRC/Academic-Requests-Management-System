@@ -112,14 +112,12 @@ def aprobar_rechazar_solicitud_levantamiento():
     data = request.get_json()
     id_solicitud = data.get('id_solicitud')
     
-    solicitud = LevantamientosService()
+    result, response = LevantamientosService.aprobar_rechazar_solicitud(id_solicitud)
     
-    response = solicitud.aprobar_rechazar_solicitud(id_solicitud)
-    
-    if response != False:
-        return {'mensaje': 'Solicitud creada con exito'}
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
     else:
-        return {'mensaje': 'Error al aprobar o rechazar solicitud'}, 400
+        return {'valor': False, 'mensaje': response}, 400
     
 
 # ESTA NO VA ACÁ --------------------------------------------------------
@@ -129,9 +127,7 @@ def aprobar_rechazar_solicitud_inclusion():
     data = request.get_json()
     id_solicitud = data.get('id_solicitud')
     
-    solicitud = InclusionesService()
-    
-    result, response = solicitud.aprobar_rechazar_solicitud(id_solicitud)
+    result, response = InclusionesService.aprobar_rechazar_solicitud(id_solicitud)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
@@ -148,9 +144,7 @@ def aceptar_solicitud_inclusion():
     curso_matricular = data.get('curso_matricular')
     grupo = data.get('grupo')
     
-    solicitud = InclusionesService()
-
-    result, response = solicitud.aprobar_solicitud(carne, curso_matricular, grupo)
+    result, response = InclusionesService.aprobar_solicitud(carne, curso_matricular, grupo)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
@@ -168,9 +162,7 @@ def rechazar_solicitud_inclusion():
     grupo = data.get('grupo')
     retroalimentacion = data.get('retroalimentacion')
     
-    solicitud = InclusionesService()
-
-    result, response = solicitud.rechazar_solicitud(carne, curso_matricular, grupo, retroalimentacion)
+    result, response = InclusionesService.rechazar_solicitud(carne, curso_matricular, grupo, retroalimentacion)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
@@ -187,9 +179,7 @@ def aceptar_solicitud_levantamiento():
     curso_matricular = data.get('curso_matricular')
     curso_levantar = data.get('curso_levantar')
     
-    solicitud = LevantamientosService()
-
-    result, response = solicitud.aprobar_solicitud(carne, curso_matricular, curso_levantar)
+    result, response = LevantamientosService.aprobar_solicitud(carne, curso_matricular, curso_levantar)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
@@ -206,10 +196,8 @@ def rechazar_solicitud_levantamiento():
     curso_matricular = data.get('curso_matricular')
     curso_levantar = data.get('curso_levantar')
     retroalimentacion = data.get('retroalimentacion')
-    
-    solicitud = LevantamientosService()
-
-    result, response = solicitud.rechazar_solicitud(carne, curso_matricular, 
+   
+    result, response = LevantamientosService.rechazar_solicitud(carne, curso_matricular, 
                                                     curso_levantar, retroalimentacion)
     
     if result:

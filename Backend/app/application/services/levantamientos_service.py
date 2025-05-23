@@ -10,7 +10,8 @@ from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepos
 
 class LevantamientosService:
  
-    def aprobar_rechazar_solicitud(self, id_solicitud):
+    @staticmethod
+    def aprobar_rechazar_solicitud(id_solicitud):
         
         solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
         
@@ -20,15 +21,15 @@ class LevantamientosService:
         
         solicitud_levantamiento = solicitud.levantamientos[0]
         
-        if (not self._validate_curso_levantable(solicitud_levantamiento)):
+        if (not LevantamientosService._validate_curso_levantable(solicitud_levantamiento)):
             resultado_solicitud["result"] = "Rechazada"
             resultado_solicitud["retroalimentacion"] += "El curso no se puede levantar, es indispensable.\n"
             
-        if (not self._validate_aprobado_nota_50(solicitud_levantamiento)):
+        if (not LevantamientosService._validate_aprobado_nota_50(solicitud_levantamiento)):
             resultado_solicitud["result"] = "Rechazada"
             resultado_solicitud["retroalimentacion"] += "La nota del estudiante en el curso a levantar no es mayor a 50.\n"
         
-        response, estado_curso = self._validate_estado_curso(solicitud_levantamiento)
+        response, estado_curso = LevantamientosService._validate_estado_curso(solicitud_levantamiento)
         
         if(response is False):
             resultado_solicitud["result"] = "Rechazada"
@@ -37,14 +38,14 @@ class LevantamientosService:
         
         
         if resultado_solicitud["result"] == "Rechazada":
-            solicitud = self._save_solicitud("Rechazada", solicitud,  
+            solicitud = LevantamientosService._save_solicitud("Rechazada", solicitud,  
                                              resultado_solicitud["retroalimentacion"])
             if solicitud is False:
                 return False, "Error al guardar la solicitud"
             return False, resultado_solicitud["retroalimentacion"]
 
     
-        solicitud = self._save_solicitud("Aprobada", solicitud,  "Solicitud aprobada con exito")
+        solicitud = LevantamientosService._save_solicitud("Aprobada", solicitud,  "Solicitud aprobada con exito")
         
         if solicitud is False:
             return False, "Error al guardar la solicitud"
@@ -53,7 +54,8 @@ class LevantamientosService:
         return True, "Solicitud de levantamiento aprobada con exito"
 
     # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
-    def aprobar_solicitud(self, carne, curso_matricular, curso_levantar):
+    @staticmethod
+    def aprobar_solicitud(carne, curso_matricular, curso_levantar):
         
         recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
@@ -66,15 +68,16 @@ class LevantamientosService:
                                                                    anho, periodo, carne)
         )
         
-        result = self._save_solicitud("Aprobada", solicitud, "Solicitud Aprobada")
+        result = LevantamientosService._save_solicitud("Aprobada", solicitud, "Solicitud Aprobada")
         
         if result is False:
             return False, "No se pudo aprobar la solicitud"
       
         return True, "Solicitud aceptada"
     
-        # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
-    def rechazar_solicitud(self, carne, curso_matricular, curso_levantar, retroalimentacion):
+    # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
+    @staticmethod
+    def rechazar_solicitud(carne, curso_matricular, curso_levantar, retroalimentacion):
         
         recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
         
@@ -87,14 +90,15 @@ class LevantamientosService:
                                                                    anho, periodo, carne)
         )
         
-        result = self._save_solicitud("Rechazada", solicitud, retroalimentacion + "\n")
+        result = LevantamientosService._save_solicitud("Rechazada", solicitud, retroalimentacion + "\n")
         
         if result is False:
             return False, "No se pudo rechazar la solicitud"
       
         return True, "Solicitud rechazada"
 
-    def _save_solicitud(self, estado, solicitud, retroalimentacion):
+    @staticmethod
+    def _save_solicitud(estado, solicitud, retroalimentacion):
         
         id_solicitud = solicitud.id
         
@@ -116,31 +120,33 @@ class LevantamientosService:
             result = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
             return result
         
-    def _get_curso(self, codigo_curso, carne):
+    @staticmethod
+    def _get_curso(codigo_curso, carne):
        
         curso = RegistroCursosRepository.get_by_estudiante_and_curso(carne, codigo_curso)
         
         return curso
 
-    def _validate_aprobado_nota_50(self, solicitud):
+    @staticmethod
+    def _validate_aprobado_nota_50(solicitud):
         
         codigo_curso = solicitud.curso_levantar
         carne = solicitud.solicitud_data.carne_estudiante
         
-        curso = self._get_curso(codigo_curso, carne)
+        curso = LevantamientosService._get_curso(codigo_curso, carne)
       
         if(curso is None or curso.nota > 50):
             return True
         return False
             
-
-    def _validate_estado_curso(self, solicitud):
+    @staticmethod
+    def _validate_estado_curso(solicitud):
         
         codigo_curso = solicitud.curso_levantar
         
         carne = solicitud.solicitud_data.carne_estudiante
         
-        curso = self._get_curso(codigo_curso, carne)
+        curso = LevantamientosService._get_curso(codigo_curso, carne)
         
         estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
         
@@ -148,8 +154,8 @@ class LevantamientosService:
             return True, curso.estado
         return False, curso.estado
         
-    
-    def _validate_curso_levantable(self, solicitud):
+    @staticmethod
+    def _validate_curso_levantable(solicitud):
         
         if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
             return True

@@ -17,7 +17,8 @@ class InclusionesService():
         
     # Funcion que acepta (pendiente) o rechaza las solicitudes de inclusion
     # Es utilizada por el sistema
-    def aprobar_rechazar_solicitud(self, id_solicitud):
+    @staticmethod
+    def aprobar_rechazar_solicitud(id_solicitud):
         
         solicitud_inclusion = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
                 
@@ -37,7 +38,7 @@ class InclusionesService():
                 
                 if estado_anteproyecto == 'Rechazado':
                     retroalimentacion += "El anteproyecto ha sido rechazado\n"
-                    result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+                    result = InclusionesService._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
         
                     if result is False:
                         return False, "No se puedo crear la solicitud"
@@ -46,17 +47,17 @@ class InclusionesService():
             
             else:
                 retroalimentacion += "El estudiante no tiene el anteproyecto\n"
-                result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+                result = InclusionesService._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
                         
                 if result is False:
                     return False, "No se puedo crear la solicitud"
                 
                 return False, "El estudiante no tiene el anteproyecto"
                 
-        if(not self._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
+        if(not InclusionesService._validate_choque_horario(curso, grupo, estudiante, periodo, anho)):
                 
             retroalimentacion += "Tiene choque de horario.\n"
-            result = self._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
+            result = InclusionesService._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
             
             if result is False:
                 return False, "No se puedo crear la solicitud"
@@ -65,7 +66,7 @@ class InclusionesService():
             
         # La solicitud no ha sido rechazada por el levantamiento
         if not solicitud_inclusion.solicitud_data.estado_rel.nombre == "Rechazada":
-            result = self._save_solicitud(id_solicitud, "Pendiente", "Solicitud cumple los requisitos")
+            result = InclusionesService._save_solicitud(id_solicitud, "Pendiente", "Solicitud cumple los requisitos")
             
             if result is False:
                 return False, "No se puedo crear la solicitud"
@@ -77,7 +78,8 @@ class InclusionesService():
     
     
     # Funcion que aprueba las solicitudes de inclusion que son aceptadas manualmente por la asistente
-    def aprobar_solicitud(self, carne, curso_matricular, numero_grupo):
+    @staticmethod
+    def aprobar_solicitud(carne, curso_matricular, numero_grupo):
         
         grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
         
@@ -102,7 +104,7 @@ class InclusionesService():
         if solicitud.estado_rel.nombre == "Aprobada":
             return True, "Solicitud aceptada"
             
-        result = self._save_solicitud(solicitud.id, "Aprobada", "Solicitud Aprobada")
+        result = InclusionesService._save_solicitud(solicitud.id, "Aprobada", "Solicitud Aprobada")
         
         if result is False:
             return False, "No se pudo aprobar la solicitud"
@@ -116,7 +118,8 @@ class InclusionesService():
         return True, "Solicitud aceptada"
     
     # Funcion que rechaza las solicitudes de inclusion que son rechazadas manualmente por la asistente
-    def rechazar_solicitud(self, carne, curso_matricular, numero_grupo, retroalimentacion):
+    @staticmethod
+    def rechazar_solicitud(carne, curso_matricular, numero_grupo, retroalimentacion):
         
         grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
         
@@ -133,7 +136,7 @@ class InclusionesService():
                                                                    anho, periodo, carne)
         )
         
-        result = self._save_solicitud(solicitud.id, 
+        result = InclusionesService._save_solicitud(solicitud.id, 
                                       "Rechazada", retroalimentacion + "\n")
         
         if result is False:
@@ -148,14 +151,14 @@ class InclusionesService():
         
         return True, "Solicitud Rechazada"
         
-    
-    def _save_solicitud(self, id_solicitud, estado, retroalimentacion):
+    @staticmethod
+    def _save_solicitud(id_solicitud, estado, retroalimentacion):
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre(estado).id
         solicitud = SolicitudesRepository.update_estado(id_solicitud, id_estado, retroalimentacion)
         return solicitud
     
-    
-    def _validate_cupos(self, codigo_curso, numero_grupo):
+    @staticmethod
+    def _validate_cupos(codigo_curso, numero_grupo):
         
         grupo = GruposRepository.get_grupo(codigo_curso, numero_grupo)
         
@@ -164,8 +167,8 @@ class InclusionesService():
             return True, "El grupo tiene cupos disponibles"
         return False, "El grupo no tiene cupos disponibles"
 
-
-    def _validate_choque_horario(self, codigo_curso, numero_grupo, estudiante, periodo, anho):
+    @staticmethod
+    def _validate_choque_horario(codigo_curso, numero_grupo, estudiante, periodo, anho):
         
         horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
                                                                               periodo, anho).horarios
@@ -187,8 +190,8 @@ class InclusionesService():
         
         return True
 
-
-    def validate_informe_matricula(self, file, carne, periodo, anho):
+    @staticmethod
+    def validate_informe_matricula(file, carne, periodo, anho):
         
         informe_matricula = get_horario(file)
      
@@ -209,9 +212,10 @@ class InclusionesService():
     
             return False, "El archivo no corresponde con el estudiante"
         
-        return self._save_informe(informe_matricula, carne, periodo, anho)
+        return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
 
-    def _save_informe(self, informe_matricula, carne, periodo, anho):
+    @staticmethod
+    def _save_informe(informe_matricula, carne, periodo, anho):
         
         horarios = informe_matricula["horario"]
         
