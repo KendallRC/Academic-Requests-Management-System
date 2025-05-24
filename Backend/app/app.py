@@ -16,7 +16,7 @@ def create_app():
     db.init_app(app)
     scheduler.init_app(app)
     jwt.init_app(app) 
-
+    
     # 🔹 Registrar Blueprints
     from routes.prueba_route import prueba_bp
     app.register_blueprint(prueba_bp)
@@ -39,7 +39,6 @@ def create_app():
     from routes.login_route import login_bp
     app.register_blueprint(login_bp)
 
-    # 🔹 Crear tablas si no existen
     with app.app_context():
         db.create_all()
 
@@ -48,5 +47,8 @@ def create_app():
 app = create_app()
 
 if __name__ == '__main__':
+    # Evita arrancar scheduler varias veces en debug con autoreload
+    if not scheduler.running and os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        scheduler.start()
     app.run(debug=True)
-    scheduler.start()
+ 

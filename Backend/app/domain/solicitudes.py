@@ -50,7 +50,7 @@ class SolicitudesInclusion(db.Model):
     numero_grupo = db.Column(db.Integer)
     levantamiento = db.Column(db.Boolean)
     
-    curso_rel = db.relationship('Curso', backref='solicitudes_inclusion', lazy=True)
+    curso_rel = db.relationship('Curso', lazy=True)
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='inclusiones')
     
@@ -59,8 +59,10 @@ class SolicitudesInclusion(db.Model):
         'Grupo',
         primaryjoin='and_(SolicitudesInclusion.curso == Grupo.codigo_curso, '
                     'SolicitudesInclusion.numero_grupo == Grupo.numero)',
-        backref='inclusiones'
+        backref=db.backref('inclusiones', overlaps="curso_rel"),
+        overlaps="curso_rel"
     )
+
     
     __table_args__ = (
         ForeignKeyConstraint(

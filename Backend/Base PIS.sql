@@ -49,8 +49,8 @@ CREATE TABLE periodos (
 CREATE TABLE recepcion_solicitudes_levantamiento (
     periodo INT,
     anho INT,
-    fecha_inicial DATE,
-    fecha_final DATE,
+    fecha_inicial DATETIME,
+    fecha_final DATETIME,
     estado BOOLEAN NOT NULL,
     PRIMARY KEY (periodo, anho),
     FOREIGN KEY (periodo) REFERENCES periodos(id)
@@ -59,8 +59,8 @@ CREATE TABLE recepcion_solicitudes_levantamiento (
 CREATE TABLE recepcion_solicitudes_inclusion (
     periodo INT,
     anho INT,
-    fecha_inicial DATE,
-    fecha_final DATE,
+    fecha_inicial DATETIME,
+    fecha_final DATETIME,
     estado BOOLEAN NOT NULL,
     PRIMARY KEY (periodo, anho),
     FOREIGN KEY (periodo) REFERENCES periodos(id)
@@ -227,7 +227,7 @@ INSERT INTO roles_permisos (rol, permiso) VALUES
 
 -- Usuarios
 INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
-('2022049438', 'Ana', 'P�rez', 'ana.perez@example.com', '1234', 2),
+('20220', 'Ana', 'P�rez', 'kenrodriguez@estudi', '1234', 2),
 ('20220002', 'Luis', 'G�mez', 'luis.gomez@example.com', 'abcd', 2),
 ('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
@@ -260,7 +260,8 @@ INSERT INTO recepcion_solicitudes_inclusion(periodo, anho, fecha_inicial, fecha_
 INSERT INTO cursos (codigo, nombre, estado) VALUES 
 ('IC2101', 'Programación orientada a objetos', 1),
 ('IC3101', 'Arquitectura de computadores', 1),
-('IC2001', 'Estructuras de datos', 1);
+('IC2001', 'Estructuras de datos', 1),
+('IC000', 'Anteproyecto', 1);
 
 -- Tipo de cursos
 INSERT INTO tipo_cursos (tipo) VALUES 
@@ -277,14 +278,15 @@ INSERT INTO grupos (codigo_curso, numero, cupos) VALUES
 ('IC3101', 1, 30),
 ('IC2101', 1, 25),
 ('IC2001', 1, 20),
-('IC2101', 4, 0);
+('IC2101', 4, 0),
+('IC000', 1, 10); 
 
 -- Solicitudes
 INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,periodo, retroalimentacion) VALUES 
-(2, 1, '2022049438',2022,2, ""),
-(2, 1, '2022049438', 2022,1, ""),
-(2, 1, '2022049438', 2022,2, ""),
-(1, 1, '2022049438', 2022,1, "");
+(2, 1, '20220002',2022,2, ""),
+(2, 1, '20220002', 2022,2, ""),
+(2, 1, '20220002', 2022,2, ""),
+(1, 1, '20220002', 2022,1, "");
 
 -- Solicitudes levantamiento
 INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
@@ -296,18 +298,19 @@ INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levant
 -- Solicitudes inclusi�n,
 INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
 (1, 'IC3101', 1, True),
-(2, 'IC3101', 1, True),
+(2, 'IC000', 1, False),
 (3, 'IC2101', 1, True);
 
 -- Estado de anteproyectos
 INSERT INTO estado_anteproyectos (descripcion) VALUES 
 ('En revisi�n'),
-('Aprobado');
+('Aprobado'),
+('Rechazado');
 
 -- Anteproyectos
 INSERT INTO anteproyectos (carne, estado, empresa, contexto) VALUES 
-('2022049438', 1, "Microsoft", "Proyecto de Prueba"),
-('20220002', 2, "Amazon", "Proyecto de Prueba");
+('20220002', 1, "Microsoft", "Proyecto de Prueba"),
+('20220', 3, "Amazon", "Proyecto de Prueba");
 
 INSERT INTO horarios (dia, hora_entrada, hora_salida)
 VALUES 
@@ -335,7 +338,7 @@ VALUES
 INSERT INTO informe_matricula_estudiante (
     estudiante, periodo, anho
 ) VALUES (
-    '2022049438', 1, 2025
+    '20220', 1, 2025
 );
 
 INSERT INTO horarios_estudiante (

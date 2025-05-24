@@ -1,5 +1,12 @@
 from flask import Blueprint, jsonify, request
 from repositories.recepcion_repository import *
+from datetime import datetime, timedelta
+from application.jobs.job_recepcion_solicitudes_inclusion import (
+    job_recepcion_solicitudes_inclusion)
+from application.jobs.job_recepcion_solicitudes_levantamiento import (
+    job_recepcion_solicitudes_levantamiento)
+
+from flask import current_app
 
 recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepcion')
 
@@ -62,3 +69,38 @@ def toggle_estado_levantamiento_parametrizado():
         'periodo': periodo,
         'anho': anho
     }), 200
+    
+@recepcion_bp.route('/inclusion/asignar_fechas', methods=['POST'])
+def asignar_fechas_inclusion():
+    data = request.get_json()
+
+    # Parsear las fechas con hora y minuto
+    fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
+    fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
+
+    fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
+    fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
+    
+    app = current_app._get_current_object()
+
+    job_recepcion_solicitudes_inclusion(fecha_inicial, fecha_final, app)
+
+    return jsonify({"message": "Evento creado y job programado correctamente."})
+
+
+@recepcion_bp.route('/levantamiento/asignar_fechas', methods=['POST'])
+def asignar_fechas_levantamiento():
+    data = request.get_json()
+
+    # Parsear las fechas con hora y minuto
+    fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
+    fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
+
+    fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
+    fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
+    
+    app = current_app._get_current_object()
+
+    job_recepcion_solicitudes_levantamiento(fecha_inicial, fecha_final, app)
+
+    return jsonify({"message": "Evento creado y job programado correctamente."})

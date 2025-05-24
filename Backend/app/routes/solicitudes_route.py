@@ -7,7 +7,7 @@ from middleware.jwt_decorators import role_required
 
 solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 
-@solicitud_bp.route('/estudiante', methods=['GET'])
+@solicitud_bp.route('/historial/estudiante', methods=['GET'])
 @role_required('Admin')  # Solo usuarios con rol 'admin' pueden entrar
 def historial_solicitudes():
     data = request.get_json()
