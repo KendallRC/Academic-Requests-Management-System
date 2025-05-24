@@ -6,18 +6,6 @@ CREATE TABLE roles (
     descripcion VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE permisos (
-    id INT PRIMARY KEY AUTO_INCREMENT, 
-    descripcion VARCHAR(255) NOT NULL
-);
-
-CREATE TABLE roles_permisos (
-    rol INT,
-    permiso INT NOT NULL,
-    PRIMARY KEY (rol, permiso),
-    FOREIGN KEY (rol) REFERENCES roles(id),
-    FOREIGN KEY (permiso) REFERENCES permisos(id)
-);
 
 CREATE TABLE usuarios (
     carne VARCHAR(20) PRIMARY KEY,
@@ -210,20 +198,6 @@ USE PIS;
 INSERT INTO roles (descripcion) VALUES 
 ('Administrador'),
 ('Estudiante');
-
--- Permisos
-INSERT INTO permisos (descripcion) VALUES 
-('Ver solicitudes'),
-('Crear solicitudes'),
-('Aprobar solicitudes');
-
--- Relaci�n roles-permisos
-INSERT INTO roles_permisos (rol, permiso) VALUES 
-(1, 1),
-(1, 2),
-(1, 3),
-(2, 1),
-(2, 2);
 
 -- Usuarios
 INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
