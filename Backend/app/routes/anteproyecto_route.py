@@ -2,11 +2,14 @@ from flask import Blueprint, request, jsonify
 from repositories.anteproyectos_repository import AnteproyectosRepository
 from application.dtos.usuario_dto import UsuarioDTO
 from application.services.extracted_files.get_info_anteproyecto import get_info_anteproyecto
+from middleware.jwt_decorators import role_required
 
 
 anteproyecto_bp = Blueprint('anteproyectos', __name__, url_prefix='/anteproyectos')
 
-
+# Ruta para registrar anteproyectos
+# Recibe el anteproyecto en excel
+@role_required('Profesora')
 @anteproyecto_bp.route('/anteproyectos_excel', methods=['POST'])
 def registrar_usuarios_excel():
     

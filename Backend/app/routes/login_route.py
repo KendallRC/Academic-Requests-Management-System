@@ -4,6 +4,11 @@ from application.services.login_service import LoginService
 
 login_bp = Blueprint('login', __name__, url_prefix='/login')
 
+# Ruta para autenticación de usuarios (login)
+# Recibe un JSON con los campos: email (str) y password (str).
+# Si las credenciales son válidas, retorna un token de acceso (JWT).
+# El token tiene un parametro "role" para indicar el rol del usuario.
+# Si las credenciales son inválidas, retorna un error 401 con un mensaje de error.
 @login_bp.route('', methods=['POST'])
 def login():
     data = request.get_json()

@@ -9,6 +9,7 @@ from application.dtos.horario_dto import HorarioDTO
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 from application.jobs.job_recepcion_solicitudes_inclusion import job_recepcion_solicitudes_inclusion
 from flask import current_app
+from middleware.jwt_decorators import role_required
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 

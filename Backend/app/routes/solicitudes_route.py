@@ -1,3 +1,4 @@
+# Importación de dependencias
 from flask import Blueprint, jsonify, request
 from repositories.solicitudes_repository import SolicitudesRepository
 from application.dtos.solicitud_dto import SolicitudDTO
@@ -5,27 +6,38 @@ from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from middleware.jwt_decorators import role_required
 
+# Definición del blueprint para agrupar rutas relacionadas con solicitudes
 solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 
+# -------------------------------------- Rutas Asistente y Estudiante ----------------------------------
+
+# Ruta para obtener el historial de solicitudes de un estudiante.
+# Recibe un JSON con: carne (str).
+@role_required('Asistente', 'Estudiante')
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
-@role_required('Admin')  # Solo usuarios con rol 'admin' pueden entrar
+@role_required('Admin', 'Estudiante')
 def historial_solicitudes():
     data = request.get_json()
     carne = data.get('carne')
+    
     solicitudes = SolicitudesRepository.obtener_solicitudes_por_estudiante(carne)
-  
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
     
     return {'solicitudes': solicitudes_dto}, 200
 
+
+# Ruta para listar todas las solicitudes existentes.
+@role_required('Asistente')
 @solicitud_bp.route('/historial', methods=['GET'])
 def listar_solicitudes():
     solicitudes = SolicitudesRepository.obtener_todas_solicitudes()
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
     return jsonify(solicitudes_dto), 200
 
+# ----------------------------------------- Rutas Estudiante -------------------------------------------
 
-
+# Ruta para validar que el archivo PDF de informe de matrícula sea válido
+@role_required('Estudiante')
 @solicitud_bp.route('/inclusion/validar_informe_matricula', methods=['POST'])
 def validar_informe_matricula():
     archivo = request.files.get('informe')
@@ -33,6 +45,7 @@ def validar_informe_matricula():
     periodo = request.form.get('periodo')
     anho = request.form.get('anho')
 
+    # Validación básica del archivo
     if not archivo or archivo.filename == '' or not archivo.filename.lower().endswith('.pdf'):
         return {'error': 'Archivo PDF inválido o faltante'}, 400
 
@@ -45,10 +58,10 @@ def validar_informe_matricula():
     return {'valor': True, 'mensaje': mensaje}, 200
 
 
-
+# Ruta para crear una nueva solicitud de inclusión
+@role_required('Estudiante')
 @solicitud_bp.route('/inclusion/crear', methods=['POST'])
 def crear_solicitud_inclusion():
-    
     data = request.get_json()
     
     carne = data.get('carne')
@@ -59,17 +72,18 @@ def crear_solicitud_inclusion():
     curso_levantar = data.get('curso_levantar')
     situacion_especial = data.get('situacion_especial')
 
-    
-    result, response = InclusionesService.create_solicitud(carne, periodo, anho, curso_matricular, grupo,
-                                        curso_levantar, situacion_especial)
+    result, response = InclusionesService.create_solicitud(
+        carne, periodo, anho, curso_matricular, grupo, curso_levantar, situacion_especial
+    )
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
-    
-    
+
+
+# Ruta para validar el archivo de registro de notas para solicitudes de levantamiento
+@role_required('Estudiante')
 @solicitud_bp.route('/levantamiento/validar_registro_notas', methods=['POST'])
 def validar_registro_notas():
     archivo = request.files.get('registro_notas')
@@ -81,11 +95,12 @@ def validar_registro_notas():
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
 
+
+# Ruta para crear una nueva solicitud de levantamiento de requisitos
+@role_required('Estudiante')
 @solicitud_bp.route('/levantamiento/crear', methods=['POST'])
 def crear_solicitud_levantamiento():
-    
     data = request.get_json()
 
     carne = data.get('carne')
@@ -95,49 +110,21 @@ def crear_solicitud_levantamiento():
     curso_levantar = data.get('curso_levantar')
     situacion_especial = data.get('situacion_especial')
 
-    
-    result, response = LevantamientosService.create_solicitud(None, carne, periodo, anho, curso_matricular,
-                                        curso_levantar, situacion_especial)
-    
-    if result:
-        return {'valor': True, 'mensaje': response}, 200
-    else:
-        return {'valor': False, 'mensaje': response}, 400
-    
-
-# ESTA NO VA ACÁ --------------------------------------------------------
-@solicitud_bp.route('/levantamiento/aprobar_rechazar', methods=['POST'])
-def aprobar_rechazar_solicitud_levantamiento():
-    
-    data = request.get_json()
-    id_solicitud = data.get('id_solicitud')
-    
-    result, response = LevantamientosService.aprobar_rechazar_solicitud(id_solicitud)
+    result, response = LevantamientosService.create_solicitud(
+        None, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial
+    )
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
 
-# ESTA NO VA ACÁ --------------------------------------------------------
-@solicitud_bp.route('/inclusion/aprobar_rechazar', methods=['POST'])
-def aprobar_rechazar_solicitud_inclusion():
-    
-    data = request.get_json()
-    id_solicitud = data.get('id_solicitud')
-    
-    result, response = InclusionesService.aprobar_rechazar_solicitud(id_solicitud)
-    
-    if result:
-        return {'valor': True, 'mensaje': response}, 200
-    else:
-        return {'valor': False, 'mensaje': response}, 400
-    
+# ----------------------------------------- Rutas Asistente -------------------------------------------
 
+# Ruta para aprobar una solicitud de inclusión
+@role_required('Asistente')
 @solicitud_bp.route('/inclusion/aprobar', methods=['POST'])
 def aceptar_solicitud_inclusion():
-    
     data = request.get_json()
     
     carne = data.get('carne')
@@ -150,11 +137,12 @@ def aceptar_solicitud_inclusion():
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
-    
+
+
+# Ruta para rechazar una solicitud de inclusión con retroalimentación
+@role_required('Asistente')
 @solicitud_bp.route('/inclusion/rechazar', methods=['POST'])
 def rechazar_solicitud_inclusion():
-    
     data = request.get_json()
     
     carne = data.get('carne')
@@ -162,43 +150,50 @@ def rechazar_solicitud_inclusion():
     grupo = data.get('grupo')
     retroalimentacion = data.get('retroalimentacion')
     
-    result, response = InclusionesService.rechazar_solicitud(carne, curso_matricular, grupo, retroalimentacion)
+    result, response = InclusionesService.rechazar_solicitud(
+        carne, curso_matricular, grupo, retroalimentacion
+    )
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
-    
+
+
+# Ruta para aprobar una solicitud de levantamiento
+@role_required('Asistente')
 @solicitud_bp.route('/levantamiento/aprobar', methods=['POST'])
 def aceptar_solicitud_levantamiento():
-    
     data = request.get_json()
     
     carne = data.get('carne')
     curso_matricular = data.get('curso_matricular')
     curso_levantar = data.get('curso_levantar')
     
-    result, response = LevantamientosService.aprobar_solicitud(carne, curso_matricular, curso_levantar)
+    result, response = LevantamientosService.aprobar_solicitud(
+        carne, curso_matricular, curso_levantar
+    )
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
-    
-    
+
+
+# Ruta para rechazar una solicitud de levantamiento con retroalimentación
+@role_required('Asistente')
 @solicitud_bp.route('/levantamiento/rechazar', methods=['POST'])
 def rechazar_solicitud_levantamiento():
-    
     data = request.get_json()
     
     carne = data.get('carne')
     curso_matricular = data.get('curso_matricular')
     curso_levantar = data.get('curso_levantar')
     retroalimentacion = data.get('retroalimentacion')
-   
-    result, response = LevantamientosService.rechazar_solicitud(carne, curso_matricular, 
-                                                    curso_levantar, retroalimentacion)
+    
+    result, response = LevantamientosService.rechazar_solicitud(
+        carne, curso_matricular, curso_levantar, retroalimentacion
+    )
     
     if result:
         return {'valor': True, 'mensaje': response}, 200

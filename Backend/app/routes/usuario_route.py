@@ -2,15 +2,24 @@ from flask import Blueprint, request, jsonify
 from repositories.usuario_repository import UserRepository
 from application.services.extracted_files.get_estudiantes_excel import procesar_archivo_usuarios
 from application.dtos.usuario_dto import UsuarioDTO
+from middleware.jwt_decorators import role_required
 
 usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
+
+# Ruta para registrar un usuario manualmente.
+# Recibe un JSON con los datos del usuario (nombre, correo, contraseña, rol, etc.).
+@role_required('Asistente')
 @usuario_bp.route('/crear_usuario', methods=['POST'])
 def registrar_usuario():
     data = request.json
     nuevo_usuario = UserRepository.crear_usuario(data)
     return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201
 
+# Ruta para registrar múltiples usuarios desde un archivo Excel.
+# Recibe un form-data con: archivo (Excel con datos de usuarios).
+# Retorna los usuarios creados o un error si el archivo es inválido.
+@role_required('Asistente')
 @usuario_bp.route('/usuarios_excel', methods=['POST'])
 def registrar_usuarios_excel():
     
@@ -37,19 +46,11 @@ def registrar_usuarios_excel():
     except Exception as e:
         return jsonify({"error": f"Error al procesar el archivo: {str(e)}"}), 500
 
-@usuario_bp.route('/login', methods=['POST'])
-def login_usuario():
-    data = request.json
-    email = data.get('email')
-    contrasena = data.get('contrasena')
-    
-    usuario = UserRepository.obtener_usuario_por_credenciales(email, contrasena)
-    
-    if usuario:
-        return jsonify(UsuarioDTO(usuario).to_dict()), 200
-    else:
-        return jsonify({"error": "Credenciales inválidas"}), 401
 
+# Ruta para modificar un usuario existente identificado por su carne.
+# Recibe un JSON con los campos a actualizar.
+# Retorna el usuario actualizado o un error si no existe.
+@role_required('Asistente')
 @usuario_bp.route('/<carne>', methods=['PUT'])
 def modificar_usuario(carne):
     datos = request.get_json()
@@ -59,6 +60,9 @@ def modificar_usuario(carne):
 
     return jsonify(UserRepository.UsuarioDTO(usuario).to_dict()), 200
 
+# Ruta para eliminar un usuario existente identificado por su carne.
+# No recibe body. Elimina al usuario indicado si existe.
+@role_required('Asistente')
 @usuario_bp.route('/<carne>', methods=['DELETE'])
 def borrar_usuario(carne):
     exito = UserRepository.eliminar_usuario(carne)
