@@ -97,6 +97,10 @@ const Cursos = () => {
         }
     };
 
+    const handleSelectionChange = useCallback((selectedData) => {
+        setSelectedCursos(selectedData);
+    }, []);
+
     const renderRow = (row, index, rowProps = {}) => (
         <tr {...rowProps}>
             <td>{row.nombre}</td>
@@ -138,6 +142,8 @@ const Cursos = () => {
                     setData={setData}
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
+                    selectable={true}
+                    onSelectionChange={handleSelectionChange}
                 />
             </div>
             <ModalMessage

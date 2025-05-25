@@ -3,7 +3,26 @@ import './Tabla.css';
 import { IoFilter } from "react-icons/io5";
 import { sortTableData } from '../../utils'; // Assuming utils.js is in the same folder or adjust path
 
-const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRequestSort }) => {
+const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRequestSort, onSelectionChange, selectable }) => {
+    const [selectedRows, setSelectedRows] = useState([]);
+    const handleRowClick = (index) => {
+        if (!selectable) return;
+        const newSelected = selectedRows.includes(index)
+            ? selectedRows.filter(i => i !== index)
+            : [...selectedRows, index];
+        setSelectedRows(newSelected);
+    };
+
+    useEffect(() => {
+        if (selectable && typeof onSelectionChange === 'function') {
+            const selectedData = selectedRows.map(index => data[index]);
+            onSelectionChange(selectedData);
+        }
+    }, [selectedRows, data, onSelectionChange, selectable]);
+
+    useEffect(() => {
+        setSelectedRows([]);
+    }, [data]);
 
     useMemo(() => {
         setData && setData(sortTableData(data, sortConfig));
@@ -56,8 +75,14 @@ const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRe
                     </tr>
                 </thead>
                 <tbody>
-                    {data.map((row, rowIndex) => {
-                        return renderRow(row, rowIndex);
+                    {data.map((row, index) => {
+                        const isSelected = selectable && selectedRows.includes(index);
+                        const rowProps = {
+                            key: index,
+                            onClick: () => handleRowClick(index),
+                            className: isSelected ? 'selected-row' : ''
+                        };
+                        return renderRow(row, index, rowProps);
                     })}
                 </tbody>
             </table>
