@@ -170,25 +170,6 @@
     background-color: #d6d6d6;
 }
 
-.status-in-progress {
-    background-color: #ffc107;
-    /* color: #856404; */
-}
-
-
-.status-completed {
-    background-color: #28a745;
-}
-
-.status-pending {
-    background-color: #ffc107;
-    color: #856404;
-}
-
-.status-rejected {
-    background-color: #dc3545;
-}
-
 .status-badge select {
     background: transparent;
     color: inherit;
@@ -225,7 +206,7 @@
     font-weight: bold;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1250px) {
     .anteproyecto-actions-container {
         flex-direction: column;
         gap: 20px;

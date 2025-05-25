@@ -1,7 +1,8 @@
 .table-container {
     width: 100%;
-    max-height: 400px;
+    max-height: 100%;
     position: relative;
+    overflow-x: auto; 
     overflow-y: auto; 
 }
 
@@ -14,17 +15,16 @@
 
 .custom-table th,
 .custom-table td {
-    border: none; 
-    padding: 15px;    
-    margin: 15px  ;   
+    border: none;
+    padding: 15px;
+    margin: 15px  ;
 }
 
 .custom-table thead th {
     position: sticky;
-    top: 0; 
-    z-index: 2; 
+    top: 0;
+    z-index: 2;
 }
-
 
 .custom-table th {
     background-color: #002855;
@@ -64,16 +64,18 @@
 }
 
 
-.status-pendiente {
-    background-color: #ffc107; /* Yellow */
+.status-pendiente{
+    background-color: #FFC107; /* Yellow */
 }
 
-.status-aprobada {
-    background-color: #28a745; /* Green */
+.status-aprobada,
+.status-habilitado {
+    background-color: #4CAF50; /* Green */
 }
 
-.status-rechazada {
-    background-color: #dc3545; /* Red */
+.status-rechazada,
+.status-deshabilitado {
+    background-color: #F44336; /* Red */
 }
 
 .status-badge {
@@ -87,7 +89,7 @@
     align-content: center;
     border-radius: 15px ;
     font-size: 1rem ;
-    color: #212529;
+    color: rgb(255, 255, 255) !important;
     padding: 5px !important;
 }
 

@@ -67,6 +67,16 @@ const Menu = () => {
                             Programación de solicitudes
                         </NavLink>
                     </li>
+                    <li>
+                        <NavLink
+                            to="/historial"
+                            className={({ isActive }) =>
+                                `menu-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            Historial de solicitudes
+                        </NavLink>
+                    </li>
                 </ul>
             </nav>
         </header>

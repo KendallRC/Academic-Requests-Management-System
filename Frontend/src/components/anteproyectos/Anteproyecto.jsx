@@ -140,12 +140,12 @@ const Anteproyecto = () => {
             <td>{row.nombreProyecto}</td>
             <td
                 className={`status-badge ${
-                    row.estado === 'Completado' ? 'status-completed' : 
-                    row.estado === 'En progreso' ? 'status-in-progress' : 
-                    'status-pending'
+                    row.estado === 'Completado' ? 'status-aprobada' : 
+                    row.estado === 'En progreso' ? 'status-pendiente' : 
+                    'status-pendiente'
                 }`}
             >
-                {row.estado}   
+                {row.estado}
             </td>
         </tr>
     );

@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react'; // Added useMemo
 import './Inclusion.css';
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
-import Detail from '../tabla/Detail';
+import Detail from '../tabla/DetalleSolicitud';
 import { sortTableData } from '../../utils'; // Assuming utils.js is in ../tabla/ or adjust path
 
 const Inclusion = () => {

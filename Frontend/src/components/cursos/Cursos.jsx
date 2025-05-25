@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback  } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import './Cursos.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { PiTrashSimpleBold } from "react-icons/pi";
@@ -16,23 +16,54 @@ const Cursos = () => {
         { codigo: 'PI3501', nombre: 'Costos Industriales I', estado: 'Deshabilitado' }
     ]);
 
-    const [filteredData, setFilteredData] = useState(data); // Estado para los datos filtrados
-    const [selectedCursos, setSelectedCursos] = useState([]); // Estado para las filas seleccionadas
-    const headers = ['Nombre', 'Código', 'Estado'];
-    const withFilter = true;
+    const headers = [
+        { name: 'Nombre', key: 'nombre' },
+        { name: 'Código', key: 'codigo' },
+        { name: 'Estado', key: 'estado' }
+    ];
 
+    const [selectedSolicitud, setSelectedSolicitud] = useState(data.length > 0 ? data[0] : null);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
+    const [selectedCursos, setSelectedCursos] = useState([]); // Estado para las filas seleccionadas
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
 
-    const handleSearchChange = (event) => {
-        const searchValue = event.target.value.toLowerCase();
-        const filtered = data.filter((row) =>
-            row.codigo.toLowerCase().includes(searchValue) ||
-            row.nombre.toLowerCase().includes(searchValue) ||
-            row.estado.toLowerCase().includes(searchValue)
-        );
-        setFilteredData(filtered);
+    const requestSort = (key) => {
+        let direction = 'ascending';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key, direction });
     };
+
+    const filteredData = useMemo(() => {
+        const term = searchTerm.toLowerCase();
+        let filtered = data.filter(row =>
+            row.codigo.toLowerCase().includes(term) ||
+            row.nombre.toLowerCase().includes(term) ||
+            row.estado.toLowerCase().includes(term)
+        );
+        if (sortConfig !== null) {
+            filtered.sort((a, b) => {
+                let aValue = a[sortConfig.key];
+                let bValue = b[sortConfig.key];
+                // Comparar código numéricamente si es el campo 'codigo'
+                if (sortConfig.key === 'codigo') {
+                    const aNum = parseInt(aValue.replace(/\D/g, ''), 10);
+                    const bNum = parseInt(bValue.replace(/\D/g, ''), 10);
+                    return sortConfig.direction === 'ascending' ? aNum - bNum : bNum - aNum;
+                }
+                // Comparar texto (nombre, estado)
+                if (typeof aValue === 'string' && typeof bValue === 'string') {
+                    const comparison = aValue.localeCompare(bValue, 'es', { sensitivity: 'base' });
+                    return sortConfig.direction === 'ascending' ? comparison : -comparison;
+                }
+                return 0;
+            });
+        }
+        return filtered;
+    }, [data, searchTerm, sortConfig]);
 
     const handleDelete = async() => {
         try {
@@ -56,11 +87,6 @@ const Cursos = () => {
         }
     };
 
-    useEffect(() => {
-        setFilteredData(data);
-    }, [data]);
-
-
     const handleTrashClick = async() => {
         if (selectedCursos.length === 0) {
             setModalTipo(1);
@@ -71,17 +97,13 @@ const Cursos = () => {
         }
     };
 
-    const handleSelectionChange = useCallback((selectedData) => {
-        setSelectedCursos(selectedData);
-    }, []);
-
     const renderRow = (row, index, rowProps = {}) => (
         <tr {...rowProps}>
             <td>{row.nombre}</td>
             <td>{row.codigo}</td>
             <td className={`status-badge ${
-                row.estado === 'Habilitado' ? 'status-enabled' :
-                row.estado === 'Deshabilitado' ? 'status-disabled' : ''
+                row.estado === 'Habilitado' ? 'status-habilitado' :
+                row.estado === 'Deshabilitado' ? 'status-deshabilitado' : ''
             }`}>
                 {row.estado}
             </td>
@@ -104,16 +126,18 @@ const Cursos = () => {
                 type="text"
                 placeholder="Buscar curso"
                 className="curso-search-input"
-                onChange={handleSearchChange} // Maneja el cambio en el input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className="curso-actions-container">
             <Tabla
                     headers={headers}
                     data={filteredData}
                     renderRow={renderRow}
-                    withFilter={withFilter}
-                    selectable={true}
-                    onSelectionChange={handleSelectionChange}
+                    withFilter={true}
+                    setData={setData}
+                    sortConfig={sortConfig}
+                    onRequestSort={requestSort}
                 />
             </div>
             <ModalMessage

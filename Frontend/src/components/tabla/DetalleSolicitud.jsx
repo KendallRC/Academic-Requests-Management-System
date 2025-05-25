@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import './Detail.css';
+import './DetalleSolicitud.css';
 import Tabla from './Tabla';
 
 const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
