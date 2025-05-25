@@ -49,6 +49,28 @@ Rechazado
 
 ## Endpoints
 
+### Ruta para Login 
+
+### Autenticación de usuarios
+
+En caso de que el usuario esté registrado en la base, se envia un JWT en el que se encuentra el rol del usuario. {"role":...}
+
+URL: /login
+
+Método: POST
+
+Roles permitidos: Todos (público)
+
+Datos enviados: JSON con
+email: string
+password: string
+
+Respuesta:
+
+200 { "token": "JWT generado" }
+
+401 { "error": "Invalid credentials" }
+
 ### Rutas para Solicitudes
 
 - #### Obtener historial de solicitudes de un estudiante
