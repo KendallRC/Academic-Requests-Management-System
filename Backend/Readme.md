@@ -46,11 +46,12 @@ Aprobado
 Rechazado
 
 
+
 ## Endpoints
 
 ### Rutas para Solicitudes
 
-#### Obtener historial de solicitudes de un estudiante
+- #### Obtener historial de solicitudes de un estudiante
 
 URL: /solicitud/historial/estudiante
 
@@ -64,7 +65,7 @@ Request Body (JSON):
 Respuesta:
 { "solicitudes": [ { datos de cada solicitud } ] }
 
-#### Listar todas las solicitudes
+- #### Listar todas las solicitudes
 
 URL: /solicitud/historial
 
@@ -74,7 +75,7 @@ Roles permitidos: Asistente
 
 Respuesta: Lista JSON con todas las solicitudes
 
-#### Validar informe de matrícula (PDF)
+- #### Validar informe de matrícula (PDF)
 
 Valida si el informe de matrícula está completo y correcto. Es llamada cuando el estudiante sube el informe 
 
@@ -89,7 +90,7 @@ Datos enviados: Form-data con archivo PDF (informe) y campos carne, periodo, anh
 Respuesta:
 { "valor": true | false, "mensaje": "mensaje descriptivo" }
 
-#### Crear solicitud de inclusión
+- #### Crear solicitud de inclusión
 
 URL: /solicitud/inclusion/crear
 
@@ -103,7 +104,7 @@ Request Body (JSON):
 Respuesta:
 { "valor": true|false, "mensaje": "mensaje descriptivo" }
 
-#### Validar registro de notas para levantamiento
+- #### Validar registro de notas para levantamiento
 
 Valida si el registro de notas está completo y correcto. Es llamada cuando el estudiante sube el registro de notas
 
@@ -120,7 +121,7 @@ Datos enviados: Form-data con archivo (registro_notas) y campo carne
 Respuesta:
 { "valor": true|false, "mensaje": "mensaje descriptivo" }
 
-#### Crear solicitud de levantamiento
+- #### Crear solicitud de levantamiento
 
 URL: /solicitud/levantamiento/crear
 
@@ -134,7 +135,7 @@ Request Body (JSON):
 Respuesta:
 { "valor": true|false, "mensaje": "mensaje descriptivo" }
 
-#### Aprobar solicitud de inclusión
+- #### Aprobar solicitud de inclusión
 
 URL: /solicitud/inclusion/aprobar
 
@@ -148,7 +149,7 @@ Request Body (JSON):
 Respuesta:
 { "valor": true | false, "mensaje": "mensaje descriptivo" }
 
-#### Rechazar solicitud de inclusión con retroalimentación
+- #### Rechazar solicitud de inclusión con retroalimentación
 
 URL: /solicitud/inclusion/rechazar
 
@@ -162,7 +163,7 @@ Request Body (JSON):
 Respuesta:
 { "valor": true|false, "mensaje": "mensaje descriptivo" }
 
-#### Aprobar solicitud de levantamiento
+- #### Aprobar solicitud de levantamiento
 
 URL: /solicitud/levantamiento/aprobar
 
@@ -176,7 +177,7 @@ Request Body (JSON):
 Respuesta:
 { "valor": true|false, "mensaje": "mensaje descriptivo" }
 
-#### Rechazar solicitud de levantamiento con retroalimentación
+- #### Rechazar solicitud de levantamiento con retroalimentación
 
 URL: /solicitud/levantamiento/rechazar
 
@@ -192,7 +193,7 @@ Respuesta:
 
 ### Rutas para Usuarios
 
-#### Registrar un usuario manualmente
+- #### Registrar un usuario manualmente
 
 URL: /usuario/crear_usuario
 
@@ -204,7 +205,7 @@ Request Body (JSON): datos del usuario (nombre, correo, contraseña, rol, etc.)
 
 Respuesta: JSON con el usuario creado y código 201
 
-#### Registrar múltiples usuarios desde archivo Excel
+- #### Registrar múltiples usuarios desde archivo Excel
 
 URL: /usuario/usuarios_excel
 
@@ -216,7 +217,7 @@ Datos enviados: Form-data con archivo Excel (archivo)
 
 Respuesta: JSON con lista de usuarios creados o error con mensaje descriptivo
 
-#### Modificar un usuario existente (por carne)
+- #### Modificar un usuario existente (por carne)
 
 URL: /usuario/<carne>
 
@@ -228,7 +229,7 @@ Request Body (JSON): campos a actualizar
 
 Respuesta: JSON con usuario actualizado o error 404 si no existe
 
-#### Eliminar un usuario existente (por carne)
+- #### Eliminar un usuario existente (por carne)
 
 URL: /usuario/<carne>
 
@@ -240,7 +241,7 @@ Respuesta: mensaje de éxito o error 404 si no existe
 
 ### Rutas para Anteproyectos
 
-#### Registrar anteproyectos desde Excel
+- #### Registrar anteproyectos desde Excel
 
 URL: /anteproyectos_excel
 
@@ -260,7 +261,7 @@ Respuesta:
 
 ### Rutas para Cursos
 
-#### Crear curso
+- #### Crear curso
 
 URL: /curso/
 
@@ -276,7 +277,7 @@ Respuesta:
 
 400 { "message": "El curso ya existe" }
 
-#### Obtener todos los cursos
+- #### Obtener todos los cursos
 
 URL: /curso/get_all
 
@@ -290,7 +291,7 @@ Respuesta:
 
 200 Lista JSON con cursos: [{"codigo": "...", "nombre": "...", "estado": true|false}, ...]
 
-#### Obtener curso por código
+- #### Obtener curso por código
 
 URL: /curso/codigo/<codigo>
 
@@ -306,7 +307,7 @@ Respuesta:
 
 404 { "message": "Curso no encontrado" }
 
-#### Obtener cursos por estado
+- #### Obtener cursos por estado
 
 URL: /curso/by_state?estado=<true | false>
 
@@ -320,7 +321,7 @@ Respuesta:
 
 200 Lista JSON con cursos filtrados por estado
 
-#### Editar curso
+- #### Editar curso
 
 URL: /curso/editar/<codigo>
 
@@ -336,7 +337,7 @@ Respuesta:
 
 404 { "message": "Curso no encontrado" }
 
-#### Eliminar curso
+- #### Eliminar curso
 
 URL: /curso/eliminar/<codigo>
 
@@ -354,7 +355,7 @@ Respuesta:
 
 ### Rutas para Recepcion de solicitudes
 
-#### Alternar estado recepción solicitudes levantamiento
+- #### Alternar estado recepción solicitudes levantamiento
 
 URL: /recepcion/levantamiento/toggle
 
@@ -370,7 +371,7 @@ Respuesta:
 
 404 { "error": "No se encontró un registro para el periodo y año actual." }
 
-#### Alternar estado recepción solicitudes inclusión
+- #### Alternar estado recepción solicitudes inclusión
 
 URL: /recepcion/inclusion/toggle
 
@@ -386,7 +387,7 @@ Respuesta:
 
 404 { "error": "No se encontró un registro para el periodo y año actual." }
 
-#### Alternar estado recepción inclusión con parámetros
+- #### Alternar estado recepción inclusión con parámetros
 
 URL: /recepcion/inclusion/toggle_param
 
@@ -404,7 +405,7 @@ Respuesta:
 
 404 { "error": "No se encontró un registro con el periodo y año proporcionados." }
 
-#### Alternar estado recepción levantamiento con parámetros
+- #### Alternar estado recepción levantamiento con parámetros
 
 URL: /recepcion/levantamiento/toggle_param
 
@@ -422,7 +423,7 @@ Respuesta:
 
 404 { "error": "No se encontró un registro con el periodo y año proporcionados." }
 
-#### Asignar fechas recepción solicitudes inclusión
+- #### Asignar fechas recepción solicitudes inclusión
 
 Es llamada cuando la asistente asigna fechas de recepción de solicitudes de inclusión manualmente.
 
@@ -440,7 +441,7 @@ Respuesta:
 
 200 { "message": "Evento creado y job programado correctamente." }
 
-#### Asignar fechas recepción solicitudes levantamiento
+- #### Asignar fechas recepción solicitudes levantamiento
 
 Es llamada cuando la asistente asigna fechas de recepción de solicitudes de levantamiento manualmente.
 
