@@ -133,7 +133,7 @@ const Anteproyecto = () => {
                     'rejected'
                 }`}
             >
-                {row.estado}   
+                {row.estado}
             </td>
         </tr>
     );

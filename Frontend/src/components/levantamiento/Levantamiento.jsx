@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import './Levantamiento.css';
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
-import Detail from '../tabla/Detail';
+import Detail from '../tabla/DetalleSolicitud';
 
 const Levantamiento = () => {
     const [solicitudes, setSolicitudes] = useState([

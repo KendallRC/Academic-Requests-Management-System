@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react'; // Added useMemo
 import './Inclusion.css';
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
-import Detail from '../tabla/Detail';
+import Detail from '../tabla/DetalleSolicitud';
 
 const Inclusion = () => {
     const [solicitudes, setSolicitudes] = useState([
