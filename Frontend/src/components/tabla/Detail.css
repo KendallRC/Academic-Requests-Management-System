@@ -20,7 +20,7 @@
 
 .solicitud-detail-section h3 {
     text-align: left;
-    font-size: 1.6em;
+    font-size: 1.4em;
     color: #343a40;
     margin-top: 0;
     margin-bottom: 0;
@@ -52,7 +52,7 @@
 }
 
 .detail-requisito p {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: #495057;
     font-weight: 500;
     width: auto;
@@ -75,8 +75,8 @@
 .detail-comentario {
     width: 100%;
     box-sizing: border-box;
-    min-height: 100px;
-    margin-top: 1.5rem;
+    min-height: 90px;
+    margin-top: 1rem;
     padding: 0.75rem;
     border: 1px solid #ced4da;
     border-radius: 0.25rem;
@@ -88,7 +88,7 @@
 
 .detail-actions {
     font-size: 1rem;
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     display: flex;
     gap: 10px;
     font-size: 1.2em;
@@ -127,27 +127,16 @@
     align-items: center;
     font-size: larger;
     align-items: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 1.1rem;
 }
 
 .detail-status-badge {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: bold;
     padding: 0.3em 0.6em;
     border-radius: 0.25rem;
 }
 
-.status-text-aprobada {
-    color: #28a745;
-}
-
-.status-text-rechazada {
-    color: #dc3545;
-}
-
-.status-text-pendiente {
-    color: #ffc107;
-}
 
 .btn-cambiar-estado {
     background-color: #ffc107;
@@ -182,18 +171,6 @@
 }
 
 
-.status-select-overlay {
-    width: 100%;
-    padding: 0.75rem;
-    margin-top: 5px;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem;
-    font-size: 1em;
-    box-sizing: border-box;
-    background-color: #fff;
-    color: #495057;
-}
-
 .overlay-buttons {
     display: flex;
     justify-content: flex-end;
@@ -201,7 +178,7 @@
     margin-top: 20px;
 }
 
-.overlay-select-estado-actual {
+.overlay-estado-actual {
     display: flex;
     width: 100%;
     box-sizing: border-box;
@@ -210,10 +187,74 @@
     justify-content: space-between;
 }
 
-.overlay-select-estado-actual p {    
-    margin: 0;
+.overlay-estado-actual .detail-status-box{
+    width:50%;
+    display: flex;
+    justify-content: center;
 }
 
-.overlay-select-estado-actual select{
-    width: 65%;
+.overlay-estado-actual select{
+    width: 50% !important
+
+}
+
+.detail-status-box {
+    margin-top: 1rem;
+    padding: 0.4rem;
+    border-radius: 0.25rem;
+
+}
+
+.detail-status-box p {
+    margin: 0.25rem 0;
+    font-size: 0.95em;
+}
+
+.rejected{
+    background-color: #fbeFee; 
+    border: 1px solid #f5c6cb;
+}
+
+.rejected p{
+    color: #721c24;
+}
+
+.rejected {
+    color: #dc3545 !important;
+}
+
+.pending {
+    background-color: #fff3cd; /* Light yellow background for pending reason */
+    border: 1px solid #edd68f; /* Yellow border */
+    color: #d1a10e !important;
+}
+
+.approved {
+    color: #28a745 !important;
+    background-color: #d4edda; /* Light green background for approved reason */
+    border: 1px solid #c3e6cb; /* Greenish border */
+}
+
+
+.form-group-reason label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #495057;
+}
+
+.form-group-reason .status-select-overlay,
+.form-group-reason .detail-comentario { /* Re-use textarea style for custom reason */
+    width: 100%;
+    box-sizing: border-box; /* Ensures padding doesn't expand width */
+}
+
+/* Ensure overlay buttons have distinct styling if needed */
+.overlay-buttons .btn-cancelar-overlay { /* For the "Confirmar Rechazo" button */
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+.overlay-buttons .btn-cancelar-overlay:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
 }

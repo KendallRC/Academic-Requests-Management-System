@@ -18,6 +18,7 @@
 .app-content {
   padding-left: 40px;
   width: 100%;
+  overflow-y: auto;
 }
 
 .dashboard-info, .dashboard-chart {

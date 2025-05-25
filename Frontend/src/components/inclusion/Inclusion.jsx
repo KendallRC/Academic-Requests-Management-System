@@ -3,21 +3,20 @@ import './Inclusion.css';
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
 import Detail from '../tabla/Detail';
-import { sortTableData } from '../../utils'; // Assuming utils.js is in ../tabla/ or adjust path
 
 const Inclusion = () => {
     const [solicitudes, setSolicitudes] = useState([
-        { id: 1, carnet: '2022093947', nombre: 'Desarrollo de emprendedores', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', sede: 'ALAJUELA', grupo: '60', cupos: '5', requisito: 'CA2125 ELEMENTOS DE COMPUTACION', comentario: 'Me encantaría aprender de como puedo desempeñar y aplicar mis conocimientos en un emprendimiento.' },
-        { id: 2, carnet: '2021045563', nombre: 'Arquitectura de computadoras', estado: 'Pendiente', estudiante: 'Ana Sofia Solano', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', sede: 'CARTAGO', grupo: '10', cupos: '3', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Necesito este curso para avanzar en mi carrera.' },
-        { id: 3, carnet: '2024126457', nombre: 'Fundamentos de la organización de computadoras', estado: 'Pendiente', estudiante: 'Carlos Andres Vargas', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', sede: 'SAN JOSE', grupo: '3', cupos: '2', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Este curso es fundamental para mi.' },
-        { id: 4, carnet: '2022083142', nombre: 'Administración de proyectos', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', sede: 'LIMON', grupo: '1', cupos: '10', requisito: 'ISC2302 INGENIERIA DE SOFTWARE I', comentario: 'Aprobado por cumplir requisitos.' },
-        { id: 5, carnet: '2023559740', nombre: 'Investigación de operaciones', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', sede: 'ALAJUELA', grupo: '20', cupos: '0', requisito: 'MA1101 CALCULO I', comentario: 'No cumple con los requisitos previos.' },
+        { id: 1, carnet: '2022093947', nombre: 'Desarrollo de emprendedores', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', sede: 'ALAJUELA', grupo: '60', cupos: '5', requisito: 'CA2125 ELEMENTOS DE COMPUTACION', comentario: 'Me encantaría aprender de como puedo desempeñar y aplicar mis conocimientos en un emprendimiento.', rejectionReason: '' },
+        { id: 2, carnet: '2021045563', nombre: 'Arquitectura de computadoras', estado: 'Pendiente', estudiante: 'Ana Sofia Solano', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', sede: 'CARTAGO', grupo: '10', cupos: '3', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Necesito este curso para avanzar en mi carrera.', rejectionReason: '' },
+        { id: 3, carnet: '2024126457', nombre: 'Fundamentos de la organización de computadoras', estado: 'Pendiente', estudiante: 'Carlos Andres Vargas', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', sede: 'SAN JOSE', grupo: '3', cupos: '2', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Este curso es fundamental para mi.', rejectionReason: '' },
+        { id: 4, carnet: '2022083142', nombre: 'Administración de proyectos', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', sede: 'LIMON', grupo: '1', cupos: '10', requisito: 'ISC2302 INGENIERIA DE SOFTWARE I', comentario: 'Aprobado por cumplir requisitos.', rejectionReason: '' },
+        { id: 5, carnet: '2023559740', nombre: 'Investigación de operaciones', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', sede: 'ALAJUELA', grupo: '20', cupos: '0', requisito: 'MA1101 CALCULO I', comentario: 'No cumple con los requisitos previos.', rejectionReason: 'No cumple con los requisitos académicos para el curso.' }, // Example with a reason
     ]);
 
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
-
+    const [sortConfig, setSortConfig] = useState(null);
+    
     const handleSelectSolicitud = (solicitud) => {
         setSelectedSolicitud(solicitud);
     };
@@ -34,26 +33,30 @@ const Inclusion = () => {
         setSortConfig({ key: dataAccessKey, direction });
     };
 
-    const handleChangeState = (solicitudId, newState) => {
+    const handleChangeState = (solicitudId, newState, reason = '') => {
         const newSolicitudes = solicitudes.map(s =>
-            s.id === solicitudId ? { ...s, estado: newState } : s
+            s.id === solicitudId ? { 
+                ...s, 
+                estado: newState, 
+                rejectionReason: newState === "Rechazada" ? reason : '' // Store reason if rejected, else clear
+            } : s
         );
         setSolicitudes(newSolicitudes);
 
-        if (finalSortedAndFilteredList.length === 0) {
+        if (newSolicitudes.length === 0) {
             setSelectedSolicitud(null);
         } else {
-            const processedItemIndex = finalSortedAndFilteredList.findIndex(s => s.id === solicitudId);
+            const processedItemIndex = newSolicitudes.findIndex(s => s.id === solicitudId);
 
             if (processedItemIndex !== -1) {
-                if (finalSortedAndFilteredList.length === 1) {
-                    setSelectedSolicitud(finalSortedAndFilteredList[0]);
+                if (newSolicitudes.length === 1) {
+                    setSelectedSolicitud(newSolicitudes[0]);
                 } else {
-                    const nextIndex = (processedItemIndex + 1) % finalSortedAndFilteredList.length;
-                    setSelectedSolicitud(finalSortedAndFilteredList[nextIndex]);
+                    const nextIndex = (processedItemIndex + 1) % newSolicitudes.length;
+                    setSelectedSolicitud(newSolicitudes[nextIndex]);
                 }
             } else {
-                setSelectedSolicitud(finalSortedAndFilteredList.length > 0 ? finalSortedAndFilteredList[0] : null);
+                setSelectedSolicitud(newSolicitudes.length > 0 ? newSolicitudes[0] : null);
             }
         }
     };
@@ -88,7 +91,7 @@ const Inclusion = () => {
             <td className="inclusion-item-carnet">{solicitud.carnet}</td>
             <td className="inclusion-item-nombre">{solicitud.nombre}</td>
             <td className="inclusion-item-estado">
-                <span className={`status-badge status-${solicitud.estado.toLowerCase().replace(' ', '-')}`}>
+                <span className={`status-badge  ${solicitud.estado === "Rechazada" ?  "rejected" : `${solicitud.estado === "Aprobada" ? "approved" : "pending"}`}`}>
                     {solicitud.estado}
                 </span>
             </td>
@@ -122,13 +125,13 @@ const Inclusion = () => {
                     onRequestSort={requestSort}
                 />
 
-                <div className="inclusion-pagination">
+                {/* <div className="inclusion-pagination">
                     {[...Array(totalPages)].map((_, i) => (
                         <button key={i + 1} className={`page-button ${currentPage === i + 1 ? 'active' : ''}`}>
                             {i + 1}
                         </button>
                     ))}
-                </div>
+                </div> */}
             </div>
 
             <Detail

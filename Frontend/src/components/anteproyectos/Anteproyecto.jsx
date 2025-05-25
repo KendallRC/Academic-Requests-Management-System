@@ -120,18 +120,6 @@ const Anteproyecto = () => {
         }
     };
 
-    const handleSearchChange = (event) => {
-        const searchValue = event.target.value.toLowerCase();
-        const filtered = data.filter((row) =>
-            row.carnet.toLowerCase().includes(searchValue) ||
-            row.nombre.toLowerCase().includes(searchValue) ||
-            row.apellidos.toLowerCase().includes(searchValue) ||
-            row.nombreProyecto.toLowerCase().includes(searchValue) ||
-            row.estado.toLowerCase().includes(searchValue)
-        );
-        setFilteredData(filtered);
-    };
-
     const renderRow = (row) => (
         <tr>
             <td>{row.carnet}</td>
@@ -140,9 +128,9 @@ const Anteproyecto = () => {
             <td>{row.nombreProyecto}</td>
             <td
                 className={`status-badge ${
-                    row.estado === 'Completado' ? 'status-completed' : 
-                    row.estado === 'En progreso' ? 'status-in-progress' : 
-                    'status-pending'
+                    row.estado === 'Completado' ? 'approved' : 
+                    row.estado === 'Esperando correcciones' ? 'pending' : 
+                    'rejected'
                 }`}
             >
                 {row.estado}   

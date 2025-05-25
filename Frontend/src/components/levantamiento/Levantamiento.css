@@ -1,8 +1,10 @@
 .levantamiento-container {
     display: flex;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    padding: 20px;
+
     gap: 20px;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 .levantamiento-list-section {
@@ -28,7 +30,6 @@
 .levantamiento-search-container {
     display: flex;
     align-items: center;
-    /* border: 1px solid #ced4da; */
     border-radius: 0.25rem;
     padding: 0.375rem 0.75rem;
     margin-bottom: 20px;

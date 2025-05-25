@@ -14,8 +14,7 @@
 
 .custom-table th,
 .custom-table td {
-    border: none; 
-    padding: 15px;    
+    padding: 10px;    
     margin: 15px  ;   
 }
 
@@ -61,19 +60,6 @@
     color: #333;
     font-size: 1.05rem;
     overflow-y: auto; 
-}
-
-
-.status-pendiente {
-    background-color: #ffc107; /* Yellow */
-}
-
-.status-aprobada {
-    background-color: #28a745; /* Green */
-}
-
-.status-rechazada {
-    background-color: #dc3545; /* Red */
 }
 
 .status-badge {

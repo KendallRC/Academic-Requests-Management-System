@@ -6,6 +6,8 @@
     width: 160px;
     min-width: 160px;
     box-sizing: border-box;
+    position: sticky;
+    top: 0;
 }
 
 .menu-nav {

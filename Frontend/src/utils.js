@@ -1,6 +1,6 @@
 export const sortTableData = (data, sortConfig) => {
     let sortableData = [...data];
-    console.log("sortConfig", sortableData);
+    // console.log("sortConfig", sortableData);
     if ((sortConfig !== null & sortConfig !== undefined )&& sortConfig.key) {
         if (sortConfig.key === 'estado') {
             sortableData.sort((a) => {
@@ -36,6 +36,6 @@ export const sortTableData = (data, sortConfig) => {
             });
         }
     }
-    console.log("sortConfig", sortableData);
+    // console.log("sortConfig", sortableData);
     return sortableData;
 };
