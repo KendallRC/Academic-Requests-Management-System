@@ -72,6 +72,11 @@ const EditCurso = () => {
         }
     };
 
+    const saveClick = async () => {
+        setModalTipo(2);
+        setModalMensaje('¿Está seguro de que desea continuar con la edición del curso?');
+    };
+
     const headers = [
         { name: 'Grupo', key: 'grupo' },
         { name: 'Cantidad de cupos', key: 'cupos' }
@@ -99,7 +104,7 @@ const EditCurso = () => {
         </tr>
     );
 
-    const handleDeleteGroup = () => {
+    const handleDeleteGroup = async() => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
@@ -121,12 +126,22 @@ const EditCurso = () => {
         }
     }
 
+    const handleDeleteGroupClick = async() => {
+        if (selectedRows.length === 0) {
+            setModalTipo(1);
+            setModalMensaje('Por favor seleccione al menos un grupo para eliminar.');
+        } else{
+            setModalTipo(2);
+            setModalMensaje('¿Está seguro de que desea eliminar los grupos seleccionados?');
+        }
+    };
+
     const handleAddGroup = () => {
         setModalTipo(3);
         setModalMensaje('Ingrese los datos del grupo a agregar');
     }
 
-    const handleAddGroupData = (grupo, cupos) => {
+    const handleAddGroupData = async(grupo, cupos) => {
         if (!grupo || !cupos) {
             setModalTipo(1);
             setModalMensaje('Por favor, complete los campos de número de grupo y cantidad de cupos.');
@@ -222,7 +237,7 @@ const EditCurso = () => {
                                     <div className="edit-header-section-content">
                                         <span className="edit-section-title">Grupos</span>
                                         <div className="edit-action-icons">
-                                            <PiTrashSimpleBold className="edit-icon" onClick={handleDeleteGroup} />
+                                            <PiTrashSimpleBold className="edit-icon" onClick={handleDeleteGroupClick} />
                                             <HiPlus className="edit-icon" onClick={handleAddGroup} />
                                         </div>
                                     </div>
@@ -249,7 +264,7 @@ const EditCurso = () => {
                         </tbody>
                     </table>
 
-                    <button className="edit-curso-save-btn" onClick={save}>
+                    <button className="edit-curso-save-btn" onClick={saveClick}>
                         Guardar curso
                     </button>
                 </div>
@@ -268,9 +283,13 @@ const EditCurso = () => {
                     }
                     }
                 }}
-                onConfirm={(newGroup) => {
+                onConfirm={async (newGroup) => {
                     if (modalTipo === 3) {
-                        handleAddGroupData (newGroup.grupo, newGroup.cupos);
+                        await handleAddGroupData (newGroup.grupo, newGroup.cupos);
+                    } else if (modalMensaje === "¿Está seguro de que desea continuar con la edición del curso?"){
+                        await save ();
+                    } else{
+                        await handleDeleteGroup ();
                     }
                 }}
             />

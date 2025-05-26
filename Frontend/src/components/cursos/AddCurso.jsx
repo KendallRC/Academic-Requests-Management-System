@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
 
 const AddCurso = () => {
+    const navigate = useNavigate();
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
     const [cursosIndispensables, setCursosIndispensables] = useState([]);
@@ -13,6 +14,7 @@ const AddCurso = () => {
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
+    const [isSaved, setIsSaved] = useState(false);
 
     const originalOptions = [
         { codigo: 'PI5401', nombre: 'Simulación Industrial'},
@@ -40,6 +42,7 @@ const AddCurso = () => {
             // Si se guardan bien:
             setModalTipo(1);
             setModalMensaje('Curso guardado exitosamente.');
+            setIsSaved(true);
 
             // Si no:
             //setModalTipo(1);
@@ -113,7 +116,13 @@ const AddCurso = () => {
             <ModalMessage
                 tipo={modalTipo}
                 mensaje={modalMensaje}
-                onClose={() => setModalMensaje('')}
+                onClose={() => {
+                    setModalMensaje('');
+                    if (isSaved){
+                        setIsSaved(false);
+                        navigate('/cursos');
+                    }
+                }}
             />
         </div>
     );

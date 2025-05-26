@@ -135,3 +135,51 @@
 .edit-icon:hover{
     color: #72adf0;
 }
+
+@media (max-width: 950px) {
+    .edit-curso-data {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .edit-curso-title{
+        font-size: 1.25rem;
+    }
+
+    .edit-curso-header-icon {
+        font-size: 1.45rem;
+        margin-right: 0.75rem;
+        transform: translateX(-5px);
+    }
+
+    .edit-curso-label {
+        min-width: 100px;
+        font-size: 12px;
+    }
+
+    .edit-curso-input {
+        min-width: 180px;
+        padding: 0.25rem 0;
+        font-size: 12px;
+    }
+
+    .edit-curso-h3{
+        font-size: 1rem;
+    }
+
+    .edit-curso-select{
+        font-size: 0.75rem;
+    }
+
+    .edit-curso-save-btn{
+        height: 35px;
+        text-align: center;
+        font-size: 0.75rem;
+        padding: 0.5rem;
+    }
+
+    .edit-header-section-content{
+        font-size: 1rem;
+    }
+}

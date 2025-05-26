@@ -147,6 +147,7 @@ body, html {
     .perfil-header-icon-back {
         font-size: 1.4rem;
         margin-right: 0.75rem;
+        transform: translateX(-5px);
     }
 
     .perfil-save-btn{

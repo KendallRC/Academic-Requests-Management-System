@@ -124,6 +124,7 @@
     .add-curso-header-icon {
         font-size: 1.45rem;
         margin-right: 0.75rem;
+        transform: translateX(-5px);
     }
 
     .add-curso-h3{
