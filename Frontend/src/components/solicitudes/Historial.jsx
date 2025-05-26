@@ -1,17 +1,111 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback  } from 'react';
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
+import ModalMessage from '../../pages/ModalMessage';
+import Tabla from '../tabla/Tabla';
 
 const Historial = () => {
+    const [data, setData] = useState([
+        { id: 1, tipo: "Levantamiento", carnet: '2022093947', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', fecha:'25-02-2025' },
+        { id: 2, tipo: "Inclusión", carnet: '2021045563', estado: 'Pendiente', estudiante: 'Ana Sofia Solano', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', fecha:'25-02-2025'},
+        { id: 3, tipo: "Inclusión", carnet: '2024126457', estado: 'Pendiente', estudiante: 'Carlos Andres Vargas', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', fecha:'25-02-2025' },
+        { id: 4, tipo: "Levantamiento", carnet: '2022083142', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', fecha:'25-02-2025'},
+        { id: 5, tipo: "Inclusión", carnet: '2023559740', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', fecha:'25-02-2025'}
+    ]);
+
+    const headers = [
+        { name:'Tipo', key: 'tipo' },
+        { name: 'Estudiante', key: 'estudiante' },
+        { name: 'Carnet', key: 'carnet' },
+        { name: 'Curso a levantar/incluir', key: 'curso'},
+        { name: 'Fecha', key: 'fecha'},
+        { name: 'Estado', key: 'estado'}
+    ];
+
+    const [tipoFiltro, setTipoFiltro] = useState('Todas');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
+    const [selectedRows, setSelectedRows] = useState([]); // Estado para las filas seleccionadas
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
+
+    const requestSort = (key) => {
+        let direction = 'ascending';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    const filteredData = useMemo(() => {
+        return data.filter(row => {
+            const term = searchTerm.toLowerCase();
+            const matchesSearch = (
+                row.tipo.toLowerCase().includes(term) ||
+                row.estudiante.toLowerCase().includes(term) ||
+                row.carnet.toLowerCase().includes(term) ||
+                row.fecha.toLowerCase().includes(term) ||
+                row.estado.toLowerCase().includes(term)
+            );
+
+            const matchesTipo =
+                tipoFiltro === 'Todas' || row.tipo.toLowerCase() === tipoFiltro.toLowerCase();
+
+            return matchesSearch && matchesTipo;
+        });
+    }, [data, searchTerm, tipoFiltro]);
+
+    const handleSelectionChange = useCallback((selectedData) => {
+        setSelectedRows(selectedData);
+    }, []);
+
+    const handleDelete = async() => {
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            const selectedSolicitudes= selectedRows.map(solicitud => solicitud.id);
+            const newData = data.filter(item => !selectedSolicitudes.includes(item.id));
+            setData(newData);
+            setSelectedRows([]);
+            setModalTipo(1);
+            if (selectedSolicitudes.length > 1) setModalMensaje('Las solicitudes fueron eliminadas exitosamente.');
+            else setModalMensaje(`La solicitud fue eliminada exitosamente.`);
+
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al eliminar las solicitudes, por favor intente de nuevo.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al eliminar las solicitudes.');
+        }
+    };
 
     const handleTrashClick = async() => {
-
+        if (selectedRows.length === 0) {
+            setModalTipo(1);
+            setModalMensaje('Por favor seleccione al menos una solicitud para eliminar.');
+        } else{
+            setModalTipo(2);
+            setModalMensaje('¿Está seguro de que desea eliminar las solicitudes seleccionadas?');
+        }
     };
 
-    const handleSearchChange = (event) => {
-        const searchValue = event.target.value.toLowerCase();
-
-    };
+    const renderRow = (row, index, rowProps = {}) => (
+        <tr {...rowProps}>
+            <td>{row.tipo}</td>
+            <td>{row.estudiante}</td>
+            <td>{row.carnet}</td>
+            <td>{row.curso}</td>
+            <td>{row.fecha}</td>
+            <td className={`status-badge ${
+                row.estado === "Rechazada" ?  "rejected" :
+                row.estado === "Aprobada" ? "approved" : "pending"
+            }`}>
+                {row.estado}
+            </td>
+        </tr>
+    );
 
     return (
         <div className="historial-container">
@@ -20,19 +114,46 @@ const Historial = () => {
                 <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
             </div>
             <div className="historial-search">
-                <p className='tipo-solicitud'>Todas</p>
-                <p className='tipo-solicitud'>Levantamientos de requisitos</p>
-                <p className='tipo-solicitud'>Inclusiones</p>
+                <div className="tipo-solicitudes-group">
+                    {['Todas', 'Levantamiento', 'Inclusión'].map((tipo) => (
+                    <p
+                        key={tipo}
+                        className={`tipo-solicitud ${tipoFiltro === tipo ? 'activo' : ''}`}
+                        onClick={() => setTipoFiltro(tipo)}
+                    >
+                        {tipo === 'Levantamiento' ? 'Levantamientos de requisitos' : tipo === 'Inclusión' ? 'Inclusiones' : 'Todas'}
+                    </p>
+                    ))}
+                </div>
+
                 <input
                     type="text"
-                    placeholder="Buscar curso"
+                    placeholder="Buscar solicitud"
                     className="historial-search-input"
-                    onChange={handleSearchChange}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                 />
             </div>
+
             <div className="historial-data">
-                <h3>probando</h3>
+                <Tabla
+                    headers={headers}
+                    data={filteredData}
+                    renderRow={renderRow}
+                    withFilter={true}
+                    setData={setData}
+                    sortConfig={sortConfig}
+                    onRequestSort={requestSort}
+                    selectable={true}
+                    onSelectionChange={handleSelectionChange}
+                />
             </div>
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => setModalMensaje('')}
+                onConfirm={async () => {await handleDelete();}}
+            />
         </div>
     );
 };

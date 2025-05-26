@@ -59,6 +59,16 @@ const Menu = () => {
                     </li>
                     <li>
                         <NavLink
+                            to="/usuarios"
+                            className={({ isActive }) =>
+                                `menu-link ${isActive ? 'active' : ''}`
+                            }
+                        >
+                            Usuarios
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
                             to="/solicitudes/edit"
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`

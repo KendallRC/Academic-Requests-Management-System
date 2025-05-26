@@ -16,8 +16,9 @@ import Perfil from './components/perfil/Perfil'
 import Cursos from './components/cursos/Cursos'
 import AddCurso from './components/cursos/AddCurso'
 import EditCurso from './components/cursos/EditCurso'
-import Historial from './components/solicitudes/Historial'
+import Usuarios from './components/usuarios/Usuarios'
 import Programacion from './components/solicitudes/Programacion'
+import Historial from './components/solicitudes/Historial'
 
 const renderWithHeader = (Component) => (
   <>
@@ -102,6 +103,14 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(EditCurso)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/usuarios"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(Usuarios)
             // </PrivateRoute>
           }
         />
