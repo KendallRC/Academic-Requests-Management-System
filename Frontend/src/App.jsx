@@ -17,6 +17,8 @@ import Cursos from './components/cursos/Cursos'
 import AddCurso from './components/cursos/AddCurso'
 import EditCurso from './components/cursos/EditCurso'
 import Usuarios from './components/usuarios/Usuarios'
+import AddUsuarios from './components/usuarios/AddUsuarios'
+import EditUsuarios from './components/usuarios/EditUsuarios'
 import Programacion from './components/solicitudes/Programacion'
 import Historial from './components/solicitudes/Historial'
 
@@ -111,6 +113,22 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(Usuarios)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/usuarios/add"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(AddUsuarios)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/usuarios/edit"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(EditUsuarios)
             // </PrivateRoute>
           }
         />

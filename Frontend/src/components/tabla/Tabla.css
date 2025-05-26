@@ -2,8 +2,7 @@
     width: 100%;
     max-height: 100%;
     position: relative;
-    overflow-x: auto; 
-    overflow-y: auto; 
+    overflow: auto;
 }
 
 .custom-table {
@@ -57,9 +56,13 @@
     cursor: pointer;
 }
 
+.custom-table tr:not(:has(.status-badge)) td {
+    padding: 25px; /* Padding mayor solo si no tiene .status-badge */
+}
+
 .selected-row {
     background-color: #d6d6d6 !important;
-    border-left: 6px solid #003366;
+    border-left: 5px solid #003366;
     color: white;
 }
 

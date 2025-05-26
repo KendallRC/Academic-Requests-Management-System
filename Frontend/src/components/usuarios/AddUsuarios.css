@@ -1,0 +1,126 @@
+.add-usuario-container {
+    font-family: Arial, sans-serif;
+    color: black;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.add-usuario-header {
+    display: flex;
+    align-items: center;
+    color:  var(--azulTEC);
+    box-sizing: border-box;
+    margin-top: 8px;
+    margin-bottom: 30px;
+}
+
+.add-usuario-header-icon {
+    font-size: 2rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    margin-right: 1rem;
+    transform: translateX(-9px);
+}
+
+.add-usuario-header-icon:hover {
+    color: #72adf0;
+}
+
+.add-usuario-icon-link {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.add-usuario-title {
+    font-size: 1.8rem;
+    margin: 0;
+    padding: 0;
+}
+
+.add-usuario-field {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.add-usuario-label {
+    min-width: 120px;
+    font-weight: 600;
+    font-size: 16px;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+.add-usuario-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 0.5rem 0;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    font-size: 16px;
+    box-sizing: border-box;
+    color: black;
+}
+
+.add-usuario-save-container {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.add-usuario-save-btn{
+    margin-top: 40px;
+    align-items: right;
+    padding: 1rem;
+    background-color: #004379;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 250px;
+}
+
+.add-usuario-save-btn:hover{
+    background-color: var(--azulTEC);
+}
+
+
+@media (max-width: 768px) {
+    .add-usuario-title{
+        font-size: 1.25rem;
+    }
+
+    .add-usuario-header-icon {
+        font-size: 1.45rem;
+        margin-right: 0.75rem;
+        transform: translateX(-5px);
+    }
+
+    .add-usuario-h3{
+        font-size: 1rem;
+    }
+
+    .add-usuario-label {
+        min-width: 100px;
+        font-size: 12px;
+    }
+
+    .add-usuario-input {
+        min-width: 180px;
+        padding: 0.25rem 0;
+        font-size: 12px;
+    }
+
+    .add-usuario-save-btn{
+        height: 35px;
+        text-align: center;
+        font-size: 0.75rem;
+        width: 150px;
+        padding: 0.5rem;
+    }
+
+}

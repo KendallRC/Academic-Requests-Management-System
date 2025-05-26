@@ -1,0 +1,138 @@
+import React, { useState, useEffect  } from 'react';
+import './EditUsuarios.css';
+import ModalMessage from '../../pages/ModalMessage';
+import { IoIosArrowBack } from "react-icons/io";
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+
+const EditUsuarios = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const usuario = location.state?.usuario;
+
+    const [nombre, setNombre] = useState('');
+    const [apellidos, setApellidos] = useState('');
+    const [carnet, setCarnet] = useState('');
+    const [correo, setCorreo] = useState('');
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+    const [isSaved, setIsSaved] = useState(false);
+
+    useEffect(() => {
+        if (usuario) {
+            setNombre(usuario.nombre || '');
+            setApellidos(usuario.apellidos || '');
+            setCarnet(usuario.carnet || '');
+            setCorreo(usuario.correo || '');
+        } else {
+            setModalTipo(1);
+            setModalMensaje('Error cargando la información del usuario.');
+        }
+    }, [usuario]);
+
+    const save = async () => {
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            setModalTipo(1);
+            setModalMensaje('Usuario guardado exitosamente.');
+            setIsSaved(true);
+
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al guardar el usuario por favor intente de nuevo.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al guardar el usuario.');
+        }
+    };
+
+    const saveClick = async () => {
+        // Validar que los estacios no estén vacíos (ni solo espacios)
+        if (nombre.trim() === '' || apellidos.trim() === '' || carnet.trim() === '' || correo.trim() === '') {
+            setModalTipo(1);
+            setModalMensaje('Por favor, complete todos los campos.');
+            return;
+        }
+        if (!correo.endsWith('@estudiantec.cr')) {
+            setModalTipo(1);
+            setModalMensaje('El correo debe ser del dominio @estudiantec.cr.');
+            return;
+        }
+        setModalTipo(2);
+        setModalMensaje('¿Está seguro de que desea continuar con la edición del usuario?');
+    };
+
+
+    return (
+        <div className="add-curso-container">
+            <div className="add-curso-header">
+                <Link to={'/usuarios'} className="add-curso-icon-link">
+                    <IoIosArrowBack className="add-curso-header-icon" />
+                </Link>
+                <h1 className='add-curso-title'>Editar información de usuario</h1>
+            </div>
+            <div className="add-curso-data">
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Nombre</label>
+                    <input className="add-curso-input"
+                        type="text"
+                        id="nombre"
+                        name="nombre"
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}/>
+                </div>
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Apellidos</label>
+                    <input className="add-curso-input"
+                        type="text"
+                        id="apellidos"
+                        name="apellidos"
+                        value={apellidos}
+                        onChange={(e) => setApellidos(e.target.value)}/>
+                </div>
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Carnet</label>
+                    <input className="add-curso-input"
+                        type="text"
+                        id="carnet"
+                        name="carnet"
+                        value={carnet}
+                        onChange={(e) => setCarnet(e.target.value)}/>
+                </div>
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Correo</label>
+                    <input className="add-curso-input"
+                        type="text"
+                        id="correo"
+                        name="correo"
+                        placeholder='Correo @estudiantec.cr'
+                        value={correo}
+                        onChange={(e) => setCorreo(e.target.value)}/>
+                </div>
+                <div className="add-curso-save-container">
+                    <button className="add-curso-save-btn" onClick={saveClick}>
+                        Crear usuario
+                    </button>
+                </div>
+            </div>
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                    if (isSaved){
+                        setIsSaved(false);
+                        navigate('/usuarios');
+                    }
+                }}
+                onConfirm={async (newGroup) => {
+                    await save ();
+                }}
+            />
+        </div>
+    );
+};
+
+export default EditUsuarios;
