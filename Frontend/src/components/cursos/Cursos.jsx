@@ -7,6 +7,8 @@ import Tabla from '../tabla/Tabla';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Cursos = () => {
+    const navigate = useNavigate();
+
     const [data, setData] = useState([
         { codigo: 'PI5401', nombre: 'Simulación Industrial', estado: 'Deshabilitado' },
         { codigo: 'PI4307', nombre: 'Control de Calidad', estado: 'Habilitado' },
@@ -22,7 +24,6 @@ const Cursos = () => {
         { name: 'Estado', key: 'estado' }
     ];
 
-    const [selectedSolicitud, setSelectedSolicitud] = useState(data.length > 0 ? data[0] : null);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
     const [selectedCursos, setSelectedCursos] = useState([]); // Estado para las filas seleccionadas
@@ -101,8 +102,14 @@ const Cursos = () => {
         setSelectedCursos(selectedData);
     }, []);
 
+    const handleDoubleClick = (row) => {
+        navigate('/cursos/edit', { state: { curso: row } });
+    };
+
     const renderRow = (row, index, rowProps = {}) => (
-        <tr {...rowProps}>
+        <tr {...rowProps}
+            onDoubleClick={() => handleDoubleClick(row)}
+        >
             <td>{row.nombre}</td>
             <td>{row.codigo}</td>
             <td className={`status-badge ${

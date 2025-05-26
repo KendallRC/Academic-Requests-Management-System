@@ -15,6 +15,7 @@ import Anteproyecto from './components/anteproyectos/Anteproyecto'
 import Perfil from './components/perfil/Perfil'
 import Cursos from './components/cursos/Cursos'
 import AddCurso from './components/cursos/AddCurso'
+import EditCurso from './components/cursos/EditCurso'
 import Historial from './components/solicitudes/Historial'
 import Programacion from './components/solicitudes/Programacion'
 
@@ -93,6 +94,14 @@ function App() {
           element={
             // <PrivateRoute>
               renderWithHeader(AddCurso)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/cursos/edit"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(EditCurso)
             // </PrivateRoute>
           }
         />

@@ -1,0 +1,251 @@
+import React, { useState, useEffect, useCallback  } from 'react';
+import './EditCurso.css';
+import ModalMessage from '../../pages/ModalMessage';
+import { IoIosArrowBack } from "react-icons/io";
+import { PiTrashSimpleBold } from "react-icons/pi";
+import { HiPlus } from "react-icons/hi";
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
+
+const EditCurso = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const curso = location.state?.curso;
+
+    const [nombre, setNombre] = useState('');
+    const [codigo, setCodigo] = useState('');
+    const [estado, setEstado] = useState('');
+    const [cursosIndispensables, setCursosIndispensables] = useState([]);
+    const [cursosLevantamiento, setCursosLevantamiento] = useState([]);
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+
+    const originalOptions = [
+        { codigo: 'PI5401', nombre: 'Simulación Industrial'},
+        { codigo: 'PI4307', nombre: 'Control de Calidad'},
+        { codigo: 'PI4303', nombre: 'Control de Producción'},
+        { codigo: 'PI5601', nombre: 'Diagnóstico Industrial'},
+        { codigo: 'PI4505', nombre: 'Análisis Económico'},
+        { codigo: 'PI3501', nombre: 'Costos Industriales I'}
+    ];
+
+    const options = originalOptions.map(opt => ({
+        value: opt.codigo,
+        label: opt.nombre + " - " + opt.codigo
+    }));
+
+    useEffect(() => {
+        if (curso) {
+            setNombre(curso.nombre || '');
+            setCodigo(curso.codigo || '');
+            setEstado(curso.estado || '');
+        } else {
+            setModalTipo(1);
+            setModalMensaje('Error cargando la información del curso.');
+        }
+    }, [curso]);
+
+    const [isSaved, setIsSaved] = useState(false);
+
+    const save = async () => {
+        // Validar que nombre y código no estén vacíos (ni solo espacios)
+        if (nombre.trim() === '' || codigo.trim() === '') {
+            setModalTipo(1);
+            setModalMensaje('Por favor, complete los campos de nombre y código.');
+            return;
+        }
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            setModalTipo(1);
+            setModalMensaje('Curso guardado exitosamente.');
+            setIsSaved(true);
+
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al guardar el curso.');
+        }
+    };
+
+    const headers = [
+        { name: 'Grupo', key: 'grupo' },
+        { name: 'Cantidad de cupos', key: 'cupos' }
+    ];
+
+    const [data, setData] = useState([
+        { grupo: 'G01', cupos: '12'},
+        { grupo: 'G02', cupos: '3'},
+        { grupo: 'G03', cupos: '4'}
+    ]);
+
+    const [selectedRows, setSelectedRows] = useState([]);
+
+    const handleRowClick = (index) => {
+        const newSelected = selectedRows.includes(index)
+            ? selectedRows.filter(i => i !== index)
+            : [...selectedRows, index];
+        setSelectedRows(newSelected);
+    };
+
+    const renderRow = (row, index, rowProps = {}) => (
+        <tr {...rowProps}>
+            <td>{row.grupo}</td>
+            <td>{row.cupos}</td>
+        </tr>
+    );
+
+    const handleDeleteGroup = () => {
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            const selectedDelete = selectedRows.map(index => data[index].grupo);
+            const newData = data.filter(item => !selectedDelete.includes(item.grupo));
+            setData(newData);
+            setSelectedRows([]);
+            setModalTipo(1);
+            if (selectedDelete.length > 1) setModalMensaje('Los grupos fueron eliminados exitosamente.');
+            else setModalMensaje(`El grupo ${selectedDelete[0]} fue eliminado exitosamente.`);
+
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al eliminar los grupos, por favor intente de nuevo.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al eliminar los grupos.');
+        }
+    }
+
+    const handleAddGroup = () => {
+        setModalTipo(1);
+        setModalMensaje('Dentro de add group');
+    }
+
+    return (
+        <div className="edit-curso-container">
+            <div className="edit-curso-header">
+                <Link to={'/cursos'} className="edit-curso-icon-link">
+                    <IoIosArrowBack className="edit-curso-header-icon" />
+                </Link>
+                <h1 className='edit-curso-title'>Editar curso</h1>
+            </div>
+            <div className="edit-curso-data">
+                <div className='edit-curso-left'>
+                    <div className="edit-curso-field">
+                        <label className="edit-curso-label">Nombre</label>
+                        <input className="edit-curso-input"
+                            type="text"
+                            id="nombre curso"
+                            name="nombre curso"
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}/>
+                    </div>
+                    <div className="edit-curso-field">
+                        <label className="edit-curso-label">Código</label>
+                        <input className="edit-curso-input"
+                            type="text"
+                            id="codigo curso"
+                            name="codigo curso"
+                            value={codigo}
+                            onChange={(e) => setCodigo(e.target.value)}/>
+                    </div>
+                    <div className="edit-curso-field">
+                        <label className="edit-curso-label">Estado</label>
+                        <input className="edit-curso-input"
+                            type="text"
+                            id="estado curso"
+                            name="estado curso"
+                            value={estado}
+                            disabled/>
+                        <input className='edit-curso-checkbox'
+                            type="checkbox"
+                            checked={estado === 'Habilitado'}
+                            onChange={(e) => setEstado(e.target.checked ? 'Habilitado' : 'Deshabilitado')}
+                        />
+                    </div>
+                    <div className='edit-curso-option'>
+                        <h3 className='edit-curso-h3'>Curso indispensable</h3>
+                        <Select className='edit-curso-select'
+                            placeholder="Buscar curso"
+                            isMulti
+                            //loadOptions ={} AsyncSelect react-select/async
+                            options={options}
+                            closeMenuOnSelect={false}
+                            value={cursosIndispensables}
+                            onChange={(selected)=>setCursosIndispensables(selected)}
+                        />
+                    </div>
+                    <div className='edit-curso-option'>
+                        <h3 className='edit-curso-h3'>Posibilidad de levantamiento</h3>
+                        <Select className='edit-curso-select'
+                            placeholder="Buscar curso"
+                            isMulti
+                            options={options}
+                            closeMenuOnSelect={false}
+                            value={cursosLevantamiento}
+                            onChange={(selected)=>setCursosLevantamiento(selected)}
+                        />
+                    </div>
+                </div>
+
+                <div className="edit-curso-right">
+                    <table className="custom-table">
+                        <thead>
+                            <tr>
+                                <th colSpan={headers.length} className="edittable-header-section">
+                                    <div className="edit-header-section-content">
+                                        <span className="edit-section-title">Grupos</span>
+                                        <div className="edit-action-icons">
+                                            <PiTrashSimpleBold className="edit-icon" onClick={handleDeleteGroup} />
+                                            <HiPlus className="edit-icon" onClick={handleAddGroup} />
+                                        </div>
+                                    </div>
+                                </th>
+                            </tr>
+                            <tr>
+                                {headers.map((headerItem, index) => (
+                                    <th key={index}>
+                                        {typeof headerItem === 'object' ? headerItem.name : headerItem}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {data.map((row, index) => {
+                                const isSelected = selectedRows.includes(index);
+                                const rowProps = {
+                                    key: index,
+                                    onClick: () => handleRowClick(index),
+                                    className: isSelected ? 'selected-row' : ''
+                                };
+                                return renderRow(row, index, rowProps);
+                            })}
+                        </tbody>
+                    </table>
+
+                    <button className="edit-curso-save-btn" onClick={save}>
+                        Guardar curso
+                    </button>
+                </div>
+            </div>
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                    if (isSaved) {
+                        setIsSaved(false);
+                        navigate('/cursos');
+                    }
+                }}
+            />
+        </div>
+    );
+};
+
+export default EditCurso;
