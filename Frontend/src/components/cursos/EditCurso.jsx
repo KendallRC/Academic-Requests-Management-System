@@ -122,8 +122,29 @@ const EditCurso = () => {
     }
 
     const handleAddGroup = () => {
-        setModalTipo(1);
-        setModalMensaje('Dentro de add group');
+        setModalTipo(3);
+        setModalMensaje('Ingrese los datos del grupo a agregar');
+    }
+
+    const handleAddGroupData = (grupo, cupos) => {
+        if (!grupo || !cupos) {
+            setModalTipo(1);
+            setModalMensaje('Por favor, complete los campos de número de grupo y cantidad de cupos.');
+            return;
+        }
+        try {
+            // Guardar cambios en bd
+            // Si se guardan bien:
+            setModalTipo(1);
+            setModalMensaje('Grupo guardado exitosamente.');
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al eliminar los grupos, por favor intente de nuevo.');
+
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al agregar grupo.');
+        }
     }
 
     return (
@@ -237,10 +258,19 @@ const EditCurso = () => {
                 tipo={modalTipo}
                 mensaje={modalMensaje}
                 onClose={() => {
-                    setModalMensaje('');
+                    if (modalMensaje === "Por favor, complete los campos de número de grupo y cantidad de cupos."){
+                        handleAddGroup();
+                    } else {
+                        setModalMensaje('');
                     if (isSaved) {
                         setIsSaved(false);
                         navigate('/cursos');
+                    }
+                    }
+                }}
+                onConfirm={(newGroup) => {
+                    if (modalTipo === 3) {
+                        handleAddGroupData (newGroup.grupo, newGroup.cupos);
                     }
                 }}
             />
