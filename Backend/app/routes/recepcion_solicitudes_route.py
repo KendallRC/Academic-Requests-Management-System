@@ -3,6 +3,8 @@ from repositories.recepcion_repository import *
 from datetime import datetime
 from application.jobs.job_recepcion_solicitudes_inclusion import job_recepcion_solicitudes_inclusion
 from application.jobs.job_recepcion_solicitudes_levantamiento import job_recepcion_solicitudes_levantamiento
+from application.services.recepcion_solicitudes_service import (RecepcionSolicitudesInclusionService,
+                                                                RecepcionSolicitudesLevantamientoService)
 from flask import current_app
 from middleware.jwt_decorators import role_required
 
@@ -96,13 +98,21 @@ def asignar_fechas_inclusion():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
     fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
-
+    periodo = data.get('periodo')      # ej: '23/05/2025 15:00'
+    
     fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
     fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
     
     app = current_app._get_current_object()
+    
+    result, response = RecepcionSolicitudesInclusionService.create_new(fecha_inicial, 
+                                                        fecha_final, False, periodo)
+    
+    if result is None:
+        return jsonify({"message": response}), 500
+    
 
-    job_recepcion_solicitudes_inclusion(fecha_inicial, fecha_final, app)
+    job_recepcion_solicitudes_inclusion(fecha_inicial, fecha_final, app, periodo)
 
     return jsonify({"message": "Evento creado y job programado correctamente."})
 
@@ -116,12 +126,19 @@ def asignar_fechas_levantamiento():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
     fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
-
+    periodo = data.get('periodo')      # ej: '23/05/2025 15:00'
+    
     fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
     fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
     
     app = current_app._get_current_object()
+    
+    result, response = RecepcionSolicitudesLevantamientoService.create_new(fecha_inicial, 
+                                                        fecha_final, False, periodo)
 
-    job_recepcion_solicitudes_levantamiento(fecha_inicial, fecha_final, app)
+    if result is None:
+        return jsonify({"message": response}), 500
+    
+    job_recepcion_solicitudes_levantamiento(fecha_inicial, fecha_final, app, periodo)
 
     return jsonify({"message": "Evento creado y job programado correctamente."})

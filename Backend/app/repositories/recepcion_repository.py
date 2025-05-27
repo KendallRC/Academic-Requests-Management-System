@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from domain.recepcion_solicitudes import (RecepcionSolicitudesLevantamiento, 
                                             RecepcionSolicitudesInclusion,
                                             Periodo)
@@ -7,16 +7,28 @@ from extensions import db
 class RecepcionSolicitudesInclusionRepository:
     
     @staticmethod
-    def activate_last_recepcion(fecha_inicial, fecha_final):
-        lastest_one = RecepcionSolicitudesInclusionRepository.get_last_one()
+    def create(fecha_inicial, fecha_final, 
+                                     periodo, estado, anho):
+      
+        nueva_solicitud = RecepcionSolicitudesInclusion(fecha_inicial=fecha_inicial, 
+                           fecha_final=fecha_final, periodo=periodo,
+                           estado=estado, anho=anho)
         
-        periodo = lastest_one.periodo
-        anho = lastest_one.anho
-        
+        try:
+            db.session.add(nueva_solicitud)
+            db.session.commit()
+            return nueva_solicitud
+        except:
+            db.session.rollback()
+            return None
+    
+    
+    @staticmethod
+    def activate_recepcion(anho, periodo):
+      
         recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
         recepcion.estado = True
-        recepcion.fecha_inicial = fecha_inicial
-        recepcion.fecha_final = fecha_final
+
         try:
             db.session.commit()
             return True
@@ -40,6 +52,21 @@ class RecepcionSolicitudesInclusionRepository:
             db.session.rollback()
             return False
         
+    @staticmethod
+    def update(fecha_inicial, fecha_final, periodo, anho):
+        
+        recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        
+        print("LA VARIABLES ES ", recepcion)
+        recepcion.fecha_inicial = fecha_inicial
+        recepcion.fecha_final = fecha_final
+        
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
 
     def cambiar_estado_recepcion_inclusion():
         today = date.today()
@@ -69,6 +96,11 @@ class RecepcionSolicitudesInclusionRepository:
         db.session.commit()
 
         return recepcion.estado
+    
+    @staticmethod
+    def get_filter_by_periodo_anho(periodo, anho):
+        
+        return RecepcionSolicitudesInclusion.query.filter_by(periodo=periodo, anho=anho).first()
 
     
     def get_last_one():
@@ -93,16 +125,26 @@ class RecepcionSolicitudesInclusionRepository:
 class RecepcionSolicitudesLevantamientoRepository():
     
     @staticmethod
-    def activate_last_recepcion(fecha_inicial, fecha_final):
-        lastest_one = RecepcionSolicitudesLevantamientoRepository.get_last_one()
+    def create(fecha_inicial, fecha_final, 
+                                     periodo, estado, anho):
+        nueva_solicitud = RecepcionSolicitudesLevantamiento(fecha_inicial=fecha_inicial, 
+                           fecha_final=fecha_final, periodo=periodo,
+                           estado=estado, anho=anho)
         
-        periodo = lastest_one.periodo
-        anho = lastest_one.anho
+        try:
+            db.session.add(nueva_solicitud)
+            db.session.commit()
+            return nueva_solicitud
+        except:
+            db.session.rollback()
+            return None
+    
+    @staticmethod
+    def activate_recepcion(anho, periodo):
         
         recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
         recepcion.estado = True
-        recepcion.fecha_inicial = fecha_inicial
-        recepcion.fecha_final = fecha_final
+
         try:
             db.session.commit()
             return True
@@ -126,6 +168,19 @@ class RecepcionSolicitudesLevantamientoRepository():
             db.session.rollback()
             return False
         
+    @staticmethod
+    def update(fecha_inicial, fecha_final, periodo, anho):
+        
+        recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
+        recepcion.fecha_inicial = fecha_inicial
+        recepcion.fecha_final = fecha_final
+        
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
     
     
     def cambiar_estado_recepcion_levantamiento():
@@ -157,6 +212,11 @@ class RecepcionSolicitudesLevantamientoRepository():
         db.session.commit()
 
         return recepcion.estado
+    
+    @staticmethod
+    def get_filter_by_periodo_anho(periodo, anho):
+        
+        return RecepcionSolicitudesLevantamiento.query.filter_by(periodo=periodo, anho=anho).first()
     
     def get_last_one():
         
