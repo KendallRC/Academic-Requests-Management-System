@@ -458,9 +458,11 @@ Roles permitidos: Asistente
 Datos enviados: JSON con
 fecha_inicial: "dd/mm/YYYY HH:MM"
 fecha_final: "dd/mm/YYYY HH:MM"
+Periodo: "Verano | Semestre I | Semestre II"
 
 Respuesta:
 
+return jsonify({"message": response}), 500
 200 { "message": "Evento creado y job programado correctamente." }
 
 - #### Asignar fechas recepción solicitudes levantamiento
@@ -476,9 +478,11 @@ Roles permitidos: Asistente
 Datos enviados: JSON con
 fecha_inicial: "dd/mm/YYYY HH:MM"
 fecha_final: "dd/mm/YYYY HH:MM"
+Periodo: "Verano | Semestre I | Semestre II"
 
 Respuesta:
 
+return jsonify({"message": response}), 500
 200 { "message": "Evento creado y job programado correctamente." }
 
 
