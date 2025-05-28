@@ -39,15 +39,16 @@ class UserRepository:
                     'razon': 'Carne ya existe en la base de datos'
                 })
                 continue
-            hashed_password = generate_password_hash(data['contrasena'])
+
             nuevo = Usuario(
                 nombre=data['nombre'],
                 apellido=data['apellido'],
                 email=data['correo'],
-                contrasena=hashed_password,  # Aquí puedes cifrar si quieres
                 rol=data['rol'],
                 carne=data['carne']
             )
+            
+            nuevo.set_password(data['contrasena']),  # Aquí puedes cifrar si quieres)
             db.session.add(nuevo)
             usuarios_creados.append(UsuarioDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
         
