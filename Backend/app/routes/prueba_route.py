@@ -10,21 +10,10 @@ from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepos
 from application.jobs.job_recepcion_solicitudes_inclusion import job_recepcion_solicitudes_inclusion
 from flask import current_app
 from middleware.jwt_decorators import role_required
+from application.services.correo_service import CorreoService
 
 prueba_bp = Blueprint('prueba', __name__, url_prefix='/prueba')
 
-@prueba_bp.route('/<id>', methods=['GET'])
-def obtener_periodo_anho(id):
-    
-    data = SolicitudesRepository.get_periodo_anho(id)
-   
-    if data:
-        # Retorna los datos del periodo y año encontrados
-        return jsonify({'periodo': data.periodo, 'anho': data.anho}), 200
-    else:
-        # Si no se encuentra, retorna un error 404
-        return jsonify({'message': 'Curso no encontrado'}), 404
-    
 
 @prueba_bp.route('/inclusion/<id_solicitud>', methods=['GET'])
 def aceptar_solicitud_inclusion(id_solicitud):
@@ -73,5 +62,14 @@ def obtener_informe(estudiante, periodo, anho):
     
 from datetime import datetime, timedelta
 
-
+@prueba_bp.route('/email', methods=['POST'])
+def send_email():
+    
+    data = request.get_json()
+    destinatario = data.get('destinatario')
+    asunto = data.get('asunto')
+    mensaje = data.get('mensaje')
+    result, response = CorreoService.send_email(destinatario, asunto, mensaje)
+    
+    return jsonify({'message': response}), 200
 

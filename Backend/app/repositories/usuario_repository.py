@@ -1,4 +1,5 @@
 from domain.usuario import Usuario
+from domain.rol import Rol
 from extensions import db
 from application.dtos.usuario_dto import UsuarioDTO
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -94,3 +95,26 @@ class UserRepository:
     def get_user_filter_by_email(email):
         user = Usuario.query.filter_by(email=email).first()
         return user
+    
+    @staticmethod
+    def get_carne_asistente():
+        
+        rol = RolRepository.get_filter_by_name("Asistente")
+        return Usuario.query.filter_by(rol=rol).first().carne
+    
+    @staticmethod
+    def set_password(email, password):
+        
+        user = UserRepository.get_user_filter_by_email(email)
+        if user:
+            user.set_password(password)
+            db.session.commit()
+            return True
+        return False
+            
+    
+class RolRepository:
+    
+    @staticmethod
+    def get_filter_by_name(nombre):
+        return Rol.query.filter_by(nombre=nombre).first()

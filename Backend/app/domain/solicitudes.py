@@ -13,7 +13,7 @@ class Solicitudes(db.Model):
     estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
     anho = db.Column(db.Integer)
     periodo = db.Column(db.Integer, db.ForeignKey('periodos.id'))
-    retroalimentacion = db.Column(db.String(255))
+    retroalimentacion = db.Column(db.String(500))
 
     estudiante = db.relationship('Usuario', backref='solicitudes')
     estado_rel = db.relationship('EstadoSolicitudes', backref='solicitudes')

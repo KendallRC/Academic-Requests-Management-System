@@ -12,6 +12,8 @@ from repositories.recepcion_repository import (RecepcionSolicitudesInclusionRepo
 from application.dtos.horario_dto import HorarioDTO
 from application.services.levantamientos_service import LevantamientosService
 
+from application.services.notificaciones_service import NotificacionesService
+
 class InclusionesService():
 
         
@@ -272,6 +274,8 @@ class InclusionesService():
                                                                   grupo, False)
             if inclusion is None:
                 return False, "No se pudo guardar la solicitud de inclusion"
+            
+        NotificacionesService.send_notificacion_asistente_nueva_solicitud(carne, "Inclusion")
         
         return True, "La solicitud se ha guardado correctamente"
                          

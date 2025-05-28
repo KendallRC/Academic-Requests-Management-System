@@ -61,7 +61,7 @@ CREATE TABLE solicitudes (
     estado INT NOT NULL,
     anho YEAR NOT NULL,
 	periodo int NOT NULL,
-    retroalimentacion VARCHAR(255) NOT NULL DEFAULT '',
+    retroalimentacion VARCHAR(500) NOT NULL DEFAULT '',
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne),
@@ -184,12 +184,14 @@ CREATE TABLE horarios_estudiante (
 CREATE TABLE notificaciones (
     id SERIAL PRIMARY KEY,        -- id autoincremental
     usuario VARCHAR(255) NOT NULL,
-    texto TEXT NOT NULL,
-    fecha DATE NOT NULL,
+    texto VARCHAR(255) NOT NULL,
+    fecha DATE NOT NULL,    
     hora TIME NOT NULL,
-    FOREIGN KEY (usuario) REFERENCES usuarios(carne)
-
+    activa BOOLEAN DEFAULT 0,
+    FOREIGN KEY (usuario) REFERENCES usuarios(carne),
+    UNIQUE (usuario, texto, fecha, hora)
 );
+
 
 ----------------------------------------- INSERTS
 USE PIS;

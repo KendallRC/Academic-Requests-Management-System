@@ -1,6 +1,11 @@
 from domain.usuario import Usuario
+from application.services.correo_service import CorreoService
 from flask_jwt_extended import create_access_token
 from repositories.usuario_repository import UserRepository
+import secrets
+import string
+import re
+
 
 class LoginService:
     @staticmethod
@@ -18,3 +23,48 @@ class LoginService:
             additional_claims={"role": user.rol_rel.descripcion}
         )
         return access_token
+    
+    @staticmethod
+    def generate_temporal_password(email):
+        
+        longitud = 12
+        caracteres = string.ascii_letters + string.digits + string.punctuation
+        password = ''.join(secrets.choice(caracteres) for _ in range(longitud))
+        
+        result, response  = CorreoService.send_email(email, "Contraseña temporal", f"Su contraseña temporal es: {password}")
+        
+        if result is False:
+            return result, response
+        
+        result = UserRepository.set_password(email, password)
+        
+        if result is False:
+            return result, "El usuario no está registrado"
+        
+        return result, "Contraseña temporal enviada con éxito"
+        
+        
+    @staticmethod
+    def reset_password(email, password):
+        
+        result, response = LoginService.validate_password(password)
+        
+        if result is False:
+            return result, response
+
+        result = UserRepository.set_password(email, password)
+        
+        if result is False:
+            return result, "El usuario no está registrado"
+        return result, "Contraseña actualizada con éxito"
+    
+    
+    @staticmethod
+    def validate_password(password):
+        if len(password) < 8:
+            return False, "La contraseña debe tener al menos 8 caracteres."
+        if not re.search(r'[A-Za-z]', password):
+            return False, "La contraseña debe incluir al menos una letra (a-z o A-Z)."
+        if not re.search(r'\d', password):
+            return False, "La contraseña debe incluir al menos un número (0-9)."
+        return True, "Es correcta"

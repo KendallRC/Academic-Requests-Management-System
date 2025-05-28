@@ -7,6 +7,7 @@ from repositories.estudiante_repository import RegistroCursosRepository
 from repositories.curso_repository import CursoRepository
 from repositories.anteproyectos_repository import AnteproyectosRepository
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
+from application.services.notificaciones_service import NotificacionesService
 
 class LevantamientosService:
  
@@ -204,6 +205,9 @@ class LevantamientosService:
         
         if levantamiento is None:
             return False, "No se pudo guardar la solicitud de levantamiento"
+        
+        
+        NotificacionesService.send_notificacion_asistente_nueva_solicitud(carne, "Levantamiento")
         
         return True, "Solicitud de levantamiento creada correctamente"
         

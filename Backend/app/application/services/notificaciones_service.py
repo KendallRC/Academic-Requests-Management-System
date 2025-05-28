@@ -1,0 +1,58 @@
+from repositories.notificaciones_repository import NotificacionesRepository
+from repositories.solicitudes_repository import SolicitudesRepository, TipoSolicitudesRepository
+from repositories.usuario_repository import UserRepository
+from datetime import datetime
+
+class NotificacionesService:
+    
+    @staticmethod
+    def send_notificaciones_estudiantes_resultados():
+        
+        solicitudes = SolicitudesRepository.get_all_order_by_tipo()
+        
+        for solicitud in solicitudes:
+            
+            carne = solicitud.carne
+            tipo = solicitud.tipo_rel.nombre
+            estado = solicitud.estado_rel.nombre
+        
+            if tipo == "Levantamiento": 
+                curso = solicitud.levantamientos.curso_levantar
+                texto = "La solicitud de levantamiento, curso " + curso + ", ha sido " + estado
+             
+            else:
+                curso = solicitud.inclusiones.curso
+                texto = "La solicitud de inclusión, curso " + curso + ", ha sido " + estado
+
+            fecha_hora = datetime.now()  # Fecha y hora actual
+            fecha_actual = fecha_hora.date()  # Solo la fecha
+            hora_actual = fecha_hora.time()  # Solo la hora
+            
+            NotificacionesRepository.create(carne, texto, fecha_actual, hora_actual)
+
+            
+            
+    @staticmethod
+    def send_notificacion_asistente_nueva_solicitud(carne, tipo):
+     
+        if tipo == "Levantamiento": 
+            texto = "Nueva solicitud de levantamiento, carne " + carne
+            
+        else:
+            texto = "Nueva solicitud de inclusion, carne " + carne
+
+        fecha_hora = datetime.now()  # Fecha y hora actual
+        fecha_actual = fecha_hora.date()  # Solo la fecha
+        hora_actual = fecha_hora.time()  # Solo la hora
+        
+        carne_asistente = UserRepository.get_carne_asistente()
+        
+        NotificacionesRepository.create(carne_asistente, texto, fecha_actual, hora_actual)
+        
+        
+    @staticmethod
+    def existen_nuevas_notificaciones(carne):
+        
+        if NotificacionesRepository.get_filter_by_carne(carne):
+            return True
+        return False

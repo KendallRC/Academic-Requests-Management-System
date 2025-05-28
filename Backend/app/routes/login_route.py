@@ -24,3 +24,29 @@ def login():
         return jsonify({'error': 'Invalid credentials'}), 401
     
     
+
+@login_bp.route('generar_contraseña_temporal', methods=['POST'])   
+def generar_contraseña_temporal():
+    data = request.get_json()
+    email = data.get('email')
+
+    result, response = LoginService.generate_temporal_password(email)
+    
+    if result:
+        return jsonify({"estado": True, "Mensaje": response}), 200
+    else:
+        return jsonify({"estado": False, "Mensaje": response}), 401
+    
+    
+@login_bp.route('restablecer_contraseña', methods=['POST'])   
+def restablecer_contraseña():
+    data = request.get_json()
+    email = data.get('email')
+    password = data.get('password')
+
+    result, response = LoginService.reset_password(email, password)
+    
+    if result:
+        return jsonify({"estado": True, "Mensaje": response}), 200
+    else:
+        return jsonify({"estado": False, "Mensaje": response}), 401
