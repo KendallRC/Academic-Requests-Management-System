@@ -34,7 +34,55 @@ def listar_solicitudes():
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
     return jsonify(solicitudes_dto), 200
 
+@role_required('Asistente', 'Estudiante')
+@solicitud_bp.route('/levantamiento/eliminar', methods=['POST'])
+def eliminar_solicitud_levantamiento():
+    data = request.get_json()
+
+    id_solicitud = data.get('id_solicitud')
+
+    result, response = LevantamientosService.eliminar_solicitud_levantamiento(id_solicitud)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+
+@role_required('Asistente', 'Estudiante')
+@solicitud_bp.route('/inclusion/eliminar', methods=['POST'])
+def eliminar_solicitud_inclusion():
+    data = request.get_json()
+
+    id_solicitud = data.get('id_solicitud')
+
+    result, response = InclusionesService.delete_solicitud_inclusion(id_solicitud)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+
 # ----------------------------------------- Rutas Estudiante -------------------------------------------
+
+@role_required('Estudiante')
+@solicitud_bp.route('/inclusion/editar', methods=['POST'])
+def editar_solicitud_inclusion():
+    data = request.get_json()
+    
+    id_solicitud = data.get('id_solicitud')
+    curso = data.get('curso')
+    grupo = data.get('grupo')
+    situacion_especial = data.get('situacion_especial')
+    requiere_levantamiento = data.get('requiere_levantamiento')
+
+    result, response = InclusionesService.update_solicitud_inclusion(
+        id_solicitud, curso, grupo, situacion_especial, requiere_levantamiento
+    )
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
 
 # Ruta para validar que el archivo PDF de informe de matrícula sea válido
 @role_required('Estudiante')
@@ -118,6 +166,25 @@ def crear_solicitud_levantamiento():
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
+
+@role_required('Estudiante')
+@solicitud_bp.route('/levantamiento/modificar', methods=['POST'])
+def modificar_solicitud_levantamiento():
+    data = request.get_json()
+
+    id_solicitud = data.get('id_solicitud')
+    nuevo_curso_matricular = data.get('nuevo_curso_matricular')
+    nuevo_curso_levantar = data.get('nuevo_curso_levantar')
+
+    result, response = LevantamientosService.actualizar_cursos_levantamiento(
+        id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar
+    )
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+
 
 # ----------------------------------------- Rutas Asistente -------------------------------------------
 

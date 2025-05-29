@@ -103,6 +103,14 @@ class SolicitudesRepository:
     def get_filter_by_tipo(tipo):
         return Solicitudes.query.filter_by(tipo=tipo).all()
 
+    @staticmethod
+    def delete_inclusion_by_id(solicitud_id):
+        solicitud = SolicitudesRepository.query.filter_by(solicitud=solicitud_id).first()
+        if solicitud:
+            db.session.delete(solicitud)
+            db.session.commit()
+            return True
+        return False
 
 class SolicitudesLevantamientoRepository:
     
@@ -132,6 +140,36 @@ class SolicitudesLevantamientoRepository:
         try:
             solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
             solicitud.estado = estado
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            return False
+
+    @staticmethod
+    def update_cursos(id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar):
+        try:
+            solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
+            if solicitud is None:
+                return False
+
+            solicitud.curso_matricular = nuevo_curso_matricular
+            solicitud.curso_levantar = nuevo_curso_levantar
+
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            return False
+
+    @staticmethod 
+    def delete(id_solicitud):
+        try:
+            solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
+            if solicitud is None:
+                return False
+
+            db.session.delete(solicitud)
             db.session.commit()
             return True
         except Exception as e:
@@ -171,7 +209,31 @@ class SolicitudesInclusionRepository:
         return SolicitudesInclusion.query.filter_by(curso=curso_matricular, 
                                                     numero_grupo=numero_grupo).all()
     
+    @staticmethod
+    def update_solicitud(id_solicitud, curso, grupo, requiere_levantamiento, situacion_especial):
+        try:
+            solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
+            solicitud.curso = curso
+            solicitud.numero_grupo = grupo
+            solicitud.levantamiento = requiere_levantamiento
+            solicitud.solicitud_data.situacion_especial = situacion_especial
+            db.session.commit()
+            return solicitud
+        except Exception as e:
+            print(f"Error actualizando solicitud de inclusión: {e}")
+            return None
     
+    @staticmethod
+    def delete_inclusion_by_id(solicitud_id):
+        inclusion = SolicitudesInclusion.query.filter_by(solicitud=solicitud_id).first()
+        if inclusion:
+            db.session.delete(inclusion)
+            db.session.commit()
+            return True
+        return False
+
+    
+
     
 class TipoSolicitudesRepository():
     

@@ -139,7 +139,20 @@ class LevantamientosService:
         if(curso is None or curso.nota > 50):
             return True
         return False
-            
+    
+    
+    @staticmethod
+    def actualizar_cursos_levantamiento(id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar):
+        result = SolicitudesLevantamientoRepository.update_cursos(
+            id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar
+        )
+
+        if not result:
+            return False, "No se pudo actualizar la solicitud"
+
+        return True, "Solicitud actualizada correctamente"
+
+
     @staticmethod
     def _validate_estado_curso(solicitud):
         
@@ -170,7 +183,7 @@ class LevantamientosService:
         carne = registro["carne"]
         cursos = registro["cursos"]
         
-        # Se verifica si el carné del estudiante existe en el registro
+        # Se verifica si el carnÃ© del estudiante existe en el registro
         if(carne == carne_estudiante): 
             for curso in cursos:
                 # Se guardan los cursos del estudiante en la base
@@ -211,3 +224,11 @@ class LevantamientosService:
         
         return True, "Solicitud de levantamiento creada correctamente"
         
+    @staticmethod
+    def eliminar_solicitud_levantamiento(id_solicitud):
+        resultado = SolicitudesLevantamientoRepository.delete(id_solicitud)
+        
+        if not resultado:
+            return False, "No se pudo eliminar la solicitud"
+        
+        return True, "Solicitud eliminada correctamente"

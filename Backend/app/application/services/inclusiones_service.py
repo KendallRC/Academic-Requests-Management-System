@@ -88,7 +88,7 @@ class InclusionesService():
         if grupo:
             
             if grupo.cupos == 0:
-                return False, "El grupo ya está lleno, no puede aceptarse la inclusion"
+                return False, "El grupo ya estÃ¡ lleno, no puede aceptarse la inclusion"
         
         else:
             return False, "El grupo no existe"
@@ -279,7 +279,41 @@ class InclusionesService():
         
         return True, "La solicitud se ha guardado correctamente"
                          
-    
+    @staticmethod
+    def update_solicitud_inclusion(id_solicitud, curso, grupo, situacion_especial=None, requiere_levantamiento=False):
+        solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
+        if not solicitud:
+            return False, "No se encontrÃ³ la solicitud"
+
+        # Actualizar datos de inclusiÃ³n
+        solicitud_inclusion = SolicitudesInclusionRepository.update_solicitud(
+            id_solicitud,
+            curso,
+            grupo,
+            requiere_levantamiento,
+            situacion_especial
+        )
+
+        if not solicitud_inclusion:
+            return False, "No se pudo actualizar la solicitud de inclusiÃ³n"
+
+        # Si requiere levantamiento, actualizamos tambiÃ©n la solicitud de levantamiento asociada
+        if requiere_levantamiento:
+            result = LevantamientosService.actualizar_cursos_levantamiento(id_solicitud, "",curso)
+            if not result:
+                return False, "No se pudo actualizar la solicitud de levantamiento"
+
+        return True, "Solicitud de inclusiÃ³n actualizada correctamente"
+
         
-        
-        
+    @staticmethod
+    def delete_solicitud_inclusion(solicitud_id):
+        inclusion = SolicitudesInclusionRepository.delete_inclusion_by_id(solicitud_id)
+        if not inclusion:
+            return False, "Solicitud de inclusiÃ³n no encontrada"
+
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(solicitud_id)
+        if not solicitud:
+            return False, "Solicitud no encontrada"
+
+        return True, "Solicitud de inclusiÃ³n eliminada correctamente"
