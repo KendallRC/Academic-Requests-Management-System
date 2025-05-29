@@ -73,6 +73,11 @@
     box-sizing: border-box;
 }
 
+.historial-header-icons{
+    display: flex;
+    gap: 50px;
+}
+
 @media (max-width: 768px) {
     .historial-title,
     .historial-icon {

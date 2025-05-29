@@ -21,6 +21,8 @@ import AddUsuarios from './components/usuarios/AddUsuarios'
 import EditUsuarios from './components/usuarios/EditUsuarios'
 import Programacion from './components/solicitudes/Programacion'
 import Historial from './components/solicitudes/Historial'
+import HistorialEstudiante from './components/solicitudes/HistorialEstudiante'
+import CrearLevantamientoForm from './components/levantamiento/CrearLevantamientoForm'
 
 const renderWithHeader = (Component) => (
   <>
@@ -148,7 +150,24 @@ function App() {
             // </PrivateRoute>
           }
         />
+        <Route
+          path="/historialEstudiante"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(HistorialEstudiante)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/new"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearLevantamientoForm)
+            // </PrivateRoute>
+          }
+        />
       </Routes>
+      
       </>
   )
 }
