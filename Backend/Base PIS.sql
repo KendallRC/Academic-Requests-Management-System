@@ -61,6 +61,7 @@ CREATE TABLE solicitudes (
     estado INT NOT NULL,
     anho YEAR NOT NULL,
 	periodo int NOT NULL,
+    situacion_especial VARCHAR(500) NOT NULL DEFAULT '',
     retroalimentacion VARCHAR(500) NOT NULL DEFAULT '',
     FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
     FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),

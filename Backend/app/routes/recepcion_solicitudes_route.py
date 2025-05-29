@@ -12,32 +12,6 @@ recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepci
 
 # -------------------- Rutas para cambiar estado de recepción --------------------
 
-# Ruta para alternar (activar/desactivar) el estado de recepción de solicitudes de levantamiento.
-# No recibe parámetros. Usa el periodo y año actual internamente.
-@role_required('Asistente')
-@recepcion_bp.route('/levantamiento/toggle', methods=['PUT'])
-def toggle_estado_recepcion():
-    nuevo_estado = RecepcionSolicitudesLevantamientoRepository.cambiar_estado_recepcion_levantamiento()
-
-    if nuevo_estado is None:
-        return jsonify({'error': 'No se encontró un registro para el periodo y año actual.'}), 404
-
-    return jsonify({'mensaje': 'Estado actualizado correctamente.', 'nuevo_estado': nuevo_estado}), 200
-
-
-# Ruta para alternar (activar/desactivar) el estado de recepción de solicitudes de inclusión.
-# No recibe parámetros. Usa el periodo y año actual internamente.
-@role_required('Asistente')
-@recepcion_bp.route('/inclusion/toggle', methods=['PUT'])
-def toggle_estado_recepcion_inclusion():
-    nuevo_estado = RecepcionSolicitudesInclusionRepository.cambiar_estado_recepcion_inclusion()
-
-    if nuevo_estado is None:
-        return jsonify({'error': 'No se encontró un registro para el periodo y año actual.'}), 404
-
-    return jsonify({'mensaje': 'Estado actualizado correctamente.', 'nuevo_estado': nuevo_estado}), 200
-
-
 # Ruta para alternar estado de recepción de solicitudes de inclusión con parámetros.
 # Recibe un JSON con: periodo (str), anho (int).
 @role_required('Asistente')
