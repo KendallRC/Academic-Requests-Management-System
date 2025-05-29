@@ -10,11 +10,13 @@ class UserRepository:
     @staticmethod
     def crear_usuario(data):
         
+        rol = RolRepository.get_filter_by_name(data["rol"]).id
+        
         nuevo = Usuario(
             nombre=data['nombre'],
             apellido=data['apellido'],
             email=data['email'],
-            rol=data['rol'],
+            rol=rol,
             carne=data['carne']
         )
         
@@ -40,11 +42,13 @@ class UserRepository:
                 })
                 continue
 
+            rol = RolRepository.get_filter_by_name(data["rol"]).id
+            
             nuevo = Usuario(
                 nombre=data['nombre'],
                 apellido=data['apellido'],
                 email=data['correo'],
-                rol=data['rol'],
+                rol=rol,
                 carne=data['carne']
             )
             
@@ -117,5 +121,5 @@ class UserRepository:
 class RolRepository:
     
     @staticmethod
-    def get_filter_by_name(nombre):
-        return Rol.query.filter_by(nombre=nombre).first()
+    def get_filter_by_name(descripcion):
+        return Rol.query.filter_by(descripcion=descripcion).first()
