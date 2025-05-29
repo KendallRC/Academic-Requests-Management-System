@@ -3,10 +3,14 @@ import './Notificaciones.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import { IoCloseOutline } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
+import ModalMessage from '../../pages/ModalMessage';
 
 const Notificaciones = ({ onClose }) => {
     const containerRef = useRef(null);
     const navigate = useNavigate();
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -26,6 +30,7 @@ const Notificaciones = ({ onClose }) => {
         { id: 1, tipo: 'inclusion', texto: 'Solicitud de inclusión, curso PI3206', fecha: '22-04-2024 07:33AM' },
         { id: 2, tipo: 'levantamiento', texto: 'Levantamiento de datos, proyecto XYZ', fecha: '20-04-2024 10:00AM' },
         { id: 3, tipo: 'anteproyecto', texto: 'Anteproyecto aprobado', fecha: '18-04-2024 09:15AM' },
+        { id: 4, tipo: 'anteproyecto', texto: 'Anteproyecto aprobado', fecha: '18-04-2024 09:15AM' }
     ]);
 
     const handleClickNotification = (tipo) => {
@@ -44,16 +49,34 @@ const Notificaciones = ({ onClose }) => {
         }
         onClose();
     };
+    const [eliminadas, setEliminadas] = useState([]);
 
     // Eliminar una notificación por id
     const eliminarNotificacion = (id, e) => {
-        e.stopPropagation(); // Para que no dispare el onClick del li (navegación)
-        setNotificaciones(prev => prev.filter(notif => notif.id !== id));
+        e.stopPropagation();
+        setEliminadas(prev => [...prev, id]);
+
+        setTimeout(() => {
+            setNotificaciones(prev => prev.filter(notif => notif.id !== id));
+            setEliminadas(prev => prev.filter(elimId => elimId !== id));
+        }, 1000);
     };
 
     // Eliminar todas las notificaciones
-    const eliminarTodas = () => {
+    const eliminarTodas = async () => {
+        setModalTipo(1);
+        setModalMensaje('Todas las notificaciones fueron eliminadas.');
         setNotificaciones([]);
+    };
+
+    const eliminarTodasClick = async () => {
+        if (notificaciones.length>0){
+            setModalTipo(2);
+            setModalMensaje('¿Está seguro de que desea eliminar todas las notificaciones?');
+        } else {
+            setModalTipo(1);
+            setModalMensaje('No hay notificaciones para eliminar.');
+        }
     };
 
 
@@ -63,7 +86,7 @@ const Notificaciones = ({ onClose }) => {
                 <h3>Notificaciones</h3>
                 <PiTrashSimpleBold
                     className="notificaciones-header-icon"
-                    onClick={eliminarTodas}
+                    onClick={eliminarTodasClick}
                     style={{ cursor: 'pointer' }}
                     title="Eliminar todas las notificaciones"
                 />
@@ -81,24 +104,37 @@ const Notificaciones = ({ onClose }) => {
                                 onClick={() => handleClickNotification(tipo)}
                                 style={{ cursor: 'pointer' }}
                             >
-                                <div className='notify-data'>
-                                    <div className='notify-data-title'>
-                                        <p>{texto}</p>
-                                        <IoCloseOutline
-                                            className="notificaciones-data-icon"
-                                            onClick={(e) => eliminarNotificacion(id, e)}
-                                            title="Eliminar esta notificación"
-                                        />
+                                {eliminadas.includes(id) ? (
+                                    <div className="empty-notification">
+                                        Notificación eliminada
                                     </div>
-                                    <div className='notify-data-subtitle'>
-                                        <p>{fecha}</p>
+                                ) : (
+                                    <div className='notify-data'>
+                                        <div className='notify-data-title'>
+                                            <p>{texto}</p>
+                                            <IoCloseOutline
+                                                className="notificaciones-data-icon"
+                                                onClick={(e) => eliminarNotificacion(id, e)}
+                                                title="Eliminar esta notificación"
+                                            />
+                                        </div>
+                                        <div className='notify-data-subtitle'>
+                                            <p>{fecha}</p>
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                             </li>
                         ))
                     )}
                 </ul>
             </div>
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => setModalMensaje('')}
+                onConfirm={async () => {await eliminarTodas();}}
+                customClass="modal-notificaciones"
+            />
         </div>
     );
 };
