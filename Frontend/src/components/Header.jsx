@@ -29,7 +29,9 @@ const Header = () => {
                     <PiUserCircle className="header-icon" />
                 </Link>
                 <LuLogOut className="header-icon" />
-                {showNotifications && <Notificaciones />}
+                {showNotifications && (
+                    <Notificaciones onClose={() => setShowNotifications(false)} />
+                )}
             </div>
         </header>
     );
