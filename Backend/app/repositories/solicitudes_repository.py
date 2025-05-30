@@ -6,14 +6,14 @@ from sqlalchemy.orm import joinedload
 class SolicitudesRepository:
    
     @staticmethod
-    def save_to_db(tipo, carne_estudiante, estado, anho, periodo, retroalimentacion=""):
+    def save_to_db(tipo, carne_estudiante, estado, anho, periodo, situacion_especial=""):
         nueva_solicitud = Solicitudes(
             tipo=tipo,
             carne_estudiante=carne_estudiante,
             estado=estado,
             anho=anho,
             periodo=periodo,
-            retroalimentacion=retroalimentacion
+            situacion_especial=situacion_especial
         )
         
         try:

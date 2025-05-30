@@ -13,8 +13,11 @@ usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 @usuario_bp.route('/crear_usuario', methods=['POST'])
 def registrar_usuario():
     data = request.json
-    nuevo_usuario = UserRepository.crear_usuario(data)
-    return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201
+    result, nuevo_usuario = UserRepository.crear_usuario(data)
+    
+    if result:
+        return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201
+    return jsonify({'error': 'Error al crear el usuario, este ya existe o hubo un problema'}), 400
 
 # Ruta para registrar múltiples usuarios desde un archivo Excel.
 # Recibe un form-data con: archivo (Excel con datos de usuarios).

@@ -21,9 +21,14 @@ class UserRepository:
         )
         
         nuevo.set_password(data['password'])
-        db.session.add(nuevo)
-        db.session.commit()
-        return nuevo
+        
+        try:
+            db.session.add(nuevo)
+            db.session.commit()
+            return True, nuevo
+        except Exception as e:
+            db.session.rollback()
+            return False, "El usuario ya existe"
 
     @staticmethod
     def usuarios_desde_excel(lista_datos):
