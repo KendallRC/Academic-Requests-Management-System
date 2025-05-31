@@ -45,7 +45,7 @@ class LoginService:
         
         
     @staticmethod
-    def reset_password(email, new_password, old_password):
+    def reset_password(email, new_password, temporal_password):
        
         user = UserRepository.get_user_filter_by_email(email)
         
@@ -53,7 +53,7 @@ class LoginService:
             return False, "El usuario no está registrado"
         
 
-        if user.check_password(old_password) is False:
+        if user.check_password(temporal_password) is False:
             return False, "La contraseña temporal no es correcta"
         
         result, response = LoginService.validate_password(new_password)

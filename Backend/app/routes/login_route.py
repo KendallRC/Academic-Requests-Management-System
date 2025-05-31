@@ -53,9 +53,9 @@ def restablecer_contraseña():
     data = request.get_json()
     email = data.get('email')
     new_password = data.get('new_password')
-    old_password = data.get('old_password')
+    temporal_password = data.get('old_password')
 
-    result, response = LoginService.reset_password(email, new_password, old_password)
+    result, response = LoginService.reset_password(email, new_password, temporal_password)
     
     if result:
         return jsonify({"estado": True, "Mensaje": response}), 200
