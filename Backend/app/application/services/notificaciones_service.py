@@ -56,3 +56,9 @@ class NotificacionesService:
         if NotificacionesRepository.get_filter_by_carne(carne):
             return True
         return False
+    
+    
+    @staticmethod
+    def delete_notificaciones():
+        
+        NotificacionesRepository.delete_notificaciones()

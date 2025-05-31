@@ -283,7 +283,7 @@ class InclusionesService():
     def update_solicitud_inclusion(id_solicitud, curso, grupo, situacion_especial=None, requiere_levantamiento=False):
         solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
         if not solicitud:
-            return False, "No se encontrÃ³ la solicitud"
+            return False, "No se encontra la solicitud"
 
         # Actualizar datos de inclusiÃ³n
         solicitud_inclusion = SolicitudesInclusionRepository.update_solicitud(

@@ -13,7 +13,7 @@ solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 
 # Ruta para obtener el historial de solicitudes de un estudiante.
 # Recibe un JSON con: carne (str).
-@role_required('Asistente', 'Estudiante')
+
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
 @role_required('Admin', 'Estudiante')
 def historial_solicitudes():
@@ -27,8 +27,8 @@ def historial_solicitudes():
 
 
 # Ruta para listar todas las solicitudes existentes.
-@role_required('Asistente')
 @solicitud_bp.route('/historial', methods=['GET'])
+@role_required('Asistente')
 def listar_solicitudes():
     solicitudes = SolicitudesRepository.obtener_todas_solicitudes()
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]

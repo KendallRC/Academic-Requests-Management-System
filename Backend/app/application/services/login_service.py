@@ -20,7 +20,7 @@ class LoginService:
     def generate_token(user):
         access_token = create_access_token(
             identity=user.carne,
-            additional_claims={"role": user.rol_rel.descripcion}
+            additional_claims={"role": user.rol_rel.descripcion},
         )
         return access_token
     
@@ -45,14 +45,23 @@ class LoginService:
         
         
     @staticmethod
-    def reset_password(email, password):
+    def reset_password(email, new_password, old_password):
+       
+        user = UserRepository.get_user_filter_by_email(email)
         
-        result, response = LoginService.validate_password(password)
+        if user is None:
+            return False, "El usuario no está registrado"
+        
+
+        if user.check_password(old_password) is False:
+            return False, "La contraseña temporal no es correcta"
+        
+        result, response = LoginService.validate_password(new_password)
         
         if result is False:
             return result, response
 
-        result = UserRepository.set_password(email, password)
+        result = UserRepository.set_password(email, new_password)
         
         if result is False:
             return result, "El usuario no está registrado"

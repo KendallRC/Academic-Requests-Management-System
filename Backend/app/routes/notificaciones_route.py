@@ -31,3 +31,9 @@ def enviar_notificacion_asistente():
     carne_estudiante = data.get('carne_estudiante')
     
     return NotificacionesService.existen_nuevas_notificaciones(carne_estudiante)
+
+
+def eliminar_notificaciones():
+    data = request.get_json()
+    carne_estudiante = data.get('carne_estudiante')
+    NotificacionesService.delete_by_carne(carne_estudiante)

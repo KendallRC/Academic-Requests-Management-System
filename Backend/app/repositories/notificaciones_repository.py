@@ -34,6 +34,16 @@ class NotificacionesRepository:
             db.session.rollback()
             return None
         
+    @staticmethod
+    def delete_by_carne(carne):
+        Notificacion.query.filter_by(carne=carne).delete()
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
+        
     
     
     @staticmethod

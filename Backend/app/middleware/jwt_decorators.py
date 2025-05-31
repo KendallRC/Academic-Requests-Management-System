@@ -1,18 +1,26 @@
 from functools import wraps
-from flask import jsonify
-from flask_jwt_extended import verify_jwt_in_request, get_jwt
+from flask import jsonify, request
+from flask_jwt_extended import decode_token, exceptions as jwt_exceptions
 
-def role_required(*roles):  # permite uno o más roles
+def role_required(*roles):
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
-            verify_jwt_in_request()
-            claims = get_jwt()
-            
-            user_role = claims.get("role", None)
+            token = request.cookies.get("access_token")
+            if not token:
+                return jsonify(msg="Token no encontrado en la cookie"), 401
+            try:
+                decoded = decode_token(token)
+            except (jwt_exceptions.NoAuthorizationError, jwt_exceptions.DecodeError, Exception):
+                return jsonify(msg="Token inválido o expirado"), 401
+
+            user_role = decoded.get("role")
+            if user_role is None:
+                return jsonify(msg="Rol no especificado en el token"), 403
+
             if user_role not in roles:
                 return jsonify(msg="No tienes permiso para acceder a esta ruta"), 403
-            
+
             return fn(*args, **kwargs)
         return wrapper
     return decorator
