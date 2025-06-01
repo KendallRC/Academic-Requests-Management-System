@@ -1,0 +1,214 @@
+.crear-inclusion-container { /* Renamed */
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fff;
+    width: 100%;
+    padding: 20px 40px; /* Added padding for better spacing */
+    box-sizing: border-box; /* Ensure padding is included in width */
+}
+
+.crear-inclusion-header { /* Renamed */
+    display: flex;
+    align-items: center;
+    margin-bottom: 30px;
+    color: var(--azulTEC, #004b8d);
+}
+
+.crear-inclusion-header h1 { /* Renamed */
+    font-size: 1.8rem;
+    margin: 0;
+    margin-left: 15px;
+    font-weight: 600;
+}
+
+.back-button {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--azulTEC, #004b8d);
+    cursor: pointer;
+    padding: 5px;
+}
+
+.crear-inclusion-form { /* Renamed */
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: row; /* Keeps label and input on the same row */
+    align-items: center; /* Vertically align items if they have different heights */
+    text-align: left;
+    justify-content: space-between;
+    gap: 15px; /* Increased gap for better spacing */
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.95rem;
+    width: 35%; 
+    flex-shrink: 0; 
+}
+
+.form-group select,
+.form-group input[type="text"], /* For potential future text inputs */
+.form-group textarea { /* Added textarea styling */
+    padding: 12px 15px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 1rem;
+    background-color: #fff;
+    width: 65%; /* Adjust width, e.g., 70% or 65% */
+    box-sizing: border-box;
+}
+
+.form-group select {
+    appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007bff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E');
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 12px;
+}
+
+.form-group select:focus,
+.form-group input[type="text"]:focus,
+.form-group textarea:focus { /* Added textarea focus */
+    border-color: var(--azulTEC, #004b8d);
+    box-shadow: 0 0 0 0.2rem rgba(0, 75, 141, 0.25);
+    outline: none;
+}
+
+.file-upload-group {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start; /* Align items to the top */
+}
+
+.file-upload-info {
+    width: 35%; /* Match label width */
+    flex-shrink: 0;
+    padding-top: 5px; /* Align with input field if needed */
+}
+
+.file-upload-info label { 
+    margin-bottom: 0;
+    display: block;
+    margin-bottom: 10px; 
+}
+
+
+.ayuda-text {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 5px; /* Space from the label above it */
+}
+
+.ayuda-icon {
+    color: var(--azulTEC, #004b8d);
+    margin-right: 8px;
+    font-size: 1.2rem;
+}
+
+.file-upload-input-area{
+    width: 65%; /* Match input width */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.file-upload-input {
+    flex-grow: 1; 
+    display: flex;
+    width: 100% !important;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    border: 2px dashed #adb5bd;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    text-align: center;
+    min-height: 80px;
+}
+
+.file-upload-input:hover {
+    border-color: var(--azulTEC, #004b8d);
+    background-color: #e9ecef;
+}
+
+.upload-icon {
+    font-size: 2.5rem;
+    color: #6c757d;
+    margin-bottom: 10px;
+}
+
+.file-upload-input span {
+    font-size: 1rem;
+    color: #495057;
+}
+
+.file-upload-caption {
+    width: 100%;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 10px;
+}
+
+.submit-button {
+    background-color: var(--azulTEC, #004b8d);
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    align-self: flex-end;
+    margin-top: 10px; /* Added some margin top */
+}
+
+.submit-button:hover {
+    background-color: #003366;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end; /* Aligns buttons to the right */
+    gap: 10px; /* Space between buttons */
+    margin-top: 20px;
+}
+
+.submit-button,
+.cancel-button {
+    padding: 10px 20px;
+    border-radius: 5px;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.submit-button {
+    background-color: var(--azulTEC, #004b8d); /* Your primary color */
+    color: white;
+}
+
+.submit-button:hover {
+    background-color: #003366; /* Darker shade */
+}
+
+.cancel-button {
+    background-color: #6c757d; /* A neutral/secondary color */
+    color: white;
+}
+
+.cancel-button:hover {
+    background-color: #5a6268;
+}

@@ -4,6 +4,11 @@ import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
 import Detail from '../tabla/DetalleSolicitud';
 
+const periodos = [
+    { id: 1, name: 'Semestre 1-2025', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
+    { id: 2, name: 'Semestre 2-2025', tipo: "levantamiento", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
+];
+
 const Levantamiento = () => {
     const [solicitudes, setSolicitudes] = useState([
         { id: 1, carnet: '2022093947', nombre: 'Desarrollo de emprendedores', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', sede: 'ALAJUELA', grupo: '60', cupos: '5', requisito: 'CA2125 ELEMENTOS DE COMPUTACION', comentario: 'Me encantaría aprender de como puedo desempeñar y aplicar mis conocimientos en un emprendimiento.', rejectionReason: '' },
@@ -110,6 +115,20 @@ const Levantamiento = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
+                    <select  
+                        className='periodo-select'
+                        onChange={(e) => {
+                            
+                        }}
+                        selected={"Todas"}
+                    >
+                        <option value="Todas" >Periodo</option>
+                        {periodos.map((periodo) => (
+                            <option key={periodo.id} value={periodo.tipo}>
+                                {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 <Tabla
@@ -121,14 +140,6 @@ const Levantamiento = () => {
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
                 />
-
-                {/* <div className="levantamiento-pagination">
-                    {[...Array(totalPages)].map((_, i) => (
-                        <button key={i + 1} className={`page-button ${currentPage === i + 1 ? 'active' : ''}`}>
-                            {i + 1}
-                        </button>
-                    ))}
-                </div> */}
             </div>
 
             <Detail
