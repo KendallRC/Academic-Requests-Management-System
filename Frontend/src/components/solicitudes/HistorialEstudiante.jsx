@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom'; // Import useNavigate and useLocation
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
+
 import { IoMdAdd } from "react-icons/io";
 import { FaSearch } from "react-icons/fa";
 import ModalMessage from '../../pages/ModalMessage';
@@ -34,30 +36,33 @@ const HistorialEstudiante = () => {
     };
 
     useEffect(() => {
-    const fetchSolicitudes = async () => {
-    try {
-        const carne = "20220002"
-        const response = await fetch(`http://localhost:5000/solicitudes/historial/estudiante?carne=${carne}`);
-        const result = await response.json();
+        const fetchSolicitudes = async () => {
+            try {
+            const carne = "20220002";
+            const response = await axios.get(`http://localhost:5000/solicitudes/historial/estudiante`, {
+                params: { carne }  // Pasar carne como parámetro query
+            });
 
-        const solicitudesFormateadas = result.solicitudes.map(s => ({
-                    id: s.id,
-                    tipo: s.tipo,
-                    estado: s.estado,
-                    curso: s.curso_levantar_matricular,
-                    periodo: s.periodo,  // ← usar periodo directamente
-                    año: s.anho          // ← usar año directamente (o s.anho si así viene)
-                }));
+            const result = response.data;
 
-                setData(solicitudesFormateadas);
-                setFilteredData(solicitudesFormateadas);
+            const solicitudesFormateadas = result.map(s => ({
+                id: s.id,
+                tipo: s.tipo,
+                estado: s.estado,
+                curso: s.curso_levantar_matricular,
+                periodo: s.periodo,
+                año: s.anho
+            }));
+
+            setData(solicitudesFormateadas);
+
             } catch (error) {
-                console.error("Error al cargar las solicitudes:", error);
+            console.error("Error al cargar las solicitudes:", error);
             }
         };
 
-    fetchSolicitudes();
-    }, []);
+        fetchSolicitudes();
+        }, []);
 
 
 

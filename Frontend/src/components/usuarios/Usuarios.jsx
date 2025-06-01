@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect} from 'react';
+import axios from 'axios';
 import './Usuarios.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import { HiPlus } from "react-icons/hi";
@@ -10,25 +11,44 @@ import { Link, useNavigate } from 'react-router-dom';
 const Usuarios = () => {
     const navigate = useNavigate();
 
-    const [data, setData] = useState([
-        { nombre: 'Joselyn', apellidos: 'Montero Rodríguez', carnet: '2022136356', correo: 'josmontero@estudiantec.cr'  },
-        { nombre: 'Mariana', apellidos: 'López Valverde', carnet: '2020143331', correo: 'marlopez@estudiantec.cr'  },
-        { nombre: 'Jose Andrés', apellidos: 'Rodríguez Brenes', carnet: '2022932239', correo: 'josebrenes@estudiantec.cr'  },
-        { nombre: 'Valeria', apellidos: 'Chacón Brenes', carnet: '2019419119', correo: 'valechacon@estudiantec.cr'  }
-    ]);
-
-    const headers = [
-        { name: 'Nombre', key: 'nombre' },
-        { name: 'Apellidos', key: 'apellidos' },
-        { name: 'Carnet', key: 'carnet' },
-        { name: 'Correo', key: 'correo' }
-    ];
-
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
     const [selectedUsuarios, setSelectedUsuarios] = useState([]); // Estado para las filas seleccionadas
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
+    const [data, setData] = useState([]);
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get('http://localhost:5000/usuarios');
+            const result = response.data;
+            
+            const solicitudesFormateadas = result.map(s => ({
+                nombre: s.nombre,
+                apellidos: s.apellido,
+                carne: s.carne,
+                correo: s.email,
+            }));
+
+            setData(solicitudesFormateadas);
+            setFilteredData(solicitudesFormateadas);
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
+    
+
+    const headers = [
+        { name: 'Nombre', key: 'nombre' },
+        { name: 'Apellidos', key: 'apellidos' },
+        { name: 'Carné', key: 'carne' },
+        { name: 'Correo', key: 'correo' }
+    ];
+
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -56,7 +76,7 @@ const Usuarios = () => {
         >
             <td>{row.nombre}</td>
             <td>{row.apellidos}</td>
-            <td>{row.carnet}</td>
+            <td>{row.carne}</td>
             <td>{row.correo}</td>
         </tr>
     );

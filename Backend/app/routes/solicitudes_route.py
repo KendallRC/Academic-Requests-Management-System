@@ -22,7 +22,7 @@ def historial_solicitudes_estudiante():
     
     solicitudes = SolicitudesService.get_solicitudes_estudiante(carne)
     
-    return {'solicitudes': solicitudes}, 200
+    return jsonify(solicitudes), 200
 
 
 # Ruta para listar todas las solicitudes existentes.
@@ -30,7 +30,7 @@ def historial_solicitudes_estudiante():
 #@role_required('Asistente')
 def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
-    return {'solicitudes': solicitudes}, 200
+    return jsonify(solicitudes), 200
 
 @role_required('Asistente', 'Estudiante')
 @solicitud_bp.route('/levantamiento/eliminar', methods=['POST'])

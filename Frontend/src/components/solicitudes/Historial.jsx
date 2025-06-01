@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import axios from 'axios';
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import ModalMessage from '../../pages/ModalMessage';
@@ -30,29 +31,28 @@ const Historial = () => {
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
-        try {
+            try {
+            const response = await axios.get('http://localhost:5000/solicitudes/historial');
+            const result = response.data;
+
+            const solicitudesFormateadas = result.map(s => ({
+                id: s.id,
+                tipo: s.tipo,
+                carne: s.carne_estudiante,
+                estado: s.estado,
+                estudiante: s.nombre_estudiante,
+                curso: s.curso_levantar_matricular,
+                periodo: s.periodo,  // usar periodo directamente
+                año: s.anho          // usar año directamente
+            }));
+
+            setData(solicitudesFormateadas);
           
-            const response = await fetch(`http://localhost:5000/solicitudes/historial`);
-            const result = await response.json();
-    
-            const solicitudesFormateadas = result.solicitudes.map(s => ({
-                        id: s.id,
-                        tipo: s.tipo,
-                        carne: s.carne_estudiante,
-                        estado: s.estado,
-                        estudiante: s.nombre_estudiante,
-                        curso: s.curso_levantar_matricular,
-                        periodo: s.periodo,  // ← usar periodo directamente
-                        año: s.anho          // ← usar año directamente (o s.anho si así viene)
-                    }));
-    
-                    setData(solicitudesFormateadas);
-                    setFilteredData(solicitudesFormateadas);
-                } catch (error) {
-                    console.error("Error al cargar las solicitudes:", error);
-                }
-            };
-    
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
         fetchSolicitudes();
         }, []);
     
