@@ -39,6 +39,9 @@ def create_app():
     from routes.login_route import login_bp
     app.register_blueprint(login_bp)
 
+    from routes.grupos_route import grupo_bp
+    app.register_blueprint(grupo_bp)
+
     with app.app_context():
         db.create_all()
 

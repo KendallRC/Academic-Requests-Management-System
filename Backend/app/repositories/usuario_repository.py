@@ -57,7 +57,7 @@ class UserRepository:
                 carne=data['carne']
             )
             
-            nuevo.set_password(data['contrasena']),  # Aquí puedes cifrar si quieres)
+            nuevo.set_password(data['contrasena']),  
             db.session.add(nuevo)
             usuarios_creados.append(UsuarioDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
         
@@ -65,7 +65,6 @@ class UserRepository:
         db.session.commit()  # Confirmar todos los cambios en la base de datos de una sola vez
         return usuarios_creados
 
-    
     # Función para obtener un usuario por sus credenciales
     @staticmethod
     def obtener_usuario_por_credenciales(email, contrasena):
@@ -73,6 +72,11 @@ class UserRepository:
         if usuario and check_password_hash(usuario.contrasena, contrasena):
             return usuario
         return None
+
+    # Función para obtener todos los usuarios
+    @staticmethod
+    def obtener_usuarios():
+        return Usuario.query.all()
 
     # Función para modificar un usuario existente
     @staticmethod
