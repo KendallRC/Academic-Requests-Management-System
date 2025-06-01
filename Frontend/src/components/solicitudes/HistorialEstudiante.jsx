@@ -40,7 +40,7 @@ const HistorialEstudiante = () => {
 
     const headers = [
         { name:'Tipo', key: 'tipo' },
-        { name: 'Curso a levantar/incluir', key: 'curso'},
+        { name: 'Curso a levantar / Matricular', key: 'curso'},
         { name: 'Fecha', key: 'fecha'},
         { name: 'Estado', key: 'estado'}
     ];
