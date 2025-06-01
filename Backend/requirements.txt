@@ -10,3 +10,4 @@ flask_apscheduler
 werkzeug
 Flask-JWT-Extended
 flask_cors
+reportlab

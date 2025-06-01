@@ -1,0 +1,48 @@
+from flask import Blueprint, request, jsonify
+from repositories.grupo_repository import GruposRepository
+from middleware.jwt_decorators import role_required
+from application.dtos.grupo_dto import GrupoDTO
+
+grupo_bp = Blueprint('grupos', __name__, url_prefix='/grupos')
+
+# Ruta para crear un grupo
+@role_required('Asistente')
+@grupo_bp.route('/crear_grupo', methods=['POST'])
+def crear_grupo():
+    data = request.get_json()
+    codigo_curso, numero, cupos, horarios = data.get('codigo_curso'), data.get('numero'), data.get('cupos'), data.get('horarios')
+
+    nuevo_grupo = GruposRepository.crear_grupo(codigo_curso, numero, cupos, horarios)
+
+    if nuevo_grupo is not None:
+        return jsonify(GrupoDTO.to_dict(nuevo_grupo)), 201
+    return jsonify({'error': 'Error al crear el grupo. Puede que ya exista o haya datos inválidos.'}), 400
+
+# Ruta para obtener todos los grupos
+@role_required('Asistente')
+@grupo_bp.route('/', methods=['GET'])
+def obtener_grupos():
+    grupos = GruposRepository.get_all()
+    return jsonify(grupos), 200
+
+# Ruta para actualizar un grupo por código de curso y número
+@role_required('Asistente')
+@grupo_bp.route('/modificar_grupo', methods=['POST'])
+def modificar_grupo():
+    datos = request.get_json()
+    codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
+    grupo_actualizado = GruposRepository.update_grupo(codigo, numero, cupos, horarios)
+    if grupo_actualizado:
+        return jsonify(GrupoDTO.to_dict(grupo_actualizado)), 200
+    return jsonify({'error': 'Grupo no encontrado o datos inválidos'}), 400
+
+
+# Ruta para eliminar un grupo por código de curso y número
+@role_required('Asistente')
+@grupo_bp.route('/<codigo>/<int:numero>', methods=['DELETE'])
+def eliminar_grupo(codigo, numero):
+    exito = GruposRepository.delete(codigo, numero)
+    if exito:
+        return jsonify({'mensaje': 'Grupo eliminado correctamente'}), 200
+    return jsonify({'mensaje': 'Grupo no encontrado'}), 404
+

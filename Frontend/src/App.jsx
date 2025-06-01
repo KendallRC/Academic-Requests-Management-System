@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Route, Routes, Navigate } from 'react-router-dom'
+import { Route, Routes, Navigate, BrowserRouter as Router } from 'react-router-dom'
 import './App.css'
 import { LiaShuttleVanSolid } from 'react-icons/lia'
 import Header from './components/Header'
@@ -23,6 +23,7 @@ import Programacion from './components/solicitudes/Programacion'
 import Historial from './components/solicitudes/Historial'
 import HistorialEstudiante from './components/solicitudes/HistorialEstudiante'
 import CrearLevantamientoForm from './components/levantamiento/CrearLevantamientoForm'
+import CrearInclusionForm from './components/inclusion/CrearInclusionForm'
 
 const renderWithHeader = (Component) => (
   <>
@@ -159,10 +160,34 @@ function App() {
           }
         />
         <Route
-          path="/historialEstudiante/new"
+          path="/historialEstudiante/newLevantamiento"
           element={
             // <PrivateRoute>
               renderWithHeader(CrearLevantamientoForm)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/newInclusion"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editLevantamiento/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearLevantamientoForm)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editInclusion/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm)
             // </PrivateRoute>
           }
         />

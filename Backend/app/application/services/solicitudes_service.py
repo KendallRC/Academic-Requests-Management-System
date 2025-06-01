@@ -33,6 +33,12 @@ class SolicitudesService:
         for solicitud in solicitudes:
             
             LevantamientosService.aprobar_rechazar_solicitud(solicitud.id)
-   
-        
+    
+    @staticmethod
+    def obtener_solicitudes_con_levantamiento():
+        return SolicitudesRepository.get_solicitudes_con_levantamiento()
+    
+    @staticmethod
+    def obtener_solicitudes_con_inclusion():
+        return SolicitudesRepository.get_solicitudes_con_inclusion()   
         

@@ -112,7 +112,24 @@ class SolicitudesRepository:
             db.session.commit()
             return True
         return False
+    
+    @staticmethod
+    def get_solicitudes_con_levantamiento():
+        return db.session.query(Solicitudes, SolicitudesLevantamiento) \
+            .join(SolicitudesLevantamiento, Solicitudes.id == SolicitudesLevantamiento.solicitud) \
+            .join(TipoSolicitudes, Solicitudes.tipo == TipoSolicitudes.id) \
+            .filter(TipoSolicitudes.nombre == "Levantamiento") \
+            .all()
 
+    @staticmethod
+    def get_solicitudes_con_inclusion():
+        return db.session.query(Solicitudes, SolicitudesInclusion) \
+            .join(SolicitudesInclusion, Solicitudes.id == SolicitudesInclusion.solicitud) \
+            .join(TipoSolicitudes, Solicitudes.tipo == TipoSolicitudes.id) \
+            .filter(TipoSolicitudes.nombre == "Inclusion") \
+            .all()
+
+            
 class SolicitudesLevantamientoRepository:
     
     def save_to_db(solicitud, curso_matricular, curso_levantar, estado):
@@ -166,11 +183,16 @@ class SolicitudesLevantamientoRepository:
     @staticmethod 
     def delete(id_solicitud):
         try:
-            solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
-            if solicitud is None:
+            levantamiento = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
+            if levantamiento is None or solicitud is None:
+                db.session.rollback()
                 return False
 
-            db.session.delete(solicitud)
+            if levantamiento:
+                db.session.delete(levantamiento)
+            if solicitud:
+                db.session.delete(solicitud)
             db.session.commit()
             return True
         except Exception as e:
@@ -227,14 +249,17 @@ class SolicitudesInclusionRepository:
     @staticmethod
     def delete_inclusion_by_id(solicitud_id):
         inclusion = SolicitudesInclusion.query.filter_by(solicitud=solicitud_id).first()
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(solicitud_id)
+        if not inclusion or not solicitud:
+            return False
         if inclusion:
             db.session.delete(inclusion)
-            db.session.commit()
-            return True
-        return False
 
-    
-
+        if solicitud:
+            db.session.delete(solicitud)
+        
+        db.session.commit()
+        return True
     
 class TipoSolicitudesRepository():
     

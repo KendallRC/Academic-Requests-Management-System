@@ -2,7 +2,13 @@ import React, { useState, useMemo, useCallback  } from 'react';
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import ModalMessage from '../../pages/ModalMessage';
+import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
+
+const periodos = [  
+    { id: 1, name: 'Semestre 1-2025', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
+    { id: 2, name: 'Semestre 2-2025', tipo: "inclusion", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
+];
 
 const Historial = () => {
     const [data, setData] = useState([
@@ -61,8 +67,6 @@ const Historial = () => {
 
     const handleDelete = async() => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
             const selectedSolicitudes= selectedRows.map(solicitud => solicitud.id);
             const newData = data.filter(item => !selectedSolicitudes.includes(item.id));
             setData(newData);
@@ -70,11 +74,6 @@ const Historial = () => {
             setModalTipo(1);
             if (selectedSolicitudes.length > 1) setModalMensaje('Las solicitudes fueron eliminadas exitosamente.');
             else setModalMensaje(`La solicitud fue eliminada exitosamente.`);
-
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al eliminar las solicitudes, por favor intente de nuevo.');
-
         } catch (err) {
             setModalTipo(1);
             setModalMensaje('Error al eliminar las solicitudes.');
@@ -113,41 +112,42 @@ const Historial = () => {
                 <h1 className="historial-title">Historial de solicitudes</h1>
                 <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
             </div>
-            <div className="historial-search">
-                <div className="tipo-solicitudes-group">
-                    {['Todas', 'Levantamiento', 'Inclusión'].map((tipo) => (
-                    <p
-                        key={tipo}
-                        className={`tipo-solicitud ${tipoFiltro === tipo ? 'activo' : ''}`}
-                        onClick={() => setTipoFiltro(tipo)}
-                    >
-                        {tipo === 'Levantamiento' ? 'Levantamientos de requisitos' : tipo === 'Inclusión' ? 'Inclusiones' : 'Todas'}
-                    </p>
-                    ))}
-                </div>
+             <div className="levantamiento-search-container">
+                            <FaSearch className="levantamiento-search-icon" />
+                            <input
+                                type="text"
+                                placeholder="Buscar estudiante"
+                                className="levantamiento-search-input"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                            <select  
+                                className='periodo-select'
+                                onChange={(e) => {
+                                    
+                                }}
+                                selected={"Todas"}
+                            >
+                                <option value="Todas" >Periodo</option>
+                                {periodos.map((periodo) => (
+                                    <option key={periodo.id} value={periodo.tipo}>
+                                        {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-                <input
-                    type="text"
-                    placeholder="Buscar solicitud"
-                    className="historial-search-input"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div>
-
-            <div className="historial-data">
-                <Tabla
-                    headers={headers}
-                    data={filteredData}
-                    renderRow={renderRow}
-                    withFilter={true}
-                    setData={setData}
-                    sortConfig={sortConfig}
-                    onRequestSort={requestSort}
-                    selectable={true}
-                    onSelectionChange={handleSelectionChange}
-                />
-            </div>
+            <Tabla
+                headers={headers}
+                data={filteredData}
+                renderRow={renderRow}
+                withFilter={true}
+                setData={setData}
+                sortConfig={sortConfig}
+                onRequestSort={requestSort}
+                selectable={true}
+                onSelectionChange={handleSelectionChange}
+            />
             <ModalMessage
                 tipo={modalTipo}
                 mensaje={modalMensaje}

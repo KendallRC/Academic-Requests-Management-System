@@ -72,3 +72,11 @@ def borrar_usuario(carne):
     if not exito:
         return jsonify({'mensaje': 'Usuario no encontrado'}), 404
     return jsonify({'mensaje': 'Usuario eliminado correctamente'}), 200
+
+# Ruta para obtener todos los usuarios.
+@role_required('Asistente')
+@usuario_bp.route('/', methods=['GET'])
+def obtener_usuarios():
+    usuarios = UserRepository.obtener_usuarios()
+    return jsonify([UsuarioDTO.to_dict(usuario) for usuario in usuarios]), 200
+

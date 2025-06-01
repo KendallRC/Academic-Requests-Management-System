@@ -9,11 +9,9 @@ class Grupo(db.Model):
     numero = db.Column(db.Integer, primary_key=True)
     cupos = db.Column(db.Integer)
     horarios = db.relationship('Horario', secondary='horarios_grupos',
-                               
         foreign_keys=[HorariosGrupo.codigo_curso, HorariosGrupo.numero_grupo],  # Especificar las claves foráneas
         primaryjoin=(codigo_curso == HorariosGrupo.codigo_curso) & (numero == HorariosGrupo.numero_grupo),
         secondaryjoin=db.foreign(HorariosGrupo.id_horario) == Horario.id 
-        
     )
     
     
