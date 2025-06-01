@@ -111,7 +111,24 @@ class SolicitudesRepository:
             db.session.commit()
             return True
         return False
+    
+    @staticmethod
+    def get_solicitudes_con_levantamiento():
+        return db.session.query(Solicitudes, SolicitudesLevantamiento) \
+            .join(SolicitudesLevantamiento, Solicitudes.id == SolicitudesLevantamiento.solicitud) \
+            .join(TipoSolicitudes, Solicitudes.tipo == TipoSolicitudes.id) \
+            .filter(TipoSolicitudes.nombre == "Levantamiento") \
+            .all()
 
+    @staticmethod
+    def get_solicitudes_con_inclusion():
+        return db.session.query(Solicitudes, SolicitudesInclusion) \
+            .join(SolicitudesInclusion, Solicitudes.id == SolicitudesInclusion.solicitud) \
+            .join(TipoSolicitudes, Solicitudes.tipo == TipoSolicitudes.id) \
+            .filter(TipoSolicitudes.nombre == "Inclusion") \
+            .all()
+
+            
 class SolicitudesLevantamientoRepository:
     
     def save_to_db(solicitud, curso_matricular, curso_levantar, estado):
