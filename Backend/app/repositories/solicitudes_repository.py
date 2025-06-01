@@ -75,6 +75,7 @@ class SolicitudesRepository:
     
     @staticmethod
     def obtener_solicitudes_por_estudiante(carne_estudiante):
+        
         return (
             db.session.query(Solicitudes)
             .options(joinedload(Solicitudes.estado_rel))

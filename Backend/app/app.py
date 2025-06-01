@@ -2,8 +2,10 @@ from flask import Flask
 from extensions import db, scheduler, jwt  
 from dotenv import load_dotenv
 import os
+from flask_cors import CORS
 
 load_dotenv()
+
 
 def create_app():
     app = Flask(__name__)
@@ -45,6 +47,7 @@ def create_app():
     return app
 
 app = create_app()
+CORS(app)  # Permite todas las solicitudes de cualquier origen
 
 if __name__ == '__main__':
     # Evita arrancar scheduler varias veces en debug con autoreload

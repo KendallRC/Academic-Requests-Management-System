@@ -15,11 +15,13 @@ solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 # Recibe un JSON con: carne (str).
 
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
-@role_required('Admin', 'Estudiante')
+#@role_required('Admin', 'Estudiante')
 def historial_solicitudes():
-    data = request.get_json()
-    carne = data.get('carne')
+    carne = request.args.get('carne')  # Obtener parámetro 'carne' de la URL
+    if not carne:
+        return jsonify({"error": "Falta parámetro carne"}), 400
     
+   
     solicitudes = SolicitudesRepository.obtener_solicitudes_por_estudiante(carne)
     solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
     
