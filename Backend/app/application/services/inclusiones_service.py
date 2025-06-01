@@ -310,10 +310,6 @@ class InclusionesService():
     def delete_solicitud_inclusion(solicitud_id):
         inclusion = SolicitudesInclusionRepository.delete_inclusion_by_id(solicitud_id)
         if not inclusion:
-            return False, "Solicitud de inclusiÃ³n no encontrada"
+            return False, "Solicitud de inclusión no encontrada"
 
-        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(solicitud_id)
-        if not solicitud:
-            return False, "Solicitud no encontrada"
-
-        return True, "Solicitud de inclusiÃ³n eliminada correctamente"
+        return True, "Solicitud de inclusión eliminada correctamente"
