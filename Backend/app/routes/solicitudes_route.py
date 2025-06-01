@@ -1,7 +1,6 @@
 # Importación de dependencias
 from flask import Blueprint, jsonify, request
-from repositories.solicitudes_repository import SolicitudesRepository
-from application.dtos.solicitud_dto import SolicitudDTO
+from application.services.solicitudes_service import SolicitudesService
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from middleware.jwt_decorators import role_required
@@ -16,25 +15,22 @@ solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
 #@role_required('Admin', 'Estudiante')
-def historial_solicitudes():
+def historial_solicitudes_estudiante():
     carne = request.args.get('carne')  # Obtener parámetro 'carne' de la URL
     if not carne:
         return jsonify({"error": "Falta parámetro carne"}), 400
     
-   
-    solicitudes = SolicitudesRepository.obtener_solicitudes_por_estudiante(carne)
-    solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
+    solicitudes = SolicitudesService.get_solicitudes_estudiante(carne)
     
-    return {'solicitudes': solicitudes_dto}, 200
+    return {'solicitudes': solicitudes}, 200
 
 
 # Ruta para listar todas las solicitudes existentes.
 @solicitud_bp.route('/historial', methods=['GET'])
-@role_required('Asistente')
+#@role_required('Asistente')
 def listar_solicitudes():
-    solicitudes = SolicitudesRepository.obtener_todas_solicitudes()
-    solicitudes_dto = [SolicitudDTO(s).to_dict() for s in solicitudes]
-    return jsonify(solicitudes_dto), 200
+    solicitudes = SolicitudesService.get_all_solicitudes()    
+    return {'solicitudes': solicitudes}, 200
 
 @role_required('Asistente', 'Estudiante')
 @solicitud_bp.route('/levantamiento/eliminar', methods=['POST'])

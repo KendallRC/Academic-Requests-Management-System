@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback  } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import ModalMessage from '../../pages/ModalMessage';
@@ -6,27 +6,11 @@ import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
 
 const periodos = [  
-    { id: 1, name: 'Semestre 1-2025', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
-    { id: 2, name: 'Semestre 2-2025', tipo: "inclusion", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
+    { id: 1, name: 'Semestre 1', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
+    { id: 2, name: 'Semestre 2', tipo: "inclusion", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
 ];
 
 const Historial = () => {
-    const [data, setData] = useState([
-        { id: 1, tipo: "Levantamiento", carnet: '2022093947', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', fecha:'25-02-2025' },
-        { id: 2, tipo: "Inclusión", carnet: '2021045563', estado: 'Pendiente', estudiante: 'Ana Sofia Solano', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', fecha:'25-02-2025'},
-        { id: 3, tipo: "Inclusión", carnet: '2024126457', estado: 'Pendiente', estudiante: 'Carlos Andres Vargas', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', fecha:'25-02-2025' },
-        { id: 4, tipo: "Levantamiento", carnet: '2022083142', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', fecha:'25-02-2025'},
-        { id: 5, tipo: "Inclusión", carnet: '2023559740', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', fecha:'25-02-2025'}
-    ]);
-
-    const headers = [
-        { name:'Tipo', key: 'tipo' },
-        { name: 'Estudiante', key: 'estudiante' },
-        { name: 'Carnet', key: 'carnet' },
-        { name: 'Curso a levantar / Matricular', key: 'curso'},
-        { name: 'Fecha', key: 'fecha'},
-        { name: 'Estado', key: 'estado'}
-    ];
 
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
     const [searchTerm, setSearchTerm] = useState('');
@@ -34,6 +18,7 @@ const Historial = () => {
     const [selectedRows, setSelectedRows] = useState([]); // Estado para las filas seleccionadas
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
+    const [data, setData] = useState([]);
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -42,6 +27,47 @@ const Historial = () => {
         }
         setSortConfig({ key, direction });
     };
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+        try {
+          
+            const response = await fetch(`http://localhost:5000/solicitudes/historial`);
+            const result = await response.json();
+    
+            const solicitudesFormateadas = result.solicitudes.map(s => ({
+                        id: s.id,
+                        tipo: s.tipo,
+                        carne: s.carne_estudiante,
+                        estado: s.estado,
+                        estudiante: s.nombre_estudiante,
+                        curso: s.curso_levantar_matricular,
+                        periodo: s.periodo,  // ← usar periodo directamente
+                        año: s.anho          // ← usar año directamente (o s.anho si así viene)
+                    }));
+    
+                    setData(solicitudesFormateadas);
+                    setFilteredData(solicitudesFormateadas);
+                } catch (error) {
+                    console.error("Error al cargar las solicitudes:", error);
+                }
+            };
+    
+        fetchSolicitudes();
+        }, []);
+    
+
+    const headers = [
+        { name:'Tipo', key: 'tipo' },
+        { name: 'Estudiante', key: 'estudiante' },
+        { name: 'Carné', key: 'carne' },
+        { name: 'Curso a levantar / Matricular', key: 'curso'},
+        { name: 'Año', key: 'año'},
+        { name: 'Periodo', key: 'periodo'},
+        { name: 'Estado', key: 'estado'}
+    ];
+
+    
 
     const filteredData = useMemo(() => {
         return data.filter(row => {
@@ -94,9 +120,10 @@ const Historial = () => {
         <tr {...rowProps}>
             <td>{row.tipo}</td>
             <td>{row.estudiante}</td>
-            <td>{row.carnet}</td>
+            <td>{row.carne}</td>
             <td>{row.curso}</td>
-            <td>{row.fecha}</td>
+            <td>{row.año}</td>
+            <td>{row.periodo}</td>
             <td className={`status-badge ${
                 row.estado === "Rechazada" ?  "rejected" :
                 row.estado === "Aprobada" ? "approved" : "pending"
