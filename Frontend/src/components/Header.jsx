@@ -8,11 +8,33 @@ import { Link, useNavigate } from 'react-router-dom';
 import Notificaciones from '../components/notificaciones/Notificaciones';
 
 const Header = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+    const navigate = useNavigate();
+
     const [showNotifications, setShowNotifications] = useState(false);
 
     const toggleNotifications = () => {
         setShowNotifications(!showNotifications);
     };
+
+    const doLogout = async () => {
+        try {
+            const response = await fetch(`${API_URL}/login/logout`, {
+                method: 'POST',
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Error cerrando sesión.');
+            }
+
+            navigate('/login');
+        } catch (error) {
+            throw error;
+        }
+    };
+
 
     return (
         <header className="header-container">
@@ -28,7 +50,7 @@ const Header = () => {
                 <Link to={'/perfil'} className="header-icon-link">
                     <PiUserCircle className="header-icon" />
                 </Link>
-                <LuLogOut className="header-icon" />
+                <LuLogOut className="header-icon" onClick={doLogout}/>
                 {showNotifications && (
                     <Notificaciones onClose={() => setShowNotifications(false)} />
                 )}

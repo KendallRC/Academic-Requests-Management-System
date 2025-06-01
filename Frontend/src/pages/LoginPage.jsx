@@ -1,40 +1,74 @@
-import { React, useState } from 'react';
+import { React, useState, useContext } from 'react';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import image from '../assets/aerea_tec.jpg';
 import logo from '../assets/logoTEC.svg';
-import { useMediaQuery } from 'react-responsive';
-import { useAuth } from '../contexts/authcontext/Index';
 import { Link, useNavigate } from 'react-router-dom';
 import './LoginPage.css';
+import { AuthContext } from '../contexts/authcontext/Index';
 
 const LoginPage = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isSigningIn, setIsSigningIn] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const isTabletOrMobile = useMediaQuery({ query: '(max-width: 768px)' });
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate(); // Mueve useNavigate aquí
 
+    const { role, updateRole } = useContext(AuthContext);
+
     const doSignInWithEmailAndPassword = async (email, password) => {
-        // TODO: Implement authentication logic
+        try {
+            const response = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'include',
+                body: JSON.stringify({ email, password })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                setErrorMessage('El correo y contraseña ingresados no coinciden con algún usuario registrado.');
+                throw new Error(errorData.error || 'Error de autenticación');
+            }
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            setErrorMessage('Error intentando conectar con la base de datos, por favor intente de nuevo.');
+            throw error;
+        }
     };
 
     const onSubmit = async (e) => {
         e.preventDefault(); // Asegúrate de prevenir el comportamiento por defecto del formulario
+        if (isSigningIn) return;  // Evitar dobles envíos
+        setIsSigningIn(true);
+        setErrorMessage('');
+
         if (!isSigningIn) {
             setIsSigningIn(true);
             try {
-                await doSignInWithEmailAndPassword(email, password); // Implementa la lógica de autenticación
-                navigate('/inicio', { replace: true }); // Navega a /inicio después de iniciar sesión
+                await doSignInWithEmailAndPassword(email, password);
+                await updateRole();
+                if (role === 'Estudiante') {
+                    navigate('/historialEstudiante', { replace: true });
+                } else if (role === 'Asistente' || role === 'Profesora' || role === 'Administrador') {
+                    navigate('/inicio', { replace: true });
+                } else {
+                    setErrorMessage(`Rol no reconocido (${role}). Comuníquese con soporte.`);
+                }
             } catch (error) {
-                setIsSigningIn(false); // Asegúrate de restablecer el estado de inicio de sesión
-                if (error.code === 'auth/invalid-credential') {
-                    setErrorMessage('El correo y contraseña no coinciden con algún usuario registrado');
+                if (error.message === 'Invalid credentials') {
+                    setErrorMessage('El correo y contraseña no coinciden con algún usuario registrado.');
                 } else {
                     console.error('Unexpected error:', error);
+                    setErrorMessage('Error inesperado, por favor intente de nuevo');
                 }
+            } finally {
+                setIsSigningIn(false);
             }
         }
     };

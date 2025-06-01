@@ -14,6 +14,9 @@ def create_app():
     # 🔹 Configuración del JWT
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 
+    # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React
+    CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
+
     # 🔹 Inicializar extensiones
     db.init_app(app)
     scheduler.init_app(app)
@@ -50,7 +53,7 @@ def create_app():
     return app
 
 app = create_app()
-CORS(app)  # Permite todas las solicitudes de cualquier origen
+#CORS(app)  # Permite todas las solicitudes de cualquier origen
 
 if __name__ == '__main__':
     # Evita arrancar scheduler varias veces en debug con autoreload
