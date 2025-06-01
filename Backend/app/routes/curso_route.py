@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from repositories.curso_repository import CursoRepository
 from middleware.jwt_decorators import role_required
+from application.services.cursos_service import CursosService
 
 curso_bp = Blueprint('curso', __name__, url_prefix='/curso')
 
@@ -27,9 +28,8 @@ def crear_curso():
 @role_required('Asistente', 'Estudiante')
 @curso_bp.route('/get_all', methods=['GET'])
 def obtener_todos():
-    cursos = CursoRepository.get_all()
-    resultado = [{'codigo': c.codigo, 'nombre': c.nombre, 'estado': c.estado} for c in cursos]
-    return jsonify(resultado), 200
+    
+    return jsonify(CursosService.get_all()), 200
 
 
 # Ruta para obtener un curso por su código
