@@ -64,10 +64,11 @@ const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRe
                                         ) : (withFilter && <IoFilter className="filter-icon-table" />)}
                                     </th>
                                 );
-                            }else{
+                            }else{                                
+                                const displayLabel = typeof headerItem === 'object' ? headerItem.name : headerItem;
                                 return (
                                     <th key={index}>
-                                        {headerItem}
+                                        {displayLabel || headerItem}
                                     </th>
                                 );
                             }

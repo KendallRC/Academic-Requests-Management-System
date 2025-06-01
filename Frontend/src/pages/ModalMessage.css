@@ -82,6 +82,19 @@
     background-color: var(--azulTEC);
 }
 
+.modal-boton.disabled {
+    background-color: #ccc;
+    border-color: #ccc;
+    color: #666;
+    cursor: not-allowed;
+}
+
+.modal-boton.disabled:hover {
+    background-color: #ccc;
+    border-color: #ccc;
+    color: #666;
+}
+
 .modal-boton-cancel:hover {
     border-color: var(--azulTEC);
     color: var(--azulTEC);
@@ -110,6 +123,48 @@
 .modal-add-curso .modal-boton {
     width: 100%;
     margin-top: 0.75rem;
+}
+
+.modal-select-crear-solicitud {
+    width: 100%;
+    padding: 0.5rem 0;
+    border: none;
+    font-size: 15px;
+    box-sizing: border-box;
+    color: black;
+    background-color: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.modal-select-crear-solicitud button {
+    width: 100%;
+    border: none;
+    font-size: 1rem;
+    border-radius: 10px;
+    background-color: #004379;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-select-crear-solicitud h3{
+    font-size: 1.2rem;
+    margin-bottom: 0rem;
+}
+
+.modal-select-crear-solicitud .date {
+    padding: 0.5rem 0;
+    font-weight: 600;
+}
+
+
+.modal-select-crear-solicitud .periodo-state {
+    align-items: center;
+    padding: 0.5rem 0.5rem 1.5rem 0.5rem;
+    font-weight: 600;
 }
 
 @media (max-width: 768px) {
