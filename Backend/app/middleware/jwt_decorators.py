@@ -1,6 +1,7 @@
 from functools import wraps
 from flask import jsonify, request
 from flask_jwt_extended import decode_token, exceptions as jwt_exceptions
+from jwt.exceptions import ExpiredSignatureError
 
 def role_required(*roles):
     def decorator(fn):
@@ -11,7 +12,7 @@ def role_required(*roles):
                 return jsonify(msg="Token no encontrado en la cookie"), 401
             try:
                 decoded = decode_token(token)
-            except (jwt_exceptions.NoAuthorizationError, jwt_exceptions.DecodeError, Exception):
+            except (jwt_exceptions.NoAuthorizationError, jwt_exceptions.JWTDecodeError, ExpiredSignatureError, Exception):
                 return jsonify(msg="Token inválido o expirado"), 401
 
             user_role = decoded.get("role")

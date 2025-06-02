@@ -6,8 +6,8 @@ from application.dtos.grupo_dto import GrupoDTO
 grupo_bp = Blueprint('grupos', __name__, url_prefix='/grupos')
 
 # Ruta para crear un grupo
-@role_required('Asistente')
 @grupo_bp.route('/crear_grupo', methods=['POST'])
+@role_required('Asistente')
 def crear_grupo():
     data = request.get_json()
     codigo_curso, numero, cupos, horarios = data.get('codigo_curso'), data.get('numero'), data.get('cupos'), data.get('horarios')
@@ -19,8 +19,8 @@ def crear_grupo():
     return jsonify({'error': 'Error al crear el grupo. Puede que ya exista o haya datos inválidos.'}), 400
 
 # Ruta para obtener todos los grupos
-@role_required('Asistente')
 @grupo_bp.route('/', methods=['GET'])
+@role_required('Asistente')
 def obtener_grupos():
     grupos = GruposRepository.get_all()
     return jsonify(grupos), 200

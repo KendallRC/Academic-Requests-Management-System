@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import './Anteproyecto.css';
 import Tabla from '../tabla/Tabla';
 import * as XLSX from 'xlsx';
@@ -6,23 +7,17 @@ import { FaDownload } from "react-icons/fa";
 import { SlArrowDown } from "react-icons/sl";
 
 const Anteproyecto = () => {
-    const [data, setData] = useState([
-        { carnet: '2022093947', nombre: 'JUAN', apellidos: 'PÉREZ', nombreProyecto: 'Sistema de Gestión', estado: 'Esperando correcciones' },
-        { carnet: '2023065689', nombre: 'MARÍA', apellidos: 'GÓMEZ', nombreProyecto: 'Aplicación Móvil', estado: 'Completado' },
-        { carnet: '2021445562', nombre: 'CARLOS', apellidos: 'RODRÍGUEZ', nombreProyecto: 'Plataforma Web', estado: 'Esperando correcciones' },
-        { carnet: '2020368548', nombre: 'ANA', apellidos: 'JIMÉNEZ', nombreProyecto: 'Sistema de Inventario', estado: 'Esperando correcciones' },
-        { carnet: '2020368548', nombre: 'ANA', apellidos: 'JIMÉNEZ', nombreProyecto: 'Sistema de Inventario', estado: 'Esperando correcciones' },
-    ]);
-    const [filteredData, setFilteredData] = useState(data);
+    const API_URL = import.meta.env.VITE_API_URL;
     const [isDragging, setIsDragging] = useState(false);
     const [previewData, setPreviewData] = useState([]);
     const [showOverlay, setShowOverlay] = useState(false);
-    const [carnet, setCarnet] = useState('');
+    const [carne, setCarne] = useState('');
     const [nombre, setNombre] = useState('');
     const [apellidos, setApellidos] = useState('');
     const [nombreProyecto, setNombreProyecto] = useState('');
     const [estado, setEstado] = useState('');
-    
+    const [data, setData] = useState([]);
+    const [filteredData, setFilteredData] = useState(data);
 
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [newProject, setNewProject] = useState('');
@@ -31,7 +26,33 @@ const Anteproyecto = () => {
     const [isEditMode, setIsEditMode] = useState(false); // Add this state to track edit mode
     const [editingStudent, setEditingStudent] = useState(null); // Track which student is being edited
 
-    const headers = ['Carnet', 'Nombre', 'Apellidos', 'Nombre del proyecto', 'Estado'];
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/anteproyectos/get_all`);
+            const result = response.data;
+            
+            console.log(result)
+            const solicitudesFormateadas = result.map(s => ({
+                nombre: s.nombre,
+                apellidos: s.apellido,
+                carne: s.carne,
+                nombreProyecto: s.contexto,
+                estado: s.estado,
+            }));
+
+            setData(solicitudesFormateadas);
+            setFilteredData(solicitudesFormateadas)
+          
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
+
+    const headers = ['Carné', 'Nombre', 'Apellidos', 'Nombre del proyecto', 'Estado'];
 
     const handleAddStudent = () => setShowOverlay(true);
 
@@ -70,8 +91,8 @@ const Anteproyecto = () => {
     };
 
     const renderAvailableStudentsRow = (student) => (
-        <tr key={student.carnet} onClick={() => handleStudentRowClick(student)}>
-            <td>{student.carnet}</td>
+        <tr key={student.carne} onClick={() => handleStudentRowClick(student)}>
+            <td>{student.carne}</td>
             <td>{student.nombre}</td>
             <td>{student.apellidos}</td>
         </tr>
@@ -121,7 +142,7 @@ const Anteproyecto = () => {
         setIsEditMode(true);
         setEditingStudent(row);
         
-        setCarnet(row.carnet || '');
+        setCarne(row.carne || '');
         setNombre(row.nombre || '');
         setApellidos(row.apellidos || '');
         setNombreProyecto(row.nombreProyecto || '');
@@ -135,7 +156,7 @@ const Anteproyecto = () => {
         setIsEditMode(false);
         setEditingStudent(null);
         
-        setCarnet('');
+        setCarne('');
         setNombre('');
         setApellidos('');
         setNombreProyecto('');
@@ -144,13 +165,13 @@ const Anteproyecto = () => {
 
     const handleSaveStudent = () => {
         // Validation
-        if (!carnet || !nombre || !apellidos || !nombreProyecto) {
+        if (!carne || !nombre || !apellidos || !nombreProyecto) {
             alert('Por favor, complete todos los campos obligatorios.');
             return;
         }
 
         const studentData = {
-            carnet,
+            carne,
             nombre,
             apellidos,
             nombreProyecto,
@@ -160,7 +181,7 @@ const Anteproyecto = () => {
         if (isEditMode && editingStudent) {
             // Update existing student
             const updatedData = data.map(student => 
-                student.carnet === editingStudent.carnet ? studentData : student
+                student.carne === editingStudent.carne ? studentData : student
             );
             setData(updatedData);
             console.log('Estudiante actualizado:', studentData);
@@ -174,15 +195,15 @@ const Anteproyecto = () => {
     };
 
     const renderRow = (row) => (
-        <tr onDoubleClick={() => handleEditMode(row)} key={row.carnet}>
-            <td>{row.carnet}</td>
+        <tr onDoubleClick={() => handleEditMode(row)} key={row.carne}>
+            <td>{row.carne}</td>
             <td>{row.nombre}</td>
             <td>{row.apellidos}</td>
             <td>{row.nombreProyecto}</td>
             <td
                 className={`status-badge ${
-                    row.estado === 'Completado' ? 'approved' : 
-                    row.estado === 'Esperando correcciones' ? 'pending' : 
+                    row.estado === 'Aprobado' ? 'approved' : 
+                    row.estado === 'Pendiente' ? 'pending' : 
                     'rejected'
                 }`}
             >
@@ -224,7 +245,7 @@ const Anteproyecto = () => {
                 onChange={(e) => {
                     const searchValue = e.target.value.toLowerCase();
                     setFilteredData(data.filter((row) =>
-                        row.carnet.toString().toLowerCase().includes(searchValue) ||
+                        row.carne.toString().toLowerCase().includes(searchValue) ||
                         row.nombre.toLowerCase().includes(searchValue) ||
                         row.apellidos.toLowerCase().includes(searchValue) ||
                         row.nombreProyecto.toLowerCase().includes(searchValue) ||
@@ -270,12 +291,12 @@ const Anteproyecto = () => {
                         
                         {/* Form fields - these should already exist in your component */}
                         <div className="form-group">
-                            <label htmlFor="carnet">Carnet:</label>
+                            <label htmlFor="carne">Carne:</label>
                             <input
                                 type="text"
-                                id="carnet"
-                                value={carnet}
-                                onChange={(e) => setCarnet(e.target.value)}
+                                id="carne"
+                                value={carne}
+                                onChange={(e) => setCarne(e.target.value)}
                                 disabled={isEditMode} // Disable carnet editing in edit mode
                             />
                         </div>
@@ -357,7 +378,7 @@ const Anteproyecto = () => {
                                     className="confirm-button"
                                     onClick={() => {
                                         const transformedData = previewData.map((item) => ({
-                                            carnet: item.Carnet,
+                                            carne: item.Carne,
                                             nombre: item.Nombre.trim(),
                                             apellidos: item.Apellidos.trim(),
                                             nombreProyecto: item["Nombre del proyecto"].trim(),

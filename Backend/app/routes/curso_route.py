@@ -25,8 +25,8 @@ def crear_curso():
 
 # Ruta para obtener todos los cursos
 # No recibe parámetros. Retorna una lista con todos los cursos registrados.
-@role_required('Asistente', 'Estudiante')
 @curso_bp.route('/get_all', methods=['GET'])
+@role_required('Asistente', 'Estudiante')
 def obtener_todos():
     
     return jsonify(CursosService.get_all()), 200

@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from repositories.anteproyectos_repository import AnteproyectosRepository
-from application.dtos.usuario_dto import UsuarioDTO
+from application.services.anteproyectos_service import AnteproyectosService
 from application.services.extracted_files.get_info_anteproyecto import get_info_anteproyecto
 from middleware.jwt_decorators import role_required
 
@@ -9,8 +9,8 @@ anteproyecto_bp = Blueprint('anteproyectos', __name__, url_prefix='/anteproyecto
 
 # Ruta para registrar anteproyectos
 # Recibe el anteproyecto en excel
-@role_required('Profesora')
 @anteproyecto_bp.route('/anteproyectos_excel', methods=['POST'])
+@role_required('Profesora')
 def registrar_usuarios_excel():
     
     # Endpoint para registrar usuarios desde un archivo Excel.
@@ -35,3 +35,9 @@ def registrar_usuarios_excel():
 
     except Exception as e:
         return jsonify({"error": f"Error al procesar el archivo: {str(e)}"}), 500
+    
+    
+@anteproyecto_bp.route('/get_all', methods=['GET'])
+#@role_required('Profesora')
+def get_all():
+    return jsonify(AnteproyectosService.get_all()), 201

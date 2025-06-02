@@ -3,6 +3,7 @@ from extensions import db, scheduler, jwt
 from dotenv import load_dotenv
 import os
 from flask_cors import CORS
+from datetime import timedelta
 
 load_dotenv()
 
@@ -12,6 +13,7 @@ def create_app():
     app.config.from_object('config.Config')
 
     # 🔹 Configuración del JWT
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=30)  # Ejemplo: 30 minutos
     app.config["JWT_ACCESS_COOKIE_NAME"] = "access_token"
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 

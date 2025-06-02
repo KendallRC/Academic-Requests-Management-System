@@ -34,7 +34,11 @@ class AnteproyectosRepository:
         db.session.commit()  # Confirmar todos los cambios en la base de datos de una sola vez
         return anteproyectos_creados
     
-    
+    @staticmethod
     def get_filter_by_estudiante(carne):
         return Anteproyecto.query.filter_by(carne=carne).first()
+    
+    @staticmethod
+    def get_all():
+        return Anteproyecto.query.all()
         
