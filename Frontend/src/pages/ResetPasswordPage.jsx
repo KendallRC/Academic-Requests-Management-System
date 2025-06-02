@@ -1,104 +1,129 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-// import { doVerifyPasswordResetCode, doConfirmPasswordReset } from "../firebase/auth";
-import { useMediaQuery } from 'react-responsive';
+import logo from '../assets/logoTEC.svg';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { Link, useNavigate } from 'react-router-dom';
 import './ResetPasswordPage.css';
 
 const ResetPasswordPage = () => {
+    const [email, setEmail] = useState('');
+    const [lastPassword, setLastPassword] = useState('');
+    const [showLastPassword, setShowLastPassword] = useState(false);
+
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+
     const [confirmPassword, setConfirmPassword] = useState('');
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState(false);
-    const [oobCode, setOobCode] = useState("");
-    const navigate = useNavigate();
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-    useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const code = urlParams.get("oobCode");
-        setOobCode(code);
+    const [message, setMessage] = useState('');
 
-        doVerifyPasswordResetCode(code)
-            .then(response => {
-                console.log("Verification response:", response);
-            })
-            .catch(error => {
-                return navigate("/login", { replace: true });
-            });
-    }, []);
+    const doSendPasswordResetEmail = async (email) => {}// TODO
 
-    useEffect(() => {
-        if (password && confirmPassword && password !== confirmPassword) {
-            setError("Las contraseñas no coinciden.");
-        } else {
-            setError("");
-        }
-    }, [password, confirmPassword]);
-
-    const isSubmitDisabled = !password || !confirmPassword || password !== confirmPassword;
-
-    const handleSubmit = async (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
-        try {
-            await doConfirmPasswordReset(oobCode, password);
-            setSuccess(true);
-            await new Promise(resolve => setTimeout(resolve, 5000));
-            navigate("/login", { replace: true });
-        } catch (error) {
-            console.error("Error during password reset:", error);
-            if (error.code === "auth/invalid-action-code") {
-                setError("Codigo de acción inválido o vencido. Por favor, verifica el enlace que recibiste.");
-            } else if (error.code === "auth/weak-password") {
-                setError("La contraseña debe tener al menos 6 caracteres.");
-            } else {
-                setError("Error al restablecer la contraseña. Por favor, intenta de nuevo.");
-            }
+        if (email) {
+            doSendPasswordResetEmail(email);
         }
+        setMessage(`Se ha enviado un link para el restablecimiento de contraseña a la dirección ${email}. Por favor, revisa tu bandeja de entrada.`);
     };
 
     return (
-        <div className="reset-password-container">
-            <div className="reset-password-card">
-                {success ? (
-                    <p className="reset-password-success">
-                        ¡Contraseña restablecida con éxito! Volviendo a iniciar sesion...
-                    </p>
-                ) : (
-                    <>
-                        <h2 className="reset-password-title">Crea una nueva contraseña</h2>
-                        <form onSubmit={handleSubmit}>
-                            <div style={{ marginBottom: '20px' }}>
-                                <label className="reset-password-label">Nueva contraseña</label>
-                                <input
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                    className="reset-password-input"
-                                />
-                            </div>
-                            <div style={{ marginBottom: '15px' }}>
-                                <label className="reset-password-label">Confirmar contraseña</label>
-                                <input
-                                    type="password"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    required
-                                    className="reset-password-input"
-                                />
-                            </div>
-                            {error && <p className="reset-password-error">{error}</p>}
-                            <button
-                                type="submit"
-                                disabled={isSubmitDisabled}
-                                className="reset-password-button"
-                            >
-                                Restablecer contraseña
-                            </button>
-                        </form>
-                    </>
-                )}
+        <div className="forgot-password-container">
+        <nav className='forgot-password-header'>
+            <div className="nav-logo">
+                <img src={logo} alt="Logo del Tecnológico de Costa Rica" className="nav-logo" />
             </div>
+            <p className="login">
+                <Link to={'/login'} className="login-link">
+                    Iniciar Sesión
+                </Link>
+            </p>
+        </nav>
+        <div className="forgot-password-card">
+            <h1 className="forgot-password-title">Cambio de contraseña</h1>
+            <form onSubmit={handleSubmit} className="forgot-password-form">
+                <div>
+                    <input
+                        type="email"
+                        id="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className={`reset-password-input`}
+                        placeholder="Correo @estudiantec.cr / @itcr.ac.cr"
+                    />
+                </div>
+                <div className='input-with-icon'>
+                    <input
+                        type={showLastPassword ? "text" : "password"}
+                        id="lastPassword"
+                        value={lastPassword}
+                        onChange={(e) => setLastPassword(e.target.value)}
+                        required
+                        className={`reset-password-input`}
+                        placeholder="Contraseña temporal"
+                    />
+                    <button
+                        type="button"
+                        className="eye-toggle-reset"
+                        onClick={() => setShowLastPassword(!showLastPassword)}
+                        aria-label="Mostrar u ocultar contraseña"
+                    >
+                        {showLastPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                </div>
+                <div className='input-with-icon'>
+                    <input
+                        type={showPassword ? "text" : "password"}
+                        id="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        className={`reset-password-input`}
+                        placeholder="Nueva contraseña"
+                    />
+                    <button
+                        type="button"
+                        className="eye-toggle-reset"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label="Mostrar u ocultar contraseña"
+                    >
+                        {showPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                </div>
+                <div className='input-with-icon'>
+                    <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        id="confirmPassword"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        className={`reset-password-input`}
+                        placeholder="Confirmar contraseña"
+                    />
+                    <button
+                        type="button"
+                        className="eye-toggle-reset"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        aria-label="Mostrar u ocultar contraseña"
+                    >
+                        {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                </div>
+                <button
+                    type="submit"
+                    className={`forgot-password-button`}
+                >
+                    Cambiar contraseña
+                </button>
+            </form>
+            {message && (
+                <p className={`forgot-password-message`}>
+                    {message}
+                </p>
+            )}
         </div>
+    </div>
     );
 };
 
