@@ -23,7 +23,9 @@ const Inclusion = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/solicitudes/inclusion/get_all`);
+            const response = await axios.get(`${API_URL}/solicitudes/inclusion/get_all`, {
+                withCredentials: true,
+            });
             const result = response.data;
             const solicitudesFormateadas = result.map(s => ({
                 id: s.id,
@@ -124,7 +126,7 @@ const Inclusion = () => {
             const term = searchTerm.toLowerCase();
             return (
                 s.carne.toLowerCase().includes(term) ||
-                s.nombre.toLowerCase().includes(term) ||
+                s.curso_matricular.toLowerCase().includes(term) ||
                 (s.estudiante && s.estudiante.toLowerCase().includes(term))
             );
         });

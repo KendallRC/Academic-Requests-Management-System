@@ -33,7 +33,9 @@ const Historial = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/solicitudes/historial`);
+            const response = await axios.get(`${API_URL}/solicitudes/historial`, {
+                withCredentials: true,
+            });
             const result = response.data;
 
             const solicitudesFormateadas = result.map(s => ({

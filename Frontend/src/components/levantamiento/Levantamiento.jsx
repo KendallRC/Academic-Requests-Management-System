@@ -24,7 +24,9 @@ const Levantamiento = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/solicitudes/levantamiento/get_all`);
+            const response = await axios.get(`${API_URL}/solicitudes/levantamiento/get_all`, {
+                withCredentials: true,
+            });
             const result = response.data;
             const solicitudesFormateadas = result.map(s => ({
                 id: s.id,

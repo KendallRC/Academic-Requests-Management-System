@@ -28,7 +28,6 @@ def crear_curso():
 @curso_bp.route('/get_all', methods=['GET'])
 @role_required('Asistente', 'Estudiante')
 def obtener_todos():
-    
     return jsonify(CursosService.get_all()), 200
 
 
