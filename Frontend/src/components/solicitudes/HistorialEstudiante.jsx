@@ -40,11 +40,9 @@ const HistorialEstudiante = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const carne = "20220002";
-            const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
-                params: { carne }  // Pasar carne como parámetro query
-            });
-
+                const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
+                    withCredentials: true
+                });
             const result = response.data;
 
             const solicitudesFormateadas = result.map(s => ({

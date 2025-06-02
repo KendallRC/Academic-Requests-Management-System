@@ -12,6 +12,7 @@ def create_app():
     app.config.from_object('config.Config')
 
     # 🔹 Configuración del JWT
+    app.config["JWT_ACCESS_COOKIE_NAME"] = "access_token"
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 
     # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React

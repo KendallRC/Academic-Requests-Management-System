@@ -4,6 +4,7 @@ from application.services.solicitudes_service import SolicitudesService
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from middleware.jwt_decorators import role_required
+from flask_jwt_extended import get_jwt_identity, get_jwt, verify_jwt_in_request
 
 # Definición del blueprint para agrupar rutas relacionadas con solicitudes
 solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
@@ -14,9 +15,12 @@ solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 # Recibe un JSON con: carne (str).
 
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
-#@role_required('Admin', 'Estudiante')
+@role_required('Admin', 'Estudiante')
 def historial_solicitudes_estudiante():
-    carne = request.args.get('carne')  # Obtener parámetro 'carne' de la URL
+    verify_jwt_in_request(locations=["cookies"])
+
+    carne = get_jwt_identity()
+
     if not carne:
         return jsonify({"error": "Falta parámetro carne"}), 400
     
