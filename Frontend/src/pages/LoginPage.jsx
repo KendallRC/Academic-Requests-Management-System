@@ -17,7 +17,7 @@ const LoginPage = () => {
 
     const navigate = useNavigate(); // Mueve useNavigate aquí
 
-    const { role, updateRole } = useContext(AuthContext);
+    const { updateRole } = useContext(AuthContext);
 
     const doSignInWithEmailAndPassword = async (email, password) => {
         try {
@@ -52,7 +52,7 @@ const LoginPage = () => {
             setIsSigningIn(true);
             try {
                 await doSignInWithEmailAndPassword(email, password);
-                await updateRole();
+                const role = await updateRole();
                 if (role === 'Estudiante') {
                     navigate('/historialEstudiante', { replace: true });
                 } else if (role === 'Asistente' || role === 'Profesora' || role === 'Administrador') {

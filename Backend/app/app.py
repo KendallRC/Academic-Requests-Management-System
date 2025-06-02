@@ -44,6 +44,12 @@ def create_app():
     from routes.login_route import login_bp
     app.register_blueprint(login_bp)
 
+    from routes.grupos_route import grupo_bp
+    app.register_blueprint(grupo_bp)
+
+    from routes.estadisticas_route import estadistica_bp
+    app.register_blueprint(estadistica_bp)
+
     from routes.reporte_route import reporte_bp
     app.register_blueprint(reporte_bp)
     
