@@ -4,6 +4,7 @@ import './EditUsuarios.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Select from 'react-select';
 
 const EditUsuarios = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -16,10 +17,18 @@ const EditUsuarios = () => {
     const [apellidos, setApellidos] = useState('');
     const [carnet, setCarnet] = useState('');
     const [correo, setCorreo] = useState('');
+    const [rol, setRol] = useState('');
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
     const [isSaved, setIsSaved] = useState(false);
+
+    const options = [
+        { label: 'Administrador', value: 'Administrador' },
+        { label: 'Estudiante', value: 'Estudiante' },
+        { label: 'Asistente', value: 'Asistente' },
+        { label: 'Profesora', value: 'Profesora' }
+    ];
 
     useEffect(() => {
         if (usuario) {
@@ -27,6 +36,8 @@ const EditUsuarios = () => {
             setApellidos(usuario.apellidos || '');
             setCarnet(usuario.carne || '');
             setCorreo(usuario.correo || '');
+            const rolInicial = options.find(opt => opt.value === usuario.rol);
+            setRol(rolInicial || '');
         } else {
             setModalTipo(1);
             setModalMensaje('Error cargando la información del usuario.');
@@ -35,12 +46,20 @@ const EditUsuarios = () => {
 
     const save = async () => {
         try {
+            const rolMap = {
+                Administrador: 1,
+                Estudiante: 2,
+                Asistente: 3,
+                Profesora: 4
+            };
+
             const response = await axios.put(
                 `${API_URL}/usuarios/${carnet}`,
                 {
                     nombre: nombre,
                     apellidos: apellidos,
                     email: correo,
+                    rol: rolMap[rol.label],
                     },
                     {
                     withCredentials: true,  // Muy importante para enviar cookies
@@ -127,6 +146,15 @@ const EditUsuarios = () => {
                         placeholder='Correo @estudiantec.cr'
                         value={correo}
                         onChange={(e) => setCorreo(e.target.value)}/>
+                </div>
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Rol</label>
+                    <Select className='progra-select'
+                            options={options}
+                            closeMenuOnSelect={true}
+                            value={rol}
+                            onChange={(selected)=>setRol(selected)}
+                        />
                 </div>
                 <div className="add-curso-save-container">
                     <button className="add-curso-save-btn" onClick={saveClick}>
