@@ -40,7 +40,7 @@ const HistorialEstudiante = () => {
 
     const headers = [
         { name:'Tipo', key: 'tipo' },
-        { name: 'Curso a levantar/incluir', key: 'curso'},
+        { name: 'Curso', key: 'curso'},
         { name: 'Fecha', key: 'fecha'},
         { name: 'Estado', key: 'estado'}
     ];
@@ -146,7 +146,7 @@ const HistorialEstudiante = () => {
                     <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
                 </div>
             </div>
-            <div className="levantamiento-search-container">
+            <div className="search-container">
                 <FaSearch className="levantamiento-search-icon" />
                 <input
                     type="text"

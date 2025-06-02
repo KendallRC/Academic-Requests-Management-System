@@ -25,20 +25,43 @@ import HistorialEstudiante from './components/solicitudes/HistorialEstudiante'
 import CrearLevantamientoForm from './components/levantamiento/CrearLevantamientoForm'
 import CrearInclusionForm from './components/inclusion/CrearInclusionForm'
 
-const renderWithHeader = (Component) => (
+const renderWithHeader = (Component, isMobileMenuOpen, onMenuToggle, onMenuClose) => (
   <>
-      <Header className="sticky-top" />
+      <Header 
+        className="sticky-top" 
+        onMenuToggle={onMenuToggle}
+        isMobileMenuOpen={isMobileMenuOpen}
+      />
       <div className="container">
-        <Menu />
+        <Menu 
+          isOpen={isMobileMenuOpen}
+          onClose={onMenuClose}
+        />
         <div className="app-content">
           <Component />
         </div>
+        {/* Mobile overlay */}
+        {isMobileMenuOpen && (
+          <div 
+            className="mobile-overlay"
+            onClick={onMenuClose}
+          />
+        )}
       </div>
   </>
 );
 
 function App() {
   const [count, setCount] = useState(0)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen)
+  }
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false)
+  }
 
   return (
       <>
@@ -50,8 +73,8 @@ function App() {
         <Route
           path="/inicio"
           element={
-            // <PrivateRoute> // TODO : Descomentar cuando se implemente la autenticación
-              renderWithHeader(Dashboard)
+            // <PrivateRoute>
+              renderWithHeader(Dashboard, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -59,15 +82,15 @@ function App() {
           path="/levantamiento"
           element={
             // <PrivateRoute>
-              renderWithHeader(Levantamiento)
-            // </PrivateRoute> *
+              renderWithHeader(Levantamiento, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
+            // </PrivateRoute>
           }
         />
         <Route
           path="/inclusion"
           element={
             // <PrivateRoute>
-              renderWithHeader(Inclusion)
+              renderWithHeader(Inclusion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -75,7 +98,7 @@ function App() {
           path="/anteproyectos"
           element={
             // <PrivateRoute>
-              renderWithHeader(Anteproyecto)
+              renderWithHeader(Anteproyecto, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -83,7 +106,7 @@ function App() {
           path="/perfil"
           element={
             // <PrivateRoute>
-              renderWithHeader(Perfil)
+              renderWithHeader(Perfil, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -91,7 +114,7 @@ function App() {
           path="/cursos"
           element={
             // <PrivateRoute>
-              renderWithHeader(Cursos)
+              renderWithHeader(Cursos, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -99,7 +122,7 @@ function App() {
           path="/cursos/add"
           element={
             // <PrivateRoute>
-              renderWithHeader(AddCurso)
+              renderWithHeader(AddCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -107,7 +130,7 @@ function App() {
           path="/cursos/edit"
           element={
             // <PrivateRoute>
-              renderWithHeader(EditCurso)
+              renderWithHeader(EditCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -115,7 +138,7 @@ function App() {
           path="/usuarios"
           element={
             // <PrivateRoute>
-              renderWithHeader(Usuarios)
+              renderWithHeader(Usuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -123,7 +146,7 @@ function App() {
           path="/usuarios/add"
           element={
             // <PrivateRoute>
-              renderWithHeader(AddUsuarios)
+              renderWithHeader(AddUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -131,7 +154,7 @@ function App() {
           path="/usuarios/edit"
           element={
             // <PrivateRoute>
-              renderWithHeader(EditUsuarios)
+              renderWithHeader(EditUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -139,7 +162,7 @@ function App() {
           path="/solicitudes/edit"
           element={
             // <PrivateRoute>
-              renderWithHeader(Programacion)
+              renderWithHeader(Programacion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -147,7 +170,7 @@ function App() {
           path="/historial"
           element={
             // <PrivateRoute>
-              renderWithHeader(Historial)
+              renderWithHeader(Historial, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -155,7 +178,7 @@ function App() {
           path="/historialEstudiante"
           element={
             // <PrivateRoute>
-              renderWithHeader(HistorialEstudiante)
+              renderWithHeader(HistorialEstudiante, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -163,7 +186,7 @@ function App() {
           path="/historialEstudiante/newLevantamiento"
           element={
             // <PrivateRoute>
-              renderWithHeader(CrearLevantamientoForm)
+              renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -171,7 +194,7 @@ function App() {
           path="/historialEstudiante/newInclusion"
           element={
             // <PrivateRoute>
-              renderWithHeader(CrearInclusionForm)
+              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -179,7 +202,7 @@ function App() {
           path="/historialEstudiante/editLevantamiento/:id"
           element={
             // <PrivateRoute>
-              renderWithHeader(CrearLevantamientoForm)
+              renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />
@@ -187,7 +210,7 @@ function App() {
           path="/historialEstudiante/editInclusion/:id"
           element={
             // <PrivateRoute>
-              renderWithHeader(CrearInclusionForm)
+              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
             // </PrivateRoute>
           }
         />

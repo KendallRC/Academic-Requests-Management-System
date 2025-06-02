@@ -11,20 +11,25 @@ const Anteproyecto = () => {
         { carnet: '2023065689', nombre: 'MARÍA', apellidos: 'GÓMEZ', nombreProyecto: 'Aplicación Móvil', estado: 'Completado' },
         { carnet: '2021445562', nombre: 'CARLOS', apellidos: 'RODRÍGUEZ', nombreProyecto: 'Plataforma Web', estado: 'Esperando correcciones' },
         { carnet: '2020368548', nombre: 'ANA', apellidos: 'JIMÉNEZ', nombreProyecto: 'Sistema de Inventario', estado: 'Esperando correcciones' },
+        { carnet: '2020368548', nombre: 'ANA', apellidos: 'JIMÉNEZ', nombreProyecto: 'Sistema de Inventario', estado: 'Esperando correcciones' },
     ]);
     const [filteredData, setFilteredData] = useState(data);
     const [isDragging, setIsDragging] = useState(false);
     const [previewData, setPreviewData] = useState([]);
     const [showOverlay, setShowOverlay] = useState(false);
-    const [availableStudents, setAvailableStudents] = useState([
-        { carnet: '2024001234', nombre: 'LUIS', apellidos: 'RAMÍREZ' },
-        { carnet: '2024005678', nombre: 'SOFÍA', apellidos: 'MARTÍNEZ' },
-        { carnet: '2024009101', nombre: 'PEDRO', apellidos: 'GONZÁLEZ' },
-    ]);
+    const [carnet, setCarnet] = useState('');
+    const [nombre, setNombre] = useState('');
+    const [apellidos, setApellidos] = useState('');
+    const [nombreProyecto, setNombreProyecto] = useState('');
+    const [estado, setEstado] = useState('');
+    
+
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [newProject, setNewProject] = useState('');
     const [newStatus, setNewStatus] = useState('');
     const [sortConfig, setSortConfig] = useState(null); 
+    const [isEditMode, setIsEditMode] = useState(false); // Add this state to track edit mode
+    const [editingStudent, setEditingStudent] = useState(null); // Track which student is being edited
 
     const headers = ['Carnet', 'Nombre', 'Apellidos', 'Nombre del proyecto', 'Estado'];
 
@@ -44,13 +49,6 @@ const Anteproyecto = () => {
             setNewProject('');
             setNewStatus('');
         }
-    };
-
-    const handleCancelAddStudent = () => {
-        setShowOverlay(false);
-        setSelectedStudent(null);
-        setNewProject('');
-        setNewStatus('');
     };
 
     const handleSelectStudent = (student) => {
@@ -78,7 +76,6 @@ const Anteproyecto = () => {
             <td>{student.apellidos}</td>
         </tr>
     );
-
 
     const handleFileUpload = (file) => {
         setPreviewData([]); // Reset previewData before processing the new file
@@ -120,8 +117,64 @@ const Anteproyecto = () => {
         }
     };
 
+    const handleEditMode = (row) => {
+        setIsEditMode(true);
+        setEditingStudent(row);
+        
+        setCarnet(row.carnet || '');
+        setNombre(row.nombre || '');
+        setApellidos(row.apellidos || '');
+        setNombreProyecto(row.nombreProyecto || '');
+        setEstado(row.estado || '');
+        
+        setShowOverlay(true);
+    };
+
+    const handleCloseOverlay = () => {
+        setShowOverlay(false);
+        setIsEditMode(false);
+        setEditingStudent(null);
+        
+        setCarnet('');
+        setNombre('');
+        setApellidos('');
+        setNombreProyecto('');
+        setEstado('');
+    };
+
+    const handleSaveStudent = () => {
+        // Validation
+        if (!carnet || !nombre || !apellidos || !nombreProyecto) {
+            alert('Por favor, complete todos los campos obligatorios.');
+            return;
+        }
+
+        const studentData = {
+            carnet,
+            nombre,
+            apellidos,
+            nombreProyecto,
+            estado
+        };
+
+        if (isEditMode && editingStudent) {
+            // Update existing student
+            const updatedData = data.map(student => 
+                student.carnet === editingStudent.carnet ? studentData : student
+            );
+            setData(updatedData);
+            console.log('Estudiante actualizado:', studentData);
+        } else {
+            // Add new student (existing functionality)
+            setData([...data, studentData]);
+            console.log('Nuevo estudiante agregado:', studentData);
+        }
+
+        handleCloseOverlay();
+    };
+
     const renderRow = (row) => (
-        <tr>
+        <tr onDoubleClick={() => handleEditMode(row)} key={row.carnet}>
             <td>{row.carnet}</td>
             <td>{row.nombre}</td>
             <td>{row.apellidos}</td>
@@ -149,7 +202,6 @@ const Anteproyecto = () => {
         }
         setSortConfig({ key: dataAccessKey, direction });
     };
-
 
     return (
         <div
@@ -214,48 +266,72 @@ const Anteproyecto = () => {
             {showOverlay && (
                 <div className="overlay">
                     <div className="overlay-content">
-                        <label>Seleccione estudiante</label>
-                        {selectedStudent ? (
-                            <>
-                                <Tabla
-                                    headers={['Carnet', 'Nombre', 'Apellidos']}
-                                    data={[{ carnet: selectedStudent.carnet, nombre: selectedStudent.nombre, apellidos: selectedStudent.apellidos }]}
-                                    renderRow={renderAvailableStudentsRow}
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Nombre del proyecto"
-                                    value={newProject}
-                                    onChange={(e) => setNewProject(e.target.value)}
-                                />
-                                <select
-                                    value={newStatus}
-                                    onChange={(e) => setNewStatus(e.target.value)}
-                                    className="status-select"
-                                >
-                                    <option value="">Seleccione un estado</option>
-                                    <option value="Completado">Completado</option>
-                                    <option value="Rechazado">Rechazado</option>
-                                    <option value="Esperando correcciones">Esperando correcciones</option>
-                                </select>
-                                <div className="overlay-buttons">
-                                    <button className="cancel-button" onClick={handleCancelAddStudent}  >Cancelar</button>
-                                    <button className="confirm-button" onClick={handleConfirmAddStudent} disabled={ ((newProject != '') && (newStatus != '')) ? false: true  } >Agregar</button>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <Tabla
-                                    headers={['Carnet', 'Nombre', 'Apellidos']}
-                                    data={availableStudents}
-                                    renderRow={renderAvailableStudentsRow}
-                                />
-                                <div className="overlay-buttons">
-                                    <button className="cancel-button" onClick={handleCancelAddStudent}  >Cancelar</button>
-                                    <button className="confirm-button" onClick={handleConfirmAddStudent} disabled={ ((newProject != '') && (newStatus != '')) ? false: true  } >Agregar</button>
-                                </div>
-                            </>
-                        )}
+                        <h3>{isEditMode ? 'Editar Estudiante' : 'Agregar Estudiante'}</h3>
+                        
+                        {/* Form fields - these should already exist in your component */}
+                        <div className="form-group">
+                            <label htmlFor="carnet">Carnet:</label>
+                            <input
+                                type="text"
+                                id="carnet"
+                                value={carnet}
+                                onChange={(e) => setCarnet(e.target.value)}
+                                disabled={isEditMode} // Disable carnet editing in edit mode
+                            />
+                        </div>
+                        
+                        <div className="form-group">
+                            <label htmlFor="nombre">Nombre:</label>
+                            <input
+                                type="text"
+                                id="nombre"
+                                value={nombre}
+                                onChange={(e) => setNombre(e.target.value)}
+                            />
+                        </div>
+                        
+                        <div className="form-group">
+                            <label htmlFor="apellidos">Apellidos:</label>
+                            <input
+                                type="text"
+                                id="apellidos"
+                                value={apellidos}
+                                onChange={(e) => setApellidos(e.target.value)}
+                            />
+                        </div>
+                        
+                        <div className="form-group">
+                            <label htmlFor="nombreProyecto">Nombre del Proyecto:</label>
+                            <input
+                                type="text"
+                                id="nombreProyecto"
+                                value={nombreProyecto}
+                                onChange={(e) => setNombreProyecto(e.target.value)}
+                            />
+                        </div>
+                        
+                        <div className="form-group">
+                            <label htmlFor="estado">Estado:</label>
+                            <select
+                                id="estado"
+                                value={estado}
+                                onChange={(e) => setEstado(e.target.value)}
+                            >
+                                <option value="" disabled>Seleccione un estado</option>
+                                <option value="Completado">Completado</option>
+                                <option value="Esperando correcciones">Esperando correcciones</option>
+                                <option value="En revisión">En revisión</option>
+                            </select>
+                        </div>
+                        
+                        <div className="overlay-buttons">
+                            <button className="btn-rechazar" onClick={handleCloseOverlay}>
+                                Cancelar
+                            </button>
+                            <button className="btn-aceptar" onClick={handleSaveStudent}>
+                                {isEditMode ? 'Guardar' : 'Agregar'}
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

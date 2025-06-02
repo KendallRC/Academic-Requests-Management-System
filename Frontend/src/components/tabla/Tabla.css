@@ -151,12 +151,16 @@
     .custom-table td,
     .custom-table th {
         font-size: 12px;
-        padding: 10px;
     }
 
     .status-badge {
         font-size: 12px !important;
         width: 100px;
-        height: 40px;
+        height: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: pre-line;
+        overflow: visible;
     }
 }

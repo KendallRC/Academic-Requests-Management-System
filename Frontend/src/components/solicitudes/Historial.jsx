@@ -112,7 +112,7 @@ const Historial = () => {
                 <h1 className="historial-title">Historial de solicitudes</h1>
                 <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
             </div>
-             <div className="levantamiento-search-container">
+             <div className="search-container">
                             <FaSearch className="levantamiento-search-icon" />
                             <input
                                 type="text"

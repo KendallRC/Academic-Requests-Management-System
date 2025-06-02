@@ -18,6 +18,7 @@ const Inclusion = () => {
         { id: 5, carnet: '2023559740', nombre: 'Investigación de operaciones', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', sede: 'ALAJUELA', grupo: '20', cupos: '0', requisito: 'MA1101 CALCULO I', comentario: 'No cumple con los requisitos previos.', rejectionReason: 'No cumple con los requisitos académicos para el curso.' }, // Example with a reason
     ]);
 
+    const [stateChanged, setStateChanged] = useState(false);
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
@@ -66,6 +67,31 @@ const Inclusion = () => {
         }
     };
 
+    const handleCancelChanges = () => {
+        if (originalSolicitudes) {
+            setSolicitudes(originalSolicitudes); // Revert to the original list
+
+            // Attempt to re-select the previously selected item by its ID in the reverted list
+            const previouslySelectedId = selectedSolicitud ? selectedSolicitud.id : null;
+            let reselectedItem = null;
+            if (previouslySelectedId) {
+                reselectedItem = originalSolicitudes.find(s => s.id === previouslySelectedId);
+            }
+            
+            setSelectedSolicitud(reselectedItem || (originalSolicitudes.length > 0 ? originalSolicitudes[0] : null));
+            setOriginalSolicitudes(null); // Clear the backup
+        }
+        setStateChanged(false); // No more unsaved changes
+    };
+
+    const handleSaveChanges = () => {
+        // "Saving" means the current 'solicitudes' state is now the new baseline.
+        // In a real app, you would make an API call here to persist changes.
+        console.log("Changes saved:", solicitudes);
+        setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
+        setStateChanged(false); // No more unsaved changes
+    };
+
     const filteredSolicitudes = useMemo(() => {
         return solicitudes.filter(s => {
             const term = searchTerm.toLowerCase();
@@ -76,10 +102,6 @@ const Inclusion = () => {
             );
         });
     }, [solicitudes, searchTerm]);
-
-
-    const currentPage = 1;
-    const totalPages = 4; // This should be dynamic
 
     const tableHeaders = [
         { name: 'Carnet', key: 'carnet' },
@@ -107,9 +129,9 @@ const Inclusion = () => {
         <div className="inclusion-container">
             <div className="inclusion-list-section">
                 <h2 className="inclusion-title">
-                    Solicitudes de inclusiones
+                    Inclusiones
                 </h2>
-                <div className="inclusion-search-container">
+                <div className="search-container">
                     <FaSearch className="inclusion-search-icon" />
                     <input
                         type="text"
@@ -121,7 +143,7 @@ const Inclusion = () => {
                 <select  
                     className='periodo-select'
                     onChange={(e) => {
-                        
+                        // TODO : Implement filtering by period
                     }}
                     selected={"Todas"}
                 >
@@ -143,14 +165,24 @@ const Inclusion = () => {
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
                 />
-
-                {/* <div className="inclusion-pagination">
-                    {[...Array(totalPages)].map((_, i) => (
-                        <button key={i + 1} className={`page-button ${currentPage === i + 1 ? 'active' : ''}`}>
-                            {i + 1}
+                { stateChanged && (
+                    <div className="form-actions">
+                        <button 
+                            type="button"
+                            className="submit-button cancel-button"
+                            onClick={handleCancelChanges}
+                        >
+                            Cancelar
                         </button>
-                    ))}
-                </div> */}
+                        <button 
+                            type="button" 
+                            className="submit-button"
+                            onClick={handleSaveChanges}
+                            >
+                            Guardar Cambios
+                        </button>
+                    </div>
+                )}
             </div>
 
             <Detail
