@@ -130,7 +130,7 @@ const Cursos = () => {
             <td>{row.codigo}</td>
             <td className={`status-badge ${
                 row.estado === 'Habilitado' ? 'status-habilitado' :
-                row.estado === 'Deshabilitado' ? 'status-deshabilitado' : ''
+                row.estado === 'Deshabilitado' ? 'status-deshabilitado' : '' 
             }`}>
                 {row.estado}
             </td>

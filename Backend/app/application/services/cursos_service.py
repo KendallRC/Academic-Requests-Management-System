@@ -7,15 +7,5 @@ class CursosService:
     @staticmethod
     def get_all():
         cursos =  CursoRepository.get_all()
-        cursos_dto = []
-        
-        for curso in cursos:
-            
-            if curso.estado:
-                curso.estado = "Habilitado"
-            else:
-                curso.estado = "Deshabilitado"
-                
-            cursos_dto.append(CursoDTO.to_dict(curso))
-            
+        cursos_dto = [CursoDTO.to_dict(curso) for curso in cursos]
         return cursos_dto

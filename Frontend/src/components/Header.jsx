@@ -8,14 +8,10 @@ import logo from '../assets/logoTEC.svg';
 import { Link, useNavigate } from 'react-router-dom';
 import Notificaciones from '../components/notificaciones/Notificaciones';
 
-<<<<<<< HEAD
-const Header = ({ onMenuToggle, isMobileMenuOpen }) => {
-=======
-const Header = () => {
+const Header = (onMenuToggle, isMobileMenuOpen ) => {
     const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
->>>>>>> origin/main
     const [showNotifications, setShowNotifications] = useState(false);
 
     const toggleNotifications = () => {
