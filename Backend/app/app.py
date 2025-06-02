@@ -42,6 +42,9 @@ def create_app():
     from routes.grupos_route import grupo_bp
     app.register_blueprint(grupo_bp)
 
+    from routes.estadisticas_route import estadistica_bp
+    app.register_blueprint(estadistica_bp)
+
     with app.app_context():
         db.create_all()
 
