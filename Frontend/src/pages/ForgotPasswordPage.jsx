@@ -42,6 +42,8 @@ const ForgotPasswordPage = () => {
                 <p className='forgot-password-p'>Si olvidó su contraseña, puede restablecerla ingresando su correo estudiantil y haciendo clic en el botón <strong>“Generar contraseña”. </strong>
                 El sistema le enviará un correo con una nueva contraseña temporal que le permitirá ingresar nuevamente.</p>
 
+                <h2 className="forgot-password-subtitle">¿Desea cambiar su contraseña?</h2>
+                <p className='forgot-password-p'>Si ya generó una contraseña temporal y desea establecer una nueva contraseña permanente, puede hacerlo dando click <Link to={'/resetPassword'} className="reset-link">aquí.</Link></p>
                 <form onSubmit={handleSubmit} className="forgot-password-form">
                     <div>
                         <input
