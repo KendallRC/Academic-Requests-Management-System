@@ -1,9 +1,11 @@
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from repositories.solicitudes_repository import (SolicitudesRepository, EstadoSolicitudesRepository,
-                                                 TipoSolicitudesRepository, SolicitudesInclusionRepository)
+                                                 TipoSolicitudesRepository, SolicitudesInclusionRepository,
+                                                SolicitudesLevantamientoRepository)
 from application.dtos.inclusion_dto import SolicitudInclusionDTO
 from application.dtos.solicitud_dto import SolicitudDTO
+from application.dtos.levantamiento_dto import SolicitudLevantamientoDTO
 
 class SolicitudesService:
     
@@ -38,7 +40,10 @@ class SolicitudesService:
     
     @staticmethod
     def obtener_solicitudes_con_levantamiento():
-        return SolicitudesRepository.get_solicitudes_con_levantamiento()
+        solicitudes = SolicitudesLevantamientoRepository.get_all()
+       
+        return [SolicitudLevantamientoDTO(solicitud).to_dict() for solicitud in solicitudes]
+        
     
     @staticmethod
     def obtener_solicitudes_con_inclusion():

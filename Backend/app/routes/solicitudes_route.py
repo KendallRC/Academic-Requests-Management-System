@@ -275,3 +275,9 @@ def rechazar_solicitud_levantamiento():
 #@role_required('Asistente')
 def get_all_solicitudes_inclusion():
     return jsonify(SolicitudesService.obtener_solicitudes_con_inclusion()), 201
+
+# Ruta para listar todas las solicitudes de inclusion
+@solicitud_bp.route('/levantamiento/get_all', methods=['GET'])
+#@role_required('Asistente')
+def get_all_solicitudes_levantamiento():
+    return jsonify(SolicitudesService.obtener_solicitudes_con_levantamiento()), 201
