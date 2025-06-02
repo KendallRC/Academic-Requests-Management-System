@@ -36,7 +36,7 @@ class CursoRepository:
         
 
     def edit(codigo, nombre, estado):
-        curso = Curso.query.get(codigo)
+        curso = Curso.query.get(codigo).first()
         if curso:
             curso.nombre = nombre
             curso.estado = estado
@@ -45,7 +45,7 @@ class CursoRepository:
         return None
     
     def delete(codigo):
-        curso = Curso.query.get(codigo)
+        curso = Curso.query.get(codigo).first()
         if curso:
             curso.activo = False
             db.session.commit()

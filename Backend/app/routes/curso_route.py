@@ -76,9 +76,13 @@ def editar_curso(codigo):
 # Recibe el código del curso como parámetro en la URL.
 # Elimina el curso si existe y retorna un mensaje de éxito. Si no existe, retorna error 404.
 @role_required('Asistente')
-@curso_bp.route('/eliminar/<codigo>', methods=['DELETE'])
-def eliminar_curso(codigo):
-    eliminado = CursoRepository.delete(codigo)
-    if eliminado:
-        return jsonify({'message': 'Curso eliminado exitosamente'}), 200
-    return jsonify({'message': 'Curso no encontrado'}), 404
+@curso_bp.route('/eliminar/', methods=['DELETE'])
+def eliminar_curso():
+    data = request.json
+    
+    codigos_cursos = data["codigos_cursos"]
+    
+    CursosService.delete(codigos_cursos)
+    
+    return jsonify({'message': 'Cursos eliminados exitosamente'}), 200
+

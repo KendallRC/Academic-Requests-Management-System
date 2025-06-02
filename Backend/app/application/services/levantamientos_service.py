@@ -224,11 +224,11 @@ class LevantamientosService:
         
         return True, "Solicitud de levantamiento creada correctamente"
         
-    @staticmethod
-    def eliminar_solicitud_levantamiento(id_solicitud):
-        resultado = SolicitudesLevantamientoRepository.delete(id_solicitud)
+    @staticmethod 
+    def delete(id_solicitudes):
         
-        if not resultado:
-            return False, "No se pudo eliminar la solicitud"
+        for id_solicitud in id_solicitudes:
         
-        return True, "Solicitud eliminada correctamente"
+            resultado = SolicitudesLevantamientoRepository.delete(id_solicitud)
+           
+        return True, "Solicitudes eliminada con exito"

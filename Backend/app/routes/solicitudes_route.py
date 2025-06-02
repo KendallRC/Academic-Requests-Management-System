@@ -1,6 +1,6 @@
 # Importación de dependencias
 from flask import Blueprint, jsonify, request
-from application.services.solicitudes_service import SolicitudesService
+from application.services.solicitudes_service import SolicitudesService, LevantamientosService
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from middleware.jwt_decorators import role_required
@@ -36,14 +36,15 @@ def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
 
+@solicitud_bp.route('/levantamiento/eliminar', methods=['DELETE'])
 @role_required('Asistente', 'Estudiante')
-@solicitud_bp.route('/levantamiento/eliminar', methods=['POST'])
 def eliminar_solicitud_levantamiento():
-    data = request.get_json()
-
-    id_solicitud = data.get('id_solicitud')
-
-    result, response = LevantamientosService.eliminar_solicitud_levantamiento(id_solicitud)
+    
+    data = request.json
+    
+    id_solicitudes = data["id_solicitudes"]
+   
+    result, response = LevantamientosService.delete(id_solicitudes)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200
@@ -51,13 +52,14 @@ def eliminar_solicitud_levantamiento():
         return {'valor': False, 'mensaje': response}, 400
 
 @role_required('Asistente', 'Estudiante')
-@solicitud_bp.route('/inclusion/eliminar', methods=['POST'])
+@solicitud_bp.route('/inclusion/eliminar', methods=['DELETE'])
 def eliminar_solicitud_inclusion():
-    data = request.get_json()
-
-    id_solicitud = data.get('id_solicitud')
-
-    result, response = InclusionesService.delete_solicitud_inclusion(id_solicitud)
+    
+    data = request.json
+    
+    id_solicitudes = data["id_solicitudes"]
+   
+    result, response = InclusionesService.delete(id_solicitudes)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200

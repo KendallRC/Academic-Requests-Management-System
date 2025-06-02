@@ -100,15 +100,18 @@ class UserRepository:
 
     @staticmethod
     def eliminar_usuario(carne):
-        usuario = Usuario.query.filter_by(carne=carne, activo=True)
+        usuario = Usuario.query.filter_by(carne=carne, activo=True).first()
         if not usuario:
             return False
 
-        usuario.activo = False
-        db.session.commit()
-        return True
-    
-    
+        try:
+            usuario.activo = False
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
+      
     @staticmethod
     def get_user_filter_by_email(email):
         user = Usuario.query.filter_by(email=email, activo=True).first()

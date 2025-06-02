@@ -306,10 +306,11 @@ class InclusionesService():
         return True, "Solicitud de inclusiÃ³n actualizada correctamente"
 
         
-    @staticmethod
-    def delete_solicitud_inclusion(solicitud_id):
-        inclusion = SolicitudesInclusionRepository.delete_inclusion_by_id(solicitud_id)
-        if not inclusion:
-            return False, "Solicitud de inclusión no encontrada"
-
-        return True, "Solicitud de inclusión eliminada correctamente"
+    @staticmethod 
+    def delete(id_solicitudes):
+        
+        for id_solicitud in id_solicitudes:
+        
+            resultado = SolicitudesInclusionRepository.delete(id_solicitud)
+           
+        return True, "Solicitudes eliminada con exito"

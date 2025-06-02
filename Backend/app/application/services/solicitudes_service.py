@@ -101,7 +101,8 @@ class SolicitudesService:
         solicitudes_dto = SolicitudesService.set_solicitudesDTO(solicitudes)
         
         return solicitudes_dto
-        
+    
+    
    
         
         
