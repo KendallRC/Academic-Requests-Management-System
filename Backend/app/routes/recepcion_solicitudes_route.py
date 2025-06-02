@@ -116,3 +116,4 @@ def asignar_fechas_levantamiento():
     job_recepcion_solicitudes_levantamiento(fecha_inicial, fecha_final, app, periodo)
 
     return jsonify({"message": "Evento creado y job programado correctamente."})
+

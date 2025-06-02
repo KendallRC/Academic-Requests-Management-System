@@ -78,8 +78,9 @@ const Historial = () => {
             const matchesSearch = (
                 row.tipo.toLowerCase().includes(term) ||
                 row.estudiante.toLowerCase().includes(term) ||
-                row.carnet.toLowerCase().includes(term) ||
-                row.fecha.toLowerCase().includes(term) ||
+                row.carne.toLowerCase().includes(term) ||
+                row.año.toString().toLowerCase().includes(term) ||
+                row.periodo.toString().toLowerCase().includes(term) ||
                 row.estado.toLowerCase().includes(term)
             );
 
@@ -146,7 +147,7 @@ const Historial = () => {
                             <FaSearch className="levantamiento-search-icon" />
                             <input
                                 type="text"
-                                placeholder="Buscar estudiante"
+                                placeholder="Filtrar Solicitud"
                                 className="levantamiento-search-input"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -165,7 +166,9 @@ const Historial = () => {
                                     </option>
                                 ))}
                             </select>
+                            
                         </div>
+                        
 
             <Tabla
                 headers={headers}

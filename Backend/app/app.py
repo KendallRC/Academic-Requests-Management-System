@@ -13,7 +13,7 @@ def create_app():
     app.config.from_object('config.Config')
 
     # 🔹 Configuración del JWT
-    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=30)  # Ejemplo: 30 minutos
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=60)  # Ejemplo: 30 minutos
     app.config["JWT_ACCESS_COOKIE_NAME"] = "access_token"
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 

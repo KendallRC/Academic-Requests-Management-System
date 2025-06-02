@@ -76,12 +76,12 @@ class UserRepository:
     # Función para obtener todos los usuarios
     @staticmethod
     def obtener_usuarios():
-        return Usuario.query.all()
+        return Usuario.query.filter_by(activo=True).all()
 
     # Función para modificar un usuario existente
     @staticmethod
     def actualizar_usuario(carne, datos_actualizados):
-        usuario = Usuario.query.get(carne)
+        usuario = Usuario.query.filter_by(carne=carne, activo=True).first()
         if not usuario:
             return None
 
@@ -100,30 +100,30 @@ class UserRepository:
 
     @staticmethod
     def eliminar_usuario(carne):
-        usuario = Usuario.query.get(carne)
+        usuario = Usuario.query.filter_by(carne=carne, activo=True)
         if not usuario:
             return False
 
-        db.session.delete(usuario)
+        usuario.activo = False
         db.session.commit()
         return True
     
     
     @staticmethod
     def get_user_filter_by_email(email):
-        user = Usuario.query.filter_by(email=email).first()
+        user = Usuario.query.filter_by(email=email, activo=True).first()
         return user
     
     @staticmethod
     def get_carne_asistente():
         
         rol = RolRepository.get_filter_by_name("Asistente")
-        return Usuario.query.filter_by(rol=rol).first().carne
+        return Usuario.query.filter_by(rol=rol, activo=True).first().carne
     
     @staticmethod
     def set_password(email, password):
         
-        user = UserRepository.get_user_filter_by_email(email)
+        user = UserRepository.get_user_filter_by_email(email, activo=True)
         if user:
             user.set_password(password)
             db.session.commit()
