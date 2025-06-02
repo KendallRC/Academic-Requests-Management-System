@@ -33,7 +33,7 @@ const Usuarios = () => {
             }));
 
             setData(solicitudesFormateadas);
-            setFilteredData(solicitudesFormateadas);
+            //setFilteredData(solicitudesFormateadas);
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
             }
