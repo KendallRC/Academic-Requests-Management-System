@@ -212,3 +212,22 @@
 .cancel-button:hover {
     background-color: #5a6268;
 }
+
+@media (max-width: 768px) {
+    .crear-inclusion-container {
+        padding: 0; /* Reduced padding for smaller screens */
+    }
+
+    .form-actions{
+        margin:0;
+    }
+    
+    .form-actions button{
+        width: 100%;
+    }
+
+    .crear-inclusion-header h1 {
+        font-size: 1.5rem; 
+        text-align: left;
+    }
+}

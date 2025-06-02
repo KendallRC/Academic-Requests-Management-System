@@ -90,7 +90,7 @@
     border-radius: 6px;
     font-size: 1rem;
     background-color: #fff;
-    width: 40%; /* Adjust width, e.g., 70% or 65% */
+    width: 40%; 
     box-sizing: border-box;
 }
 
@@ -108,6 +108,12 @@
     .historial-search-input {
         font-size: 14px;
         height: auto;
+    }
+
+    .periodo-select {
+        width: 70%;
+        font-size: 0.9rem;
+        padding: 8px 10px;
     }
 }
 

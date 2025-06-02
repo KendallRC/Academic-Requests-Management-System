@@ -28,17 +28,17 @@
 }
 
 .menu-link {
-    justify-content: flex-start; /* alinea el contenido a la izquierda */
+    justify-content: flex-start;
     text-align: left;
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     display: flex;
-    padding: 0.75rem 1rem 0.75rem 0rem; /* Add padding for clickable area */
-    background-color: transparent; /* Default background */
+    padding: 0.75rem 1rem 0.75rem 0rem;
+    background-color: transparent;
     transition: background-color 0.3s ease, color 0.3s ease;
-    width: 100%; /* Ensure the link spans the full width */
-    box-sizing: border-box; /* Include padding in the width */
+    width: 100%;
+    box-sizing: border-box;
     border-bottom: 1px solid #CBCBCB;
     color: black;
 }
@@ -52,21 +52,36 @@
 .menu-link.active {
     color: var(--azulTEC);
     background-color: #F6F8FA;
-    border-left: var(--azulTEC) 5px solid; /* Active link indicator */
+    border-left: var(--azulTEC) 5px solid;
     padding: 0.75rem 1rem 0.75rem 1rem;
 }
 
 @media (max-width: 768px) {
     .menu-container {
-        width: 100%;
+        position: fixed;
+        top: 60px; /* Height of mobile header */
+        left: -100%;
+        width: 250px;
+        height: calc(100vh - 60px);
+        background-color: white;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        transition: left 0.3s ease;
+        z-index: 99;
+        overflow-y: auto;
     }
+
+    .menu-container.menu-open {
+        left: 0;
+    }
+
     .menu-link {
-        font-size: 12px;
-        padding: 0.5rem 0.75rem 0.5rem 0rem; /* Add padding for clickable area */
-        width: 100%; /* Ensure the link spans the full width */
+        font-size: 14px;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #EEEEEE;
     }
+
     .menu-link.active {
-        padding: 0.5rem 0.75rem 0.5rem 0.75rem;
+        padding: 1rem 1.5rem;
         border-left: var(--azulTEC) 4px solid;
     }
 }

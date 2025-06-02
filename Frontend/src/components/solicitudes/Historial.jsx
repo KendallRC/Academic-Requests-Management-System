@@ -12,6 +12,7 @@ const periodos = [
 ];
 
 const Historial = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
 
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
     const [searchTerm, setSearchTerm] = useState('');
@@ -32,7 +33,7 @@ const Historial = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get('http://localhost:5000/solicitudes/historial');
+            const response = await axios.get(`${API_URL}/solicitudes/historial`);
             const result = response.data;
 
             const solicitudesFormateadas = result.map(s => ({
@@ -139,7 +140,7 @@ const Historial = () => {
                 <h1 className="historial-title">Historial de solicitudes</h1>
                 <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
             </div>
-             <div className="levantamiento-search-container">
+             <div className="search-container">
                             <FaSearch className="levantamiento-search-icon" />
                             <input
                                 type="text"

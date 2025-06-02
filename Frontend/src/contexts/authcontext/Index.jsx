@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
 
           const data = await response.json();
           setRole(data.Mensaje);
-          return role;
+          return data.Mensaje;
       } catch (err) {
           setRole(null);
           console.error("Error al obtener rol:", err);

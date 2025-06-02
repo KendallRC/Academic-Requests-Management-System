@@ -2,9 +2,16 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import './Menu.css';
 
-const Menu = () => {
+const Menu = ({ isOpen, onClose }) => {
+    const handleLinkClick = () => {
+        // Close mobile menu when a link is clicked
+        if (onClose) {
+            onClose();
+        }
+    };
+
     return (
-        <header className="menu-container">
+        <header className={`menu-container ${isOpen ? 'menu-open' : ''}`}>
             <nav className="menu-nav">
                 <ul className="menu-list">
                     <li>
@@ -13,6 +20,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Dashboard
                         </NavLink>
@@ -23,6 +31,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Levantamientos
                         </NavLink>
@@ -33,6 +42,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Inclusiones
                         </NavLink>
@@ -43,6 +53,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Anteproyectos
                         </NavLink>
@@ -53,6 +64,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Cursos
                         </NavLink>
@@ -63,6 +75,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Usuarios
                         </NavLink>
@@ -73,6 +86,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Programación de solicitudes
                         </NavLink>
@@ -83,6 +97,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Historial de solicitudes
                         </NavLink>
@@ -93,6 +108,7 @@ const Menu = () => {
                             className={({ isActive }) =>
                                 `menu-link ${isActive ? 'active' : ''}`
                             }
+                            onClick={handleLinkClick}
                         >
                             Historial de solicitudes (Estudiante)
                         </NavLink>

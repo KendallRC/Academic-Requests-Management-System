@@ -1,10 +1,14 @@
 import React, { useState, useEffect  } from 'react';
+import axios from 'axios';
 import './EditUsuarios.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import Select from 'react-select';
 
 const EditUsuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const navigate = useNavigate();
     const location = useLocation();
     const usuario = location.state?.usuario;
@@ -13,17 +17,27 @@ const EditUsuarios = () => {
     const [apellidos, setApellidos] = useState('');
     const [carnet, setCarnet] = useState('');
     const [correo, setCorreo] = useState('');
+    const [rol, setRol] = useState('');
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
     const [isSaved, setIsSaved] = useState(false);
 
+    const options = [
+        { label: 'Administrador', value: 'Administrador' },
+        { label: 'Estudiante', value: 'Estudiante' },
+        { label: 'Asistente', value: 'Asistente' },
+        { label: 'Profesora', value: 'Profesora' }
+    ];
+
     useEffect(() => {
         if (usuario) {
             setNombre(usuario.nombre || '');
             setApellidos(usuario.apellidos || '');
-            setCarnet(usuario.carnet || '');
+            setCarnet(usuario.carne || '');
             setCorreo(usuario.correo || '');
+            const rolInicial = options.find(opt => opt.value === usuario.rol);
+            setRol(rolInicial || '');
         } else {
             setModalTipo(1);
             setModalMensaje('Error cargando la información del usuario.');
@@ -32,19 +46,41 @@ const EditUsuarios = () => {
 
     const save = async () => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
+            const rolMap = {
+                Administrador: 1,
+                Estudiante: 2,
+                Asistente: 3,
+                Profesora: 4
+            };
+
+            const response = await axios.put(
+                `${API_URL}/usuarios/${carnet}`,
+                {
+                    nombre: nombre,
+                    apellidos: apellidos,
+                    email: correo,
+                    rol: rolMap[rol.label],
+                    },
+                    {
+                    withCredentials: true,  // Muy importante para enviar cookies
+                    headers: { 'Content-Type': 'application/json' },
+                    }
+                );
+
+            if (response.status !== 200) {
+                setModalTipo(1);
+                setModalMensaje('Ocurrió un error modificando la información del usuario, por favor intente de nuevo.');
+                return;
+            }
+
             setModalTipo(1);
-            setModalMensaje('Usuario guardado exitosamente.');
+            setModalMensaje('La información del usuario se modificó exitosamente.');
             setIsSaved(true);
 
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar el usuario por favor intente de nuevo.');
-
         } catch (err) {
+            console.error (err);
             setModalTipo(1);
-            setModalMensaje('Error al guardar el usuario.');
+            setModalMensaje('Error al modificar la información del usuario el usuario.');
         }
     };
 
@@ -111,9 +147,18 @@ const EditUsuarios = () => {
                         value={correo}
                         onChange={(e) => setCorreo(e.target.value)}/>
                 </div>
+                <div className="add-curso-field">
+                    <label className="add-curso-label">Rol</label>
+                    <Select className='progra-select'
+                            options={options}
+                            closeMenuOnSelect={true}
+                            value={rol}
+                            onChange={(selected)=>setRol(selected)}
+                        />
+                </div>
                 <div className="add-curso-save-container">
                     <button className="add-curso-save-btn" onClick={saveClick}>
-                        Crear usuario
+                        Guardar cambios
                     </button>
                 </div>
             </div>

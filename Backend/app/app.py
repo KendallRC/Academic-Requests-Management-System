@@ -16,6 +16,7 @@ def create_app():
 
     # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React
     CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
+    #CORS(app)
 
     # 🔹 Inicializar extensiones
     db.init_app(app)
@@ -59,7 +60,6 @@ def create_app():
     return app
 
 app = create_app()
-#CORS(app)  # Permite todas las solicitudes de cualquier origen
 
 if __name__ == '__main__':
     # Evita arrancar scheduler varias veces en debug con autoreload

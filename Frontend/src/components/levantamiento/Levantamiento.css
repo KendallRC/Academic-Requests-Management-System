@@ -1,7 +1,6 @@
 .levantamiento-container {
     display: flex;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-
     gap: 20px;
     height: 100%;
     box-sizing: border-box;
@@ -25,15 +24,17 @@
     margin-bottom: 20px;
     margin-left: 10px;
     font-weight: 600;
+    margin-top: 10px;
 }
 
-.levantamiento-search-container {
+.search-container {
     display: flex;
     align-items: center;
     border-radius: 0.25rem;
     padding: 0.375rem 0.75rem;
     margin-bottom: 20px;
     background-color: #fff;
+    border: 1px solid #ced4da;
 }
 
 .levantamiento-search-icon {
@@ -69,13 +70,6 @@
     display: inline-block;
     min-width: 90px;
     text-align: center;
-}
-
-.levantamiento-pagination {
-    display: flex;
-    justify-content: center;
-    margin-top: auto; /* Pushes pagination to the bottom if list-section is flex column */
-    padding-top: 20px;
 }
 
 .page-button {
@@ -139,4 +133,41 @@
 }
 .levantamiento-list-item.selected {
     border-left: 4px solid #003366; /* Example selected border */
+}
+
+.levantamiento-container .form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+}
+
+
+.levantamiento-container .form-actions button{
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .levantamiento-container {
+        flex-direction: column;
+    }
+
+    .levantamiento-list-section {
+        background-color: white;
+        padding: 0;
+        height: 40%;
+    }
+
+    .search-container {
+        margin-bottom: 10px;
+        background-color:  #ececec;
+        font-size: 0.9em;
+    }
+
+    .levantamiento-title {
+        font-size: 1.25em;
+        margin: 0 0 10px 0;
+    }
+
+    
 }

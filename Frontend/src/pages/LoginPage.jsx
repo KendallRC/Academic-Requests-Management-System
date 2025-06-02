@@ -52,14 +52,15 @@ const LoginPage = () => {
             setIsSigningIn(true);
             try {
                 await doSignInWithEmailAndPassword(email, password);
-                const role = await updateRole();
-                if (role === 'Estudiante') {
+                const newRole = await updateRole(); // usamos el valor retornado
+                if (newRole === 'Estudiante') {
                     navigate('/historialEstudiante', { replace: true });
-                } else if (role === 'Asistente' || role === 'Profesora' || role === 'Administrador') {
+                } else if (['Asistente', 'Profesora', 'Administrador'].includes(newRole)) {
                     navigate('/inicio', { replace: true });
                 } else {
-                    setErrorMessage(`Rol no reconocido (${role}). Comuníquese con soporte.`);
+                    setErrorMessage(`Rol no reconocido (${newRole}). Comuníquese con soporte.`);
                 }
+
             } catch (error) {
                 if (error.message === 'Invalid credentials') {
                     setErrorMessage('El correo y contraseña no coinciden con algún usuario registrado.');

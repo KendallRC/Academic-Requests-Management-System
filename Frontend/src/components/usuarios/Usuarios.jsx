@@ -9,6 +9,7 @@ import ModalMessage from '../../pages/ModalMessage';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Usuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -21,18 +22,26 @@ const Usuarios = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get('http://localhost:5000/usuarios');
+            const response = await axios.get(`${API_URL}/usuarios`);
             const result = response.data;
-            
+            // Mapeo de roles
+            const roles = {
+                1: 'Administrador',
+                2: 'Estudiante',
+                3: 'Asistente',
+                4: 'Profesora'
+            };
+
             const solicitudesFormateadas = result.map(s => ({
                 nombre: s.nombre,
                 apellidos: s.apellido,
                 carne: s.carne,
                 correo: s.email,
+                rol: roles[s.rol] || 'Desconocido'
             }));
 
             setData(solicitudesFormateadas);
-            setFilteredData(solicitudesFormateadas);
+            //setFilteredData(solicitudesFormateadas);
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
             }
@@ -46,7 +55,8 @@ const Usuarios = () => {
         { name: 'Nombre', key: 'nombre' },
         { name: 'Apellidos', key: 'apellidos' },
         { name: 'Carné', key: 'carne' },
-        { name: 'Correo', key: 'correo' }
+        { name: 'Correo', key: 'correo' },
+        { name: 'Rol', key: 'rol' }
     ];
 
 
@@ -64,8 +74,9 @@ const Usuarios = () => {
             return (
                 row.nombre.toLowerCase().includes(term) ||
                 row.apellidos.toLowerCase().includes(term) ||
-                row.carnet.toLowerCase().includes(term) ||
-                row.correo.toLowerCase().includes(term)
+                row.carne.toLowerCase().includes(term) ||
+                row.correo.toLowerCase().includes(term) ||
+                row.rol.toLowerCase().includes(term)
             );
         });
     }, [data, searchTerm]);
@@ -78,6 +89,7 @@ const Usuarios = () => {
             <td>{row.apellidos}</td>
             <td>{row.carne}</td>
             <td>{row.correo}</td>
+            <td>{row.rol}</td>
         </tr>
     );
 
@@ -87,23 +99,25 @@ const Usuarios = () => {
 
     const handleDelete = async() => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
-            const selectedData = selectedUsuarios.map(usuario => usuario.correo);
-            const newData = data.filter(item => !selectedData.includes(item.correo));
+            const selectedData = selectedUsuarios.map(usuario => usuario.carne);
+
+            // Enviar peticiones DELETE al backend por cada usuario
+            await Promise.all(
+                selectedData.map(async (carne) => {
+                    await axios.delete(`${API_URL}/usuarios/${carne}`);
+                })
+            );
+
+            const newData = data.filter(item => !selectedData.includes(item.carne));
             setData(newData);
             setSelectedUsuarios([]);
             setModalTipo(1);
             if (selectedData.length > 1) setModalMensaje('Los usuarios fueron eliminados exitosamente.');
             else setModalMensaje(`El usuario fue eliminado exitosamente.`);
 
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al eliminar los usuarios, por favor intente de nuevo.');
-
         } catch (err) {
             setModalTipo(1);
-            setModalMensaje('Error al eliminar los usuarios.');
+            setModalMensaje('Ocurrió un error al eliminar los usuarios, por favor intente de nuevo.');
         }
     };
 

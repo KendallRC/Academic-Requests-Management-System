@@ -173,9 +173,12 @@
 
 .overlay-buttons {
     display: flex;
-    justify-content: flex-end;
     gap: 12px;
     margin-top: 20px;
+}
+
+.overlay-buttons button {
+    width: 100%;
 }
 
 .overlay-estado-actual {
@@ -257,4 +260,57 @@
 .overlay-buttons .btn-cancelar-overlay:hover {
     background-color: #c82333;
     border-color: #bd2130;
+}
+
+@media (max-width: 768px) {
+    .solicitud-detail-section {
+        padding: 15px;
+    }
+
+    .detail-header {
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 5px;
+    }
+
+    .detail-header h3 {
+        font-size: 1.2rem;
+    }
+
+    .detail-carnet {
+        font-size: 1rem;
+    }
+
+    .detail-status-badge {
+        font-size: 1rem;
+    }
+    
+    .detail-requisito {
+        gap:0;
+        font-size: 0.9rem;
+        flex-direction: column;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+
+    .detail-requisito p{
+        font-size:0.9rem;
+        text-align: left;
+        width: 100%;
+    }
+    
+    .detail-comentario{
+        margin-top: 5px;
+    }
+
+    .requisito-badge {
+        width: 100%;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .detail-actions {
+        font-size: 1.1em;
+    }
+    
 }

@@ -17,8 +17,9 @@ const Levantamiento = () => {
         { id: 4, carnet: '2022083142', nombre: 'Administración de proyectos', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', sede: 'LIMON', grupo: '1', cupos: '10', requisito: 'ISC2302 INGENIERIA DE SOFTWARE I', comentario: 'Aprobado por cumplir requisitos.', rejectionReason: '' },
         { id: 5, carnet: '2023559740', nombre: 'Investigación de operaciones', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', sede: 'ALAJUELA', grupo: '20', cupos: '0', requisito: 'MA1101 CALCULO I', comentario: 'No cumple con los requisitos previos.', rejectionReason: 'No cumple con los requisitos académicos para el curso.' }, // Example with a reason
     ]);
-
+    const [originalSolicitudes, setOriginalSolicitudes] = useState(null); 
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
+    const [stateChanged, setStateChanged] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
 
@@ -38,7 +39,13 @@ const Levantamiento = () => {
         setSortConfig({ key: dataAccessKey, direction });
     };
 
+    
     const handleChangeState = (solicitudId, newState, reason = '') => {
+        if (!stateChanged) { // If this is the first change in an "editing session"
+            // Store a deep copy of the current solicitudes state
+            setOriginalSolicitudes(JSON.parse(JSON.stringify(solicitudes)));
+        }
+
         const newSolicitudes = solicitudes.map(s =>
             s.id === solicitudId ? { 
                 ...s, 
@@ -47,13 +54,13 @@ const Levantamiento = () => {
             } : s
         );
         setSolicitudes(newSolicitudes);
+        setStateChanged(true); // Mark that there are unsaved changes
 
         if (newSolicitudes.length === 0) {
             setSelectedSolicitud(null);
         } else {
             const processedItemIndex = newSolicitudes.findIndex(s => s.id === solicitudId);
-
-            if (newSolicitudes !== -1) {
+            if (processedItemIndex !== -1) {
                 if (newSolicitudes.length === 1) {
                     setSelectedSolicitud(newSolicitudes[0]);
                 } else {
@@ -64,6 +71,28 @@ const Levantamiento = () => {
                 setSelectedSolicitud(newSolicitudes.length > 0 ? newSolicitudes[0] : null);
             }
         }
+    };
+
+    const handleCancelChanges = () => {
+        if (originalSolicitudes) {
+            setSolicitudes(originalSolicitudes); // Revert to the original list
+
+            // Attempt to re-select the previously selected item by its ID in the reverted list
+            const previouslySelectedId = selectedSolicitud ? selectedSolicitud.id : null;
+            let reselectedItem = null;
+            if (previouslySelectedId) {
+                reselectedItem = originalSolicitudes.find(s => s.id === previouslySelectedId);
+            }
+            
+            setSelectedSolicitud(reselectedItem || (originalSolicitudes.length > 0 ? originalSolicitudes[0] : null));
+            setOriginalSolicitudes(null); // Clear the backup
+        }
+        setStateChanged(false); // No more unsaved changes
+    };
+
+    const handleSaveChanges = () => {
+        setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
+        setStateChanged(false); // No more unsaved changes
     };
 
     const filteredSolicitudes = useMemo(() => {
@@ -104,13 +133,13 @@ const Levantamiento = () => {
         <div className="levantamiento-container">
             <div className="levantamiento-list-section">
                 <h2 className="levantamiento-title">
-                    Solicitudes de levantamiento de requisitos
+                    Levantamientos de requisitos
                 </h2>
-                <div className="levantamiento-search-container">
+                <div className="search-container">
                     <FaSearch className="levantamiento-search-icon" />
                     <input
                         type="text"
-                        placeholder="Buscar estudiante"
+                        placeholder="Buscar solicitud"
                         className="levantamiento-search-input"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -120,7 +149,6 @@ const Levantamiento = () => {
                         onChange={(e) => {
                             
                         }}
-                        selected={"Todas"}
                     >
                         <option value="Todas" >Periodo</option>
                         {periodos.map((periodo) => (
@@ -140,13 +168,30 @@ const Levantamiento = () => {
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
                 />
+                { stateChanged && (
+                    <div className="form-actions">
+                        <button 
+                            type="button"
+                            className="submit-button cancel-button"
+                            onClick={handleCancelChanges}
+                        >
+                            Cancelar
+                        </button>
+                        <button 
+                            type="button" 
+                            className="submit-button"
+                            onClick={handleSaveChanges}
+                            >
+                            Guardar Cambios
+                        </button>
+                    </div>
+                )}
             </div>
-
-            <Detail
-                solicitud={selectedSolicitud}
-                onChangeState={handleChangeState}
-                tipoSolicitud="levantamiento" // Set appropriate tipoSolicitud
-            />
+                <Detail
+                    solicitud={selectedSolicitud}
+                    onChangeState={handleChangeState}
+                    tipoSolicitud="levantamiento" // Set appropriate tipoSolicitud
+                />
         </div>
     );
 };

@@ -55,12 +55,10 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                 setCustomRejectionReason('');
                 setShowRejectionReasonModal(true); // Open reason modal
             } else {
-                onChangeState(solicitud.id, newSelectedState, ''); // Pass empty reason for non-rejections
+                onChangeState(solicitud.id, newSelectedState, ''); 
                 setShowChangeStateOverlay(false);
             }
-        } else {
-            setShowChangeStateOverlay(false); // Close if state didn't change
-        }
+        } 
     };
 
     const handleInitiateDirectRejection = () => {
@@ -73,14 +71,6 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
         let finalReason = selectedPredefinedReason;
         if (selectedPredefinedReason === "Otro (especificar)") {
             finalReason = customRejectionReason.trim() || "Otro";
-        }
-        if (!finalReason && selectedPredefinedReason !== "Otro (especificar)") { // Ensure a reason is selected if not "Otro"
-            alert("Por favor, seleccione un motivo de rechazo.");
-            return;
-        }
-        if (selectedPredefinedReason === "Otro (especificar)" && !customRejectionReason.trim()){
-            alert("Por favor, especifique el motivo en 'Otro'.");
-            return;
         }
 
 
@@ -144,7 +134,7 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                 )}
                 {solicitud.estado === "Rechazada" && solicitud.rejectionReason && (
                         <>
-                        <p><strong>Motivo del Rechazo:</strong></p>
+                        {/* <p><strong>Motivo del Rechazo:</strong></p> */}
                         <p>{solicitud.rejectionReason}</p>
                         </>
                 )}

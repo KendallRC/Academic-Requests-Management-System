@@ -17,6 +17,8 @@ const periodos = [
 
 
 const HistorialEstudiante = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const navigate = useNavigate();
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
@@ -39,7 +41,7 @@ const HistorialEstudiante = () => {
         const fetchSolicitudes = async () => {
             try {
             const carne = "20220002";
-            const response = await axios.get(`http://localhost:5000/solicitudes/historial/estudiante`, {
+            const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
                 params: { carne }  // Pasar carne como parámetro query
             });
 
@@ -68,9 +70,14 @@ const HistorialEstudiante = () => {
 
     const headers = [
         { name:'Tipo', key: 'tipo' },
+<<<<<<< HEAD
+        { name: 'Curso', key: 'curso'},
+        { name: 'Fecha', key: 'fecha'},
+=======
         { name: 'Curso a levantar / Matricular', key: 'curso'},
         { name: 'Año', key: 'año'},
         { name: 'Periodo', key: 'periodo'},
+>>>>>>> origin/main
         { name: 'Estado', key: 'estado'}
     ];
 
@@ -196,7 +203,7 @@ const HistorialEstudiante = () => {
                     <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
                 </div>
             </div>
-            <div className="levantamiento-search-container">
+            <div className="search-container">
                 <FaSearch className="levantamiento-search-icon" />
                 <input
                     type="text"

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import './Cursos.css';
 import axios from 'axios';
+import './Cursos.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import { HiPlus } from "react-icons/hi";
@@ -8,30 +8,31 @@ import Tabla from '../tabla/Tabla';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Cursos = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
+
+    const [data, setData] = useState([]);
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get('http://localhost:5000/curso/get_all');
+            const response = await axios.get(`${API_URL}/curso/get_all`);
             const result = response.data;
-            
             const solicitudesFormateadas = result.map(s => ({
-                nombre: s.nombre,
                 codigo: s.codigo,
-                estado: s.estado,
+                nombre: s.nombre,
+                estado: s.estado ? 'Habilitado' : 'Deshabilitado',
             }));
 
             setData(solicitudesFormateadas);
-            setFilteredData(solicitudesFormateadas);
+            //setFilteredData(solicitudesFormateadas);
             } catch (error) {
-            console.error("Error al cargar las solicitudes:", error);
+            console.error("Error al cargar los cursos:", error);
             }
         };
 
         fetchSolicitudes();
         }, []);
-    
 
     const headers = [
         { name: 'Nombre', key: 'nombre' },
@@ -44,7 +45,6 @@ const Cursos = () => {
     const [selectedCursos, setSelectedCursos] = useState([]); // Estado para las filas seleccionadas
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
-    const [data, setData] = useState([]);
 
     const requestSort = (key) => {
         let direction = 'ascending';

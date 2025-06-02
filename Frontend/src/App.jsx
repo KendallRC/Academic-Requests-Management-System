@@ -26,20 +26,44 @@ import CrearLevantamientoForm from './components/levantamiento/CrearLevantamient
 import CrearInclusionForm from './components/inclusion/CrearInclusionForm'
 import { AuthContext } from './contexts/authcontext/Index'
 
-const renderWithHeader = (Component) => (
+const renderWithHeader = (Component, isMobileMenuOpen, onMenuToggle, onMenuClose) => (
   <>
-      <Header className="sticky-top" />
+      <Header 
+        className="sticky-top" 
+        onMenuToggle={onMenuToggle}
+        isMobileMenuOpen={isMobileMenuOpen}
+      />
       <div className="container">
-        <Menu />
+        <Menu 
+          isOpen={isMobileMenuOpen}
+          onClose={onMenuClose}
+        />
         <div className="app-content">
           <Component />
         </div>
+        {/* Mobile overlay */}
+        {isMobileMenuOpen && (
+          <div 
+            className="mobile-overlay"
+            onClick={onMenuClose}
+          />
+        )}
       </div>
   </>
 );
 
 function App() {
+  const [count, setCount] = useState(0)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { loading } = useContext(AuthContext)
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen)
+  }
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false)
+  }
 
   if (loading) return <div>Cargando...</div>
 
@@ -156,16 +180,38 @@ function App() {
         }
       />
       <Route
-        path="/historialEstudiante/new"
+        path="/historialEstudiante/newLevantamiento"
         element={
           <PrivateRoute>
             {renderWithHeader(CrearLevantamientoForm)}
           </PrivateRoute>
         }
       />
+      <Route
+          path="/historialEstudiante/newInclusion"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editLevantamiento/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editInclusion/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
+            // </PrivateRoute>
+          }
+        />
     </Routes>
-
-
     </>
 )
 }

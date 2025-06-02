@@ -11,8 +11,8 @@ class UsuariosService:
         
         for usuario in usuarios:
             
-            if usuario.rol_rel.descripcion != "Estudiante":
-                continue
+            #if usuario.rol_rel.descripcion != "Estudiante":
+            #    continue
             
             usuarios_dto.append(UsuarioDTO.to_dict(usuario))
             
