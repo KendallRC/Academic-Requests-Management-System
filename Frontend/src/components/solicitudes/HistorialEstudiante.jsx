@@ -17,6 +17,8 @@ const periodos = [
 
 
 const HistorialEstudiante = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const navigate = useNavigate();
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
@@ -39,7 +41,7 @@ const HistorialEstudiante = () => {
         const fetchSolicitudes = async () => {
             try {
             const carne = "20220002";
-            const response = await axios.get(`http://localhost:5000/solicitudes/historial/estudiante`, {
+            const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
                 params: { carne }  // Pasar carne como parámetro query
             });
 

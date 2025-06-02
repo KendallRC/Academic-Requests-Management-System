@@ -156,16 +156,38 @@ function App() {
         }
       />
       <Route
-        path="/historialEstudiante/new"
+        path="/historialEstudiante/newLevantamiento"
         element={
           <PrivateRoute>
             {renderWithHeader(CrearLevantamientoForm)}
           </PrivateRoute>
         }
       />
+      <Route
+          path="/historialEstudiante/newInclusion"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editLevantamiento/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearLevantamientoForm)
+            // </PrivateRoute>
+          }
+        />
+        <Route
+          path="/historialEstudiante/editInclusion/:id"
+          element={
+            // <PrivateRoute>
+              renderWithHeader(CrearInclusionForm)
+            // </PrivateRoute>
+          }
+        />
     </Routes>
-
-
     </>
 )
 }

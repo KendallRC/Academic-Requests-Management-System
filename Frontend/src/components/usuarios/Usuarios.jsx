@@ -9,6 +9,7 @@ import ModalMessage from '../../pages/ModalMessage';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Usuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -21,7 +22,7 @@ const Usuarios = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get('http://localhost:5000/usuarios');
+            const response = await axios.get(`${API_URL}/usuarios`);
             const result = response.data;
             
             const solicitudesFormateadas = result.map(s => ({

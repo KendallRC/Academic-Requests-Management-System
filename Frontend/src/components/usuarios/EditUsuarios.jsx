@@ -22,7 +22,7 @@ const EditUsuarios = () => {
         if (usuario) {
             setNombre(usuario.nombre || '');
             setApellidos(usuario.apellidos || '');
-            setCarnet(usuario.carnet || '');
+            setCarnet(usuario.carne || '');
             setCorreo(usuario.correo || '');
         } else {
             setModalTipo(1);
@@ -35,16 +35,16 @@ const EditUsuarios = () => {
             // Guardar cambios en bd
             // Si se guardan bien:
             setModalTipo(1);
-            setModalMensaje('Usuario guardado exitosamente.');
+            setModalMensaje('La información del usuario se modificó exitosamente.');
             setIsSaved(true);
 
             // Si no:
             //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar el usuario por favor intente de nuevo.');
+            //setModalMensaje('Ocurrió un error modificar la información del usuario, por favor intente de nuevo.');
 
         } catch (err) {
             setModalTipo(1);
-            setModalMensaje('Error al guardar el usuario.');
+            setModalMensaje('Error al modificar la información del usuario el usuario.');
         }
     };
 
@@ -113,7 +113,7 @@ const EditUsuarios = () => {
                 </div>
                 <div className="add-curso-save-container">
                     <button className="add-curso-save-btn" onClick={saveClick}>
-                        Crear usuario
+                        Guardar cambios
                     </button>
                 </div>
             </div>
