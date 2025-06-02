@@ -21,7 +21,8 @@ const Programacion = () => {
     const [periodoInc, setPerdiodoInc] = useState([]);
 
     const options = [
-        { label: 'Semestre', value: 'Semestre' },
+        { label: 'Semestre I', value: 'Semestre I' },
+        { label: 'Semestre II', value: 'Semestre II' },
         { label: 'Verano', value: 'Verano' }
     ];
 

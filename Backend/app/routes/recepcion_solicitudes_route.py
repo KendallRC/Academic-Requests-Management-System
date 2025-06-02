@@ -19,15 +19,15 @@ recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepci
 def toggle_estado_inclusion_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
-    anho = data.get('anho')
+    anho = datetime.now().year
 
-    if periodo is None or anho is None:
-        return jsonify({'error': 'Debe proporcionar periodo y año'}), 400
+    if periodo is None:
+        return jsonify({'error': 'Debe proporcionar periodo'}), 400
 
     nuevo_estado = RecepcionSolicitudesInclusionRepository.cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho)
 
     if nuevo_estado is None:
-        return jsonify({'error': 'No se encontró un registro con el periodo y año proporcionados.'}), 404
+        return jsonify({'error': 'No se encontró un registro con el periodo proporcionado.'}), 404
 
     return jsonify({
         'mensaje': 'Estado actualizado correctamente.',
@@ -44,10 +44,10 @@ def toggle_estado_inclusion_parametrizado():
 def toggle_estado_levantamiento_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
-    anho = data.get('anho')
+    anho = datetime.now().year
 
     if periodo is None or anho is None:
-        return jsonify({'error': 'Debe proporcionar periodo y año'}), 400
+        return jsonify({'error': 'Debe proporcionar periodo'}), 400
 
     nuevo_estado = RecepcionSolicitudesLevantamientoRepository.cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho)
 
