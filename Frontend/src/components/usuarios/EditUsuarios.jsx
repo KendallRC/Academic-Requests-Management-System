@@ -1,10 +1,13 @@
 import React, { useState, useEffect  } from 'react';
+import axios from 'axios';
 import './EditUsuarios.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 const EditUsuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const navigate = useNavigate();
     const location = useLocation();
     const usuario = location.state?.usuario;
@@ -32,17 +35,31 @@ const EditUsuarios = () => {
 
     const save = async () => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
+            const response = await axios.put(
+                `${API_URL}/usuarios/${carnet}`,
+                {
+                    nombre: nombre,
+                    apellidos: apellidos,
+                    email: correo,
+                    },
+                    {
+                    withCredentials: true,  // Muy importante para enviar cookies
+                    headers: { 'Content-Type': 'application/json' },
+                    }
+                );
+
+            if (response.status !== 200) {
+                setModalTipo(1);
+                setModalMensaje('Ocurrió un error modificando la información del usuario, por favor intente de nuevo.');
+                return;
+            }
+
             setModalTipo(1);
             setModalMensaje('La información del usuario se modificó exitosamente.');
             setIsSaved(true);
 
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error modificar la información del usuario, por favor intente de nuevo.');
-
         } catch (err) {
+            console.error (err);
             setModalTipo(1);
             setModalMensaje('Error al modificar la información del usuario el usuario.');
         }

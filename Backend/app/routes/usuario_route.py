@@ -62,7 +62,7 @@ def modificar_usuario(carne):
     if not usuario:
         return jsonify({'mensaje': 'Usuario no encontrado'}), 404
 
-    return jsonify(UserRepository.UsuarioDTO(usuario).to_dict()), 200
+    return jsonify(UsuarioDTO(usuario).to_dict()), 200
 
 # Ruta para eliminar un usuario existente identificado por su carne.
 # No recibe body. Elimina al usuario indicado si existe.
