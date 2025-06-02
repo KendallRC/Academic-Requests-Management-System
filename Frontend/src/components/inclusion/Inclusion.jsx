@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react'; // Added useMemo
+import React, { useState, useMemo, useEffect} from 'react'; // Added useMemo
 import './Inclusion.css';
+import axios from 'axios'
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
 import Detail from '../tabla/DetalleSolicitud';
@@ -10,18 +11,44 @@ const periodos = [
 ];
 
 const Inclusion = () => {
-    const [solicitudes, setSolicitudes] = useState([
-        { id: 1, carnet: '2022093947', nombre: 'Desarrollo de emprendedores', estado: 'Pendiente', estudiante: 'Josue David Echeverria Perez', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', sede: 'ALAJUELA', grupo: '60', cupos: '5', requisito: 'CA2125 ELEMENTOS DE COMPUTACION', comentario: 'Me encantaría aprender de como puedo desempeñar y aplicar mis conocimientos en un emprendimiento.', rejectionReason: '' },
-        { id: 2, carnet: '2021045563', nombre: 'Arquitectura de computadoras', estado: 'Pendiente', estudiante: 'Ana Sofia Solano', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', sede: 'CARTAGO', grupo: '10', cupos: '3', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Necesito este curso para avanzar en mi carrera.', rejectionReason: '' },
-        { id: 3, carnet: '2024126457', nombre: 'Fundamentos de la organización de computadoras', estado: 'Pendiente', estudiante: 'Carlos Andres Vargas', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', sede: 'SAN JOSE', grupo: '3', cupos: '2', requisito: 'IC1802 INTRODUCCION A LA PROGRAMACION', comentario: 'Este curso es fundamental para mi.', rejectionReason: '' },
-        { id: 4, carnet: '2022083142', nombre: 'Administración de proyectos', estado: 'Aprobada', estudiante: 'Maria Fernanda Rojas', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', sede: 'LIMON', grupo: '1', cupos: '10', requisito: 'ISC2302 INGENIERIA DE SOFTWARE I', comentario: 'Aprobado por cumplir requisitos.', rejectionReason: '' },
-        { id: 5, carnet: '2023559740', nombre: 'Investigación de operaciones', estado: 'Rechazada', estudiante: 'Luis Diego Alvarado', curso: 'IE3001 INVESTIGACION DE OPERACIONES', sede: 'ALAJUELA', grupo: '20', cupos: '0', requisito: 'MA1101 CALCULO I', comentario: 'No cumple con los requisitos previos.', rejectionReason: 'No cumple con los requisitos académicos para el curso.' }, // Example with a reason
-    ]);
+    const API_URL = import.meta.env.VITE_API_URL;
 
+    const [solicitudes, setSolicitudes] = useState([]);
     const [stateChanged, setStateChanged] = useState(false);
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
+  
+    
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/solicitudes/inclusion/get_all`);
+            const result = response.data;
+            const solicitudesFormateadas = result.map(s => ({
+                id: s.id,
+                tipo: s.tipo,
+                carne: s.carne_estudiante,
+                estado: s.estado,
+                estudiante: s.nombre_estudiante,
+                curso_matricular: s.curso_matricular,
+                curso_levantar: s.curso_levantar,  // usar periodo directamente
+                retroalimentacion: s.retroalimentacion,        // usar año directamente
+                situacion_especial: s.situacion_especial,
+                cupos: s.cupos,
+                numero_grupo: s.numero_grupo,
+                sede: "Cartago"
+            }));
+
+            setSolicitudes(solicitudesFormateadas);
+          
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
     
     const handleSelectSolicitud = (solicitud) => {
         setSelectedSolicitud(solicitud);
@@ -96,7 +123,7 @@ const Inclusion = () => {
         return solicitudes.filter(s => {
             const term = searchTerm.toLowerCase();
             return (
-                s.carnet.toLowerCase().includes(term) ||
+                s.carne.toLowerCase().includes(term) ||
                 s.nombre.toLowerCase().includes(term) ||
                 (s.estudiante && s.estudiante.toLowerCase().includes(term))
             );
@@ -104,8 +131,8 @@ const Inclusion = () => {
     }, [solicitudes, searchTerm]);
 
     const tableHeaders = [
-        { name: 'Carnet', key: 'carnet' },
-        { name: 'Nombre', key: 'nombre' },
+        { name: 'Carné', key: 'carne' },
+        { name: 'Curso', key: 'curso_matricular' },
         { name: 'Estado', key: 'estado' }
     ]; // Using object array for headers for clarity
 
@@ -115,8 +142,8 @@ const Inclusion = () => {
             className={`inclusion-list-item ${selectedSolicitud && selectedSolicitud.id === solicitud.id ? 'selected' : ''}`}
             onClick={() => handleSelectSolicitud(solicitud)}
         >
-            <td className="inclusion-item-carnet">{solicitud.carnet}</td>
-            <td className="inclusion-item-nombre">{solicitud.nombre}</td>
+            <td className="inclusion-item-carne">{solicitud.carne}</td>
+            <td className="inclusion-item-curso">{solicitud.curso_matricular}</td>
             <td className="inclusion-item-estado">
                 <span className={`status-badge  ${solicitud.estado === "Rechazada" ?  "rejected" : `${solicitud.estado === "Aprobada" ? "approved" : "pending"}`}`}>
                     {solicitud.estado}

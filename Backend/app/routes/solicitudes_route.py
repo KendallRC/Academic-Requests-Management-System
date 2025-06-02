@@ -268,3 +268,10 @@ def rechazar_solicitud_levantamiento():
         return {'valor': True, 'mensaje': response}, 200
     else:
         return {'valor': False, 'mensaje': response}, 400
+    
+    
+# Ruta para listar todas las solicitudes de inclusion
+@solicitud_bp.route('/inclusion/get_all', methods=['GET'])
+#@role_required('Asistente')
+def get_all_solicitudes_inclusion():
+    return jsonify(SolicitudesService.obtener_solicitudes_con_inclusion()), 201
