@@ -2,6 +2,7 @@ from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from repositories.solicitudes_repository import (SolicitudesRepository, EstadoSolicitudesRepository,
                                                  TipoSolicitudesRepository)
+from application.dtos.solicitud_dto import SolicitudDTO
 
 class SolicitudesService:
     
@@ -33,6 +34,58 @@ class SolicitudesService:
         for solicitud in solicitudes:
             
             LevantamientosService.aprobar_rechazar_solicitud(solicitud.id)
+    
+    @staticmethod
+    def obtener_solicitudes_con_levantamiento():
+        return SolicitudesRepository.get_solicitudes_con_levantamiento()
+    
+    @staticmethod
+    def obtener_solicitudes_con_inclusion():
+        return SolicitudesRepository.get_solicitudes_con_inclusion()   
+    
+    @staticmethod
+    def set_solicitudesDTO(solicitudes):
+        
+        solicitudes_dto = []
+        for solicitud in solicitudes:
+            
+            nombre_estudiante = solicitud.estudiante.nombre
+         
+            if solicitud.tipo_rel.nombre == "Inclusion":
+                curso_matricular = (solicitud.inclusiones[0].curso + " " + 
+                                    solicitud.inclusiones[0].curso_rel.nombre
+                                    )
+                solicitudes_dto.append(SolicitudDTO(solicitud, curso_matricular, nombre_estudiante).to_dict())
+        
+            else:
+                curso_levantar = (solicitud.levantamientos[0].curso_levantar + " " +
+                                  solicitud.levantamientos[0].curso_levantamiento.curso_levantar_data.nombre
+                                )
+                solicitudes_dto.append(SolicitudDTO(solicitud, curso_levantar, nombre_estudiante).to_dict())
+                
+        return solicitudes_dto
+    
+    @staticmethod
+    def get_solicitudes_estudiante(carne):
+        
+        
+        solicitudes = SolicitudesRepository.obtener_solicitudes_por_estudiante(carne)
+        
+        solicitudes_dto = SolicitudesService.set_solicitudesDTO(solicitudes)
+        
+        return solicitudes_dto
+        
+    
+    
+    @staticmethod
+    def get_all_solicitudes():
+        
+        solicitudes = SolicitudesRepository.obtener_todas_solicitudes()
+        
+        solicitudes_dto = SolicitudesService.set_solicitudesDTO(solicitudes)
+        
+        return solicitudes_dto
+        
    
         
         

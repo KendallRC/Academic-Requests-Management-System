@@ -2,6 +2,7 @@ from extensions import db
 from sqlalchemy import ForeignKeyConstraint
 from domain.curso import CursosLevantamiento
 from domain.grupo import Grupo
+from domain.recepcion_solicitudes import Periodo
 
 
 class Solicitudes(db.Model):
@@ -18,6 +19,7 @@ class Solicitudes(db.Model):
     estudiante = db.relationship('Usuario', backref='solicitudes')
     estado_rel = db.relationship('EstadoSolicitudes', backref='solicitudes')
     tipo_rel = db.relationship('TipoSolicitudes', backref='solicitudes')
+    periodo_rel = db.relationship('Periodo', backref='solicitudes')
 
 class SolicitudesLevantamiento(db.Model):
     __tablename__ = 'solicitudes_levantamiento'

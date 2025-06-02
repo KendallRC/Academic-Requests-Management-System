@@ -2,8 +2,10 @@ from flask import Flask
 from extensions import db, scheduler, jwt  
 from dotenv import load_dotenv
 import os
+from flask_cors import CORS
 
 load_dotenv()
+
 
 def create_app():
     app = Flask(__name__)
@@ -11,6 +13,9 @@ def create_app():
 
     # 🔹 Configuración del JWT
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
+
+    # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React
+    CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
 
     # 🔹 Inicializar extensiones
     db.init_app(app)
@@ -45,12 +50,16 @@ def create_app():
     from routes.estadisticas_route import estadistica_bp
     app.register_blueprint(estadistica_bp)
 
+    from routes.reporte_route import reporte_bp
+    app.register_blueprint(reporte_bp)
+    
     with app.app_context():
         db.create_all()
 
     return app
 
 app = create_app()
+#CORS(app)  # Permite todas las solicitudes de cualquier origen
 
 if __name__ == '__main__':
     # Evita arrancar scheduler varias veces en debug con autoreload

@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from repositories.usuario_repository import UserRepository
 from application.services.extracted_files.get_estudiantes_excel import procesar_archivo_usuarios
 from application.dtos.usuario_dto import UsuarioDTO
+from application.services.usuarios_service import UsuariosService
 from middleware.jwt_decorators import role_required
 
 usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
@@ -74,9 +75,9 @@ def borrar_usuario(carne):
     return jsonify({'mensaje': 'Usuario eliminado correctamente'}), 200
 
 # Ruta para obtener todos los usuarios.
-@role_required('Asistente')
+#@role_required('Asistente')
 @usuario_bp.route('/', methods=['GET'])
 def obtener_usuarios():
-    usuarios = UserRepository.obtener_usuarios()
-    return jsonify([UsuarioDTO.to_dict(usuario) for usuario in usuarios]), 200
+   
+    return jsonify(UsuariosService.get_all()), 200
 
