@@ -73,6 +73,7 @@ CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     estado BOOLEAN NOT NULL,
+    tipo INT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1
 );
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import axios from 'axios';
 import './Cursos.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { PiTrashSimpleBold } from "react-icons/pi";
@@ -7,16 +8,31 @@ import Tabla from '../tabla/Tabla';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Cursos = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
-    const [data, setData] = useState([
-        { codigo: 'PI5401', nombre: 'Simulación Industrial', estado: 'Deshabilitado' },
-        { codigo: 'PI4307', nombre: 'Control de Calidad', estado: 'Habilitado' },
-        { codigo: 'PI4303', nombre: 'Control de Producción', estado: 'Habilitado' },
-        { codigo: 'PI5601', nombre: 'Diagnóstico Industrial', estado: 'Deshabilitado' },
-        { codigo: 'PI4505', nombre: 'Análisis Económico', estado: 'Habilitado' },
-        { codigo: 'PI3501', nombre: 'Costos Industriales I', estado: 'Deshabilitado' }
-    ]);
+    const [data, setData] = useState([]);
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/curso/get_all`);
+            const result = response.data;
+            const solicitudesFormateadas = result.map(s => ({
+                codigo: s.codigo,
+                nombre: s.nombre,
+                estado: s.estado ? 'Habilitado' : 'Deshabilitado',
+            }));
+
+            setData(solicitudesFormateadas);
+            //setFilteredData(solicitudesFormateadas);
+            } catch (error) {
+            console.error("Error al cargar los cursos:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
 
     const headers = [
         { name: 'Nombre', key: 'nombre' },

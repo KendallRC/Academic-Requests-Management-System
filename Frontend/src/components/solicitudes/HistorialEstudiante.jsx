@@ -1,16 +1,13 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom'; // Import useNavigate and useLocation
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
+
 import { IoMdAdd } from "react-icons/io";
 import { FaSearch } from "react-icons/fa";
 import ModalMessage from '../../pages/ModalMessage';
 import Tabla from '../tabla/Tabla';
-
-const periodosSolicitud = {
-    "levantamiento" : { inicio: '2025-1-25', fin: '2025-7-25' },
-    "inclusion" : { inicio: '2025-1-25', fin: '2025-6-25' }
-}
 
 const periodos = [
 
@@ -20,6 +17,8 @@ const periodos = [
 
 
 const HistorialEstudiante = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const navigate = useNavigate();
     const location = useLocation();
     const [searchTerm, setSearchTerm] = useState('');
@@ -27,21 +26,58 @@ const HistorialEstudiante = () => {
     const [selectedRows, setSelectedRows] = useState([]);
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); 
+    const [data, setData] = useState([]);
+    const [tipoFiltro, setTipoFiltro] = useState('Todas');
 
-    const [data, setData] = useState([
-        { id: 1, tipo: "Levantamiento", estado: 'Pendiente', curso: 'IC1802 INTRODUCCION A LA PROGRAMACION', fecha:'25-02-2025', comentario: 'Necesito este curso para mi plan.' },
-        { id: 2, tipo: "Inclusión", estado: 'Pendiente', curso: 'IC2001 ARQUITECTURA DE COMPUTADORAS', fecha:'25-02-2025', necesitaLevantar: 'si', requisitoALevantar: 'IC1802 INTRODUCCION A LA PROGRAMACION', situacionEspecial: 'Caso especial por plan de transición.'},
-        { id: 3, tipo: "Inclusión", estado: 'Pendiente', curso: 'IC2002 FUNDAMENTOS DE ORG. DE COMP.', fecha:'25-02-2025', necesitaLevantar: 'no', requisitoALevantar: '', situacionEspecial: '' },
-        { id: 4, tipo: "Levantamiento", estado: 'Aprobada', curso: 'ISC3411 ADMINISTRACION DE PROYECTOS', fecha:'25-02-2025', comentario: 'Requisito para proyecto de graduación.'},
-        { id: 5, tipo: "Inclusión", estado: 'Rechazada', curso: 'IE3001 INVESTIGACION DE OPERACIONES', fecha:'25-02-2025', necesitaLevantar: 'no', requisitoALevantar: '', situacionEspecial: 'Rechazado por cupo.'}
-    ]);
-    const [filteredData, setFilteredData] = useState(data);
+    const requestSort = (key) => {
+        let direction = 'ascending';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+            direction = 'descending';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const carne = "20220002";
+            const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
+                params: { carne }  // Pasar carne como parámetro query
+            });
+
+            const result = response.data;
+
+            const solicitudesFormateadas = result.map(s => ({
+                id: s.id,
+                tipo: s.tipo,
+                estado: s.estado,
+                curso: s.curso_levantar_matricular,
+                periodo: s.periodo,
+                año: s.anho
+            }));
+
+            setData(solicitudesFormateadas);
+
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
+
 
 
     const headers = [
         { name:'Tipo', key: 'tipo' },
+<<<<<<< HEAD
         { name: 'Curso', key: 'curso'},
         { name: 'Fecha', key: 'fecha'},
+=======
+        { name: 'Curso a levantar / Matricular', key: 'curso'},
+        { name: 'Año', key: 'año'},
+        { name: 'Periodo', key: 'periodo'},
+>>>>>>> origin/main
         { name: 'Estado', key: 'estado'}
     ];
 
@@ -107,7 +143,8 @@ const HistorialEstudiante = () => {
         >
             <td>{row.tipo}</td>
             <td>{row.curso}</td>
-            <td>{row.fecha}</td>
+            <td>{row.año}</td>
+            <td>{row.periodo}</td>
             <td className={`status-badge ${
                 row.estado === "Rechazada" ?  "rejected" :
                 row.estado === "Aprobada" ? "approved" : "pending"
@@ -137,6 +174,26 @@ const HistorialEstudiante = () => {
         }
     };
 
+    const filteredData = useMemo(() => {
+            return data.filter(row => {
+                const term = searchTerm.toLowerCase();
+                const matchesSearch = (
+                    row.tipo.toLowerCase().includes(term) ||
+                    row.estudiante.toLowerCase().includes(term) ||
+                    row.carnet.toLowerCase().includes(term) ||
+                    row.fecha.toLowerCase().includes(term) ||
+                    row.estado.toLowerCase().includes(term)
+                );
+    
+                const matchesTipo =
+                    tipoFiltro === 'Todas' || row.tipo.toLowerCase() === tipoFiltro.toLowerCase();
+    
+                return matchesSearch && matchesTipo;
+            });
+        }, [data, searchTerm, tipoFiltro]);
+
+
+
     return (
         <div className="historial-container">
             <div className="historial-header">
@@ -155,7 +212,7 @@ const HistorialEstudiante = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
-                <select  
+               <select  
                     className='periodo-select'
                     onChange={(e) => {
                         
@@ -169,20 +226,22 @@ const HistorialEstudiante = () => {
                         </option>
                     ))}
                 </select>
+
             </div>
             <Tabla
-                headers={headers} // Use headers with Actions
+                headers={headers}
                 data={filteredData}
                 renderRow={renderRow}
-                withFilter={false}
-                setData={setData} // setData is handled by the useEffect hook now
+                withFilter={true}
+                setData={setData}
                 sortConfig={sortConfig}
+                onRequestSort={requestSort}
                 selectable={true}
                 onSelectionChange={handleSelectionChange}
             />
             <ModalMessage
                 tipo={modalTipo}
-                data={periodosSolicitud} // This prop might not be needed for these modal types
+                data={periodos} // This prop might not be needed for these modal types
                 mensaje={modalMensaje}
                 onClose={closeModal}
                 onConfirm={handleModalConfirm}

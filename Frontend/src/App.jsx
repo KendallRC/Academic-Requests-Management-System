@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { Route, Routes, Navigate, BrowserRouter as Router } from 'react-router-dom'
 import './App.css'
 import { LiaShuttleVanSolid } from 'react-icons/lia'
@@ -24,6 +24,7 @@ import Historial from './components/solicitudes/Historial'
 import HistorialEstudiante from './components/solicitudes/HistorialEstudiante'
 import CrearLevantamientoForm from './components/levantamiento/CrearLevantamientoForm'
 import CrearInclusionForm from './components/inclusion/CrearInclusionForm'
+import { AuthContext } from './contexts/authcontext/Index'
 
 const renderWithHeader = (Component, isMobileMenuOpen, onMenuToggle, onMenuClose) => (
   <>
@@ -54,6 +55,7 @@ const renderWithHeader = (Component, isMobileMenuOpen, onMenuToggle, onMenuClose
 function App() {
   const [count, setCount] = useState(0)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const { loading } = useContext(AuthContext)
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen)
@@ -63,134 +65,129 @@ function App() {
     setIsMobileMenuOpen(false)
   }
 
+  if (loading) return <div>Cargando...</div>
+
   return (
-      <>
-      <Routes>
-        <Route path="/" element={<Navigate to={"/login"} replace/>} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
-        <Route path="/resetpassword" element={<ResetPasswordPage />} />
-        <Route
-          path="/inicio"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Dashboard, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/levantamiento"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Levantamiento, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/inclusion"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Inclusion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/anteproyectos"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Anteproyecto, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/perfil"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Perfil, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/cursos"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Cursos, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/cursos/add"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(AddCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/cursos/edit"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(EditCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/usuarios"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Usuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/usuarios/add"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(AddUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/usuarios/edit"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(EditUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/solicitudes/edit"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Programacion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/historial"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(Historial, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/historialEstudiante"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(HistorialEstudiante, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
-          path="/historialEstudiante/newLevantamiento"
-          element={
-            // <PrivateRoute>
-              renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
-          }
-        />
-        <Route
+    <>
+    <Routes>
+      <Route path="/" element={<Navigate to={"/login"} replace/>} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
+      <Route path="/resetpassword" element={<ResetPasswordPage />} />
+      <Route path="/perfil" element={renderWithHeader(Perfil) }/>
+      <Route
+        path="/inicio"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Dashboard)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/levantamiento"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Levantamiento)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/inclusion"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Inclusion)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/anteproyectos"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Anteproyecto)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/cursos"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Cursos)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/cursos/add"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(AddCurso)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/cursos/edit"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(EditCurso)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/usuarios"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Usuarios)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/usuarios/add"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(AddUsuarios)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/usuarios/edit"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(EditUsuarios)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/solicitudes/edit"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Programacion)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/historial"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(Historial)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/historialEstudiante"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(HistorialEstudiante)}
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/historialEstudiante/newLevantamiento"
+        element={
+          <PrivateRoute>
+            {renderWithHeader(CrearLevantamientoForm)}
+          </PrivateRoute>
+        }
+      />
+      <Route
           path="/historialEstudiante/newInclusion"
           element={
             // <PrivateRoute>
@@ -214,10 +211,10 @@ function App() {
             // </PrivateRoute>
           }
         />
-      </Routes>
-      
-      </>
-  )
+    </Routes>
+    </>
+)
 }
+
 
 export default App

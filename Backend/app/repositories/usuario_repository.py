@@ -85,10 +85,14 @@ class UserRepository:
         if not usuario:
             return None
 
+        print (datos_actualizados.get('rol'))
+
         usuario.nombre = datos_actualizados.get('nombre', usuario.nombre)
         usuario.apellido = datos_actualizados.get('apellido', usuario.apellido)
         usuario.email = datos_actualizados.get('email', usuario.email)
         usuario.rol = datos_actualizados.get('rol', usuario.rol)
+
+        print (usuario.rol)
 
         db.session.commit()
         return usuario

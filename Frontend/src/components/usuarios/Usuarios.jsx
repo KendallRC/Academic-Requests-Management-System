@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect} from 'react';
+import axios from 'axios';
 import './Usuarios.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import { HiPlus } from "react-icons/hi";
@@ -8,27 +9,56 @@ import ModalMessage from '../../pages/ModalMessage';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Usuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
-
-    const [data, setData] = useState([
-        { nombre: 'Joselyn', apellidos: 'Montero Rodríguez', carnet: '2022136356', correo: 'josmontero@estudiantec.cr'  },
-        { nombre: 'Mariana', apellidos: 'López Valverde', carnet: '2020143331', correo: 'marlopez@estudiantec.cr'  },
-        { nombre: 'Jose Andrés', apellidos: 'Rodríguez Brenes', carnet: '2022932239', correo: 'josebrenes@estudiantec.cr'  },
-        { nombre: 'Valeria', apellidos: 'Chacón Brenes', carnet: '2019419119', correo: 'valechacon@estudiantec.cr'  }
-    ]);
-
-    const headers = [
-        { name: 'Nombre', key: 'nombre' },
-        { name: 'Apellidos', key: 'apellidos' },
-        { name: 'Carnet', key: 'carnet' },
-        { name: 'Correo', key: 'correo' }
-    ];
 
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
     const [selectedUsuarios, setSelectedUsuarios] = useState([]); // Estado para las filas seleccionadas
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
+    const [data, setData] = useState([]);
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/usuarios`);
+            const result = response.data;
+            // Mapeo de roles
+            const roles = {
+                1: 'Administrador',
+                2: 'Estudiante',
+                3: 'Asistente',
+                4: 'Profesora'
+            };
+
+            const solicitudesFormateadas = result.map(s => ({
+                nombre: s.nombre,
+                apellidos: s.apellido,
+                carne: s.carne,
+                correo: s.email,
+                rol: roles[s.rol] || 'Desconocido'
+            }));
+
+            setData(solicitudesFormateadas);
+            //setFilteredData(solicitudesFormateadas);
+            } catch (error) {
+            console.error("Error al cargar las solicitudes:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
+    
+
+    const headers = [
+        { name: 'Nombre', key: 'nombre' },
+        { name: 'Apellidos', key: 'apellidos' },
+        { name: 'Carné', key: 'carne' },
+        { name: 'Correo', key: 'correo' },
+        { name: 'Rol', key: 'rol' }
+    ];
+
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -44,8 +74,9 @@ const Usuarios = () => {
             return (
                 row.nombre.toLowerCase().includes(term) ||
                 row.apellidos.toLowerCase().includes(term) ||
-                row.carnet.toLowerCase().includes(term) ||
-                row.correo.toLowerCase().includes(term)
+                row.carne.toLowerCase().includes(term) ||
+                row.correo.toLowerCase().includes(term) ||
+                row.rol.toLowerCase().includes(term)
             );
         });
     }, [data, searchTerm]);
@@ -56,8 +87,9 @@ const Usuarios = () => {
         >
             <td>{row.nombre}</td>
             <td>{row.apellidos}</td>
-            <td>{row.carnet}</td>
+            <td>{row.carne}</td>
             <td>{row.correo}</td>
+            <td>{row.rol}</td>
         </tr>
     );
 
@@ -67,23 +99,25 @@ const Usuarios = () => {
 
     const handleDelete = async() => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
-            const selectedData = selectedUsuarios.map(usuario => usuario.correo);
-            const newData = data.filter(item => !selectedData.includes(item.correo));
+            const selectedData = selectedUsuarios.map(usuario => usuario.carne);
+
+            // Enviar peticiones DELETE al backend por cada usuario
+            await Promise.all(
+                selectedData.map(async (carne) => {
+                    await axios.delete(`${API_URL}/usuarios/${carne}`);
+                })
+            );
+
+            const newData = data.filter(item => !selectedData.includes(item.carne));
             setData(newData);
             setSelectedUsuarios([]);
             setModalTipo(1);
             if (selectedData.length > 1) setModalMensaje('Los usuarios fueron eliminados exitosamente.');
             else setModalMensaje(`El usuario fue eliminado exitosamente.`);
 
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al eliminar los usuarios, por favor intente de nuevo.');
-
         } catch (err) {
             setModalTipo(1);
-            setModalMensaje('Error al eliminar los usuarios.');
+            setModalMensaje('Ocurrió un error al eliminar los usuarios, por favor intente de nuevo.');
         }
     };
 

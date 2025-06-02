@@ -48,6 +48,20 @@
     transform: scale(1.2);
 }
 
+.progra-periodo{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.progra-select{
+    flex: 1;
+    font-size: 15px;
+}
+
 .progra-fechas {
     display: flex;
     justify-content: space-between;
@@ -78,8 +92,9 @@
     border-radius: 5px;
     border-style: solid;
     border-width: 1.2px;
-    border-color: rgb(154, 154, 154);
-    font-size: 14px;
+    border-color: rgb(207, 207, 207);
+    font-size: 15px;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .progra-save-container {
@@ -174,5 +189,13 @@
         font-size: 0.75rem;
         width: 150px;
         padding: 0.5rem;
+    }
+
+    .progra-select{
+        font-size: 0.75rem;
+    }
+
+    .progra-periodo{
+        gap: 30px;
     }
 }

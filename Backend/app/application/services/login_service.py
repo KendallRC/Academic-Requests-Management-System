@@ -1,6 +1,6 @@
 from domain.usuario import Usuario
 from application.services.correo_service import CorreoService
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, decode_token, exceptions as jwt_exceptions
 from repositories.usuario_repository import UserRepository
 import secrets
 import string
@@ -77,3 +77,11 @@ class LoginService:
         if not re.search(r'\d', password):
             return False, "La contraseña debe incluir al menos un número (0-9)."
         return True, "Es correcta"
+
+    @staticmethod
+    def get_user_rol(token):
+        try:
+            decoded = decode_token(token)
+            return True, decoded.get("role")
+        except Exception:
+            return False, "Token inválido."

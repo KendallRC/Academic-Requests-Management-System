@@ -1,25 +1,44 @@
-import React, { useContext, useState, useEffect } from "react";
+import { createContext, useEffect, useState } from "react"
 
-const AuthContext = React.createContext();
+export const AuthContext = createContext()
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+export const AuthProvider = ({ children }) => {
+  const API_URL = import.meta.env.VITE_API_URL;
 
-export function AuthProvider({ children }) {
-  const [currentUser, setCurrentUser] = useState(null);
-  const [userLoggedIn, setUserLoggedIn] = useState(true);
+
+  const [role, setRole] = useState(null)
   const [loading, setLoading] = useState(true);
 
-  const value = {
-    userLoggedIn,
-    currentUser,
-    setCurrentUser
+
+  const updateRole = async () => {
+      try {
+          const response = await fetch(`${API_URL}/login/role`, {
+              method: 'GET',
+              credentials: 'include'
+          });
+
+          if (!response.ok) throw new Error('Error al obtener rol');
+
+          const data = await response.json();
+          setRole(data.Mensaje);
+          return data.Mensaje;
+      } catch (err) {
+          setRole(null);
+          console.error("Error al obtener rol:", err);
+      } finally {
+          setLoading(false); // Fin del chequeo
+      }
   };
 
+
+  useEffect(() => {
+      updateRole(); // se ejecuta al iniciar la app
+  }, []);
+
+
   return (
-    <AuthContext.Provider value={value}>
-      {!loading && children}
-    </AuthContext.Provider>
+      <AuthContext.Provider value={{ role, setRole, updateRole, loading }}>
+          {children}
+      </AuthContext.Provider>
   );
 }

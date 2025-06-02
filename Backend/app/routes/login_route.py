@@ -28,7 +28,7 @@ def login():
             httponly=True,
             samesite="Lax",
             secure=False,  # Cambiar a True en producción con HTTPS
-            max_age=3600
+            max_age=10800
         )
         return response
     else:
@@ -62,3 +62,26 @@ def restablecer_contraseña():
     else:
         return jsonify({"estado": False, "Mensaje": response}), 401
     
+
+@login_bp.route("role", methods=["GET"])
+def user_info():
+    token = request.cookies.get("access_token")
+    result, response = LoginService.get_user_rol(token)
+
+    if result:
+        return jsonify({"estado": True, "Mensaje": response}), 200
+    else:
+        return jsonify({"estado": False, "Mensaje": response}), 401
+
+
+@login_bp.route('logout', methods=['POST'])
+def logout():
+    response = make_response(jsonify({"message": "Logout exitoso"}), 200)
+    response.set_cookie(
+        "access_token", "",  # Valor vacío
+        httponly=True,
+        samesite="Lax",
+        secure=False,  # True en producción con HTTPS
+        max_age=0      # Expira inmediatamente
+    )
+    return response

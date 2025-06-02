@@ -4,6 +4,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { es } from 'date-fns/locale';
 import ModalMessage from '../../pages/ModalMessage';
+import Select from 'react-select';
 
 const Programacion = () => {
     const [marcadoReq, setMarcadoReq] = useState(false); // Para el primero
@@ -15,6 +16,14 @@ const Programacion = () => {
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
+
+    const [periodoReq, setPerdiodoReq] = useState([]);
+    const [periodoInc, setPerdiodoInc] = useState([]);
+
+    const options = [
+        { label: 'Semestre', value: 'Semestre' },
+        { label: 'Verano', value: 'Verano' }
+    ];
 
     const save = async () => {
         try {
@@ -46,6 +55,16 @@ const Programacion = () => {
                             className="progra-checkbox"
                             checked={marcadoReq}
                             onChange={(e) => setMarcadoReq(e.target.checked)}
+                        />
+                    </div>
+                    <div className='progra-periodo'>
+                        <p>Periodo</p>
+                        <Select className='progra-select'
+                            placeholder="Seleccionar periodo"
+                            options={options}
+                            closeMenuOnSelect={false}
+                            value={periodoReq}
+                            onChange={(selected)=>setPerdiodoReq(selected)}
                         />
                     </div>
                     <div className="progra-fechas">
@@ -89,6 +108,16 @@ const Programacion = () => {
                             className="progra-checkbox"
                             checked={marcadoInc}
                             onChange={(e) => setMarcadoInc(e.target.checked)}
+                        />
+                    </div>
+                    <div className='progra-periodo'>
+                        <p>Periodo</p>
+                        <Select className='progra-select'
+                            placeholder="Seleccionar periodo"
+                            options={options}
+                            closeMenuOnSelect={false}
+                            value={periodoInc}
+                            onChange={(selected)=>setPerdiodoInc(selected)}
                         />
                     </div>
                     <div className="progra-fechas">
