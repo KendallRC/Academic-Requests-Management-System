@@ -10,7 +10,7 @@ anteproyecto_bp = Blueprint('anteproyectos', __name__, url_prefix='/anteproyecto
 # Ruta para registrar anteproyectos
 # Recibe el anteproyecto en excel
 @anteproyecto_bp.route('/anteproyectos_excel', methods=['POST'])
-@role_required('Profesora')
+#@role_required('Profesora')
 def registrar_usuarios_excel():
     
     # Endpoint para registrar usuarios desde un archivo Excel.

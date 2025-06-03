@@ -11,6 +11,7 @@ class AnteproyectosRepository:
         anteproyectos_omitidos = []  # Lista para registrar los usuarios omitidos
 
         for data in lista_datos:
+            
             usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
             if not usuario_existente:
                 # Si el carne ya existe, omitir este usuario
@@ -21,17 +22,12 @@ class AnteproyectosRepository:
                     'estado': data['estado']
                 })
                 continue
-            nuevo = Anteproyecto(
-                carne=data['carne'],
-                empresa=data['empresa'],
-                contexto=data['contexto'],
-                estado=data['estado']
-            )
-            db.session.add(nuevo)
-            anteproyectos_creados.append(AnteproyectoDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
-        
+
+            nuevo = AnteproyectosRepository.create(data['carne'], data['empresa'], data['contexto'], data['estado'])
+            if nuevo:
+                anteproyectos_creados.append(AnteproyectoDTO(nuevo).to_dict())  # Agregar el usuario creado a la lista
+
         print(f"Anteproyectos omitidos: {len(anteproyectos_omitidos)}")
-        db.session.commit()  # Confirmar todos los cambios en la base de datos de una sola vez
         return anteproyectos_creados
     
     @staticmethod
@@ -52,16 +48,16 @@ class AnteproyectosRepository:
                 anteproyecto = Anteproyecto(carne=carne, empresa=empresa, contexto=contexto, estado=estado)
                 db.session.add(anteproyecto)
                 db.session.commit()
-                return True 
+                return anteproyecto 
             else:
                 anteproyecto.empresa = empresa
                 anteproyecto.contexto = contexto
                 anteproyecto.estado = estado
                 db.session.commit()
-                return True
+                return anteproyecto
         except:
             db.session.rollback()
-            return False
+            return None
         
         
 class EstadoAnteproyectoRepository:

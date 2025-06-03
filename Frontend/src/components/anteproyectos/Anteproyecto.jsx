@@ -96,18 +96,23 @@ const Anteproyecto = () => {
         </tr>
     );
 
-    const handleFileUpload = (file) => {
-        setPreviewData([]); // Reset previewData before processing the new file
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, { type: 'array' });
-            const sheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[sheetName];
-            const jsonData = XLSX.utils.sheet_to_json(worksheet);
-            setPreviewData(jsonData);
-        };
-        reader.readAsArrayBuffer(file);
+    const handleFileUpload = async (file) => {
+
+        try {
+            const formData = new FormData();
+            formData.append('archivo', file); 
+
+            await axios.post(`${API_URL}/anteproyectos/anteproyectos_excel`, formData, {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                }
+            });
+        } catch (error) {
+            console.error("Error al enviar archivo:", error);
+        }
+
+        
     };
 
     const handleDrop = (event) => {
