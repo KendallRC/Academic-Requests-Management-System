@@ -4,7 +4,6 @@
     padding: 0;
     margin: 0;
     box-sizing: border-box;
-    width: 100%;
 }
 
 .progra-title {
@@ -26,7 +25,6 @@
     box-sizing: border-box;
     gap: 20px;
     text-align: left;
-    width: 100%;
 }
 
 .progra-box{
@@ -34,8 +32,6 @@
     background-color:#F0F0F0;
     border-radius: 10px;
     padding: 10px 30px;
-    width: 45%;
-    box-sizing: border-box;
 }
 
 .progra-box h3{
@@ -45,13 +41,11 @@
 .progra-check {
     display: flex;
     justify-content: space-between;
-    align-items: center;
     gap: 10px;
 }
 
-
-.progra-check button {
-    margin: 10px 0px;
+.progra-checkbox {
+    transform: scale(1.2);
 }
 
 .progra-periodo{
@@ -121,7 +115,6 @@
     width: 250px;
 }
 
-}
 .progra-save-btn:hover{
     background-color: var(--azulTEC);
 }
