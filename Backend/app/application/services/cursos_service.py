@@ -18,6 +18,19 @@ class CursosService:
             
             
         return True
+    
+    
+    @staticmethod
+    def deshabilitar_cursos():
         
+        cursos = CursoRepository.get_all()
+        
+        for curso in cursos:
+            CursoRepository.edit(curso.codigo, curso.nombre, False)
+            
+        return True
+        
+        
+    
         
         

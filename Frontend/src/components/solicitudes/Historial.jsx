@@ -1,10 +1,11 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useContext} from 'react';
 import axios from 'axios';
 import './Historial.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 import ModalMessage from '../../pages/ModalMessage';
 import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
+import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
 const periodos = [  
     { id: 1, name: 'Semestre 1', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
@@ -12,6 +13,9 @@ const periodos = [
 ];
 
 const Historial = () => {
+
+    const { user } = useContext(AuthContext); // Get user from AuthContext
+
     const API_URL = import.meta.env.VITE_API_URL;
 
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
@@ -70,6 +74,16 @@ const Historial = () => {
         { name: 'Estado', key: 'estado'}
     ];
 
+    const yearOptions = useMemo(() => {
+            const options = [];
+            const fallbackStartYear = 2020; // Example fallback
+            const endYear = Math.max(new Date().getFullYear(), 2025);
+            for (let year = fallbackStartYear; year <= endYear; year++) {
+                options.push(year);
+            }
+    
+            return options.sort((a, b) => b - a); // Show most recent years first
+        }, [user]);
     
 
     const filteredData = useMemo(() => {
@@ -165,16 +179,26 @@ const Historial = () => {
                                 onChange={(e) => {
                                     
                                 }}
-                                selected={"Todas"}
                             >
-                                <option value="Todas" >Periodo</option>
-                                {periodos.map((periodo) => (
-                                    <option key={periodo.id} value={periodo.tipo}>
-                                        {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
+                                <option disabled> Año </option>
+                                {yearOptions.map((year) => (
+                                    <option key={year} value={year}>
+                                        {year}
                                     </option>
                                 ))}
                             </select>
-                            
+                            <select  
+                                className='periodo-select'
+                                onChange={(e) => {
+                                }}
+                            >
+                                <option>Periodo</option>
+                                {["Semestre I", "Semestre II", "Verano"].map((periodo, index) => (
+                                    <option key={index} value={periodo}>
+                                        {periodo} 
+                                    </option>
+                                ))}
+                            </select>   
                         </div>
                         
 

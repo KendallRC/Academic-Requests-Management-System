@@ -146,6 +146,6 @@ class SolicitudesService:
         LevantamientosService.delete(solicitudes_levantamiento)
         
         return True, "Solicitudes eliminada con exito"
-    
+
         
         

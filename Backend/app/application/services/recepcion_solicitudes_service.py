@@ -4,6 +4,7 @@ from repositories.recepcion_repository import (RecepcionSolicitudesInclusionRepo
 from datetime import datetime
 
 from application.services.solicitudes_service import SolicitudesService
+from application.services.cursos_service import CursosService
 
 class RecepcionSolicitudesInclusionService:
     
@@ -46,6 +47,9 @@ class RecepcionSolicitudesInclusionService:
                       desactivate_last_recepcion())
                                                         
             SolicitudesService.aprobar_rechazar_solicitudes_inclusion()
+            
+            CursosService.deshabilitar_cursos()
+            
             return result
         
     
@@ -85,6 +89,7 @@ class RecepcionSolicitudesInclusionService:
 
         if nuevo_estado is False:
             SolicitudesService.aprobar_rechazar_solicitudes_inclusion()
+            CursosService.deshabilitar_cursos()
         
         return nuevo_estado, anho
 

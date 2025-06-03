@@ -242,7 +242,7 @@ const HistorialEstudiante = () => {
                     }}
                 >
                     <option>Periodo</option>
-                    {["I Semestre", "II Semestre", "Verano"].map((periodo, index) => (
+                    {["Semestre i", "Semestre II", "Verano"].map((periodo, index) => (
                         <option key={index} value={periodo}>
                             {periodo} 
                         </option>
