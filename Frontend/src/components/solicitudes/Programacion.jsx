@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Programacion.css';
+import axios from 'axios';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { es } from 'date-fns/locale';
@@ -7,6 +8,9 @@ import ModalMessage from '../../pages/ModalMessage';
 import Select from 'react-select';
 
 const Programacion = () => {
+
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const [marcadoReq, setMarcadoReq] = useState(false); // Para el primero
     const [marcadoInc, setMarcadoInc] = useState(false); // Para el segundo
     const [dateFromReq, setDateFromReq] = useState(null);
@@ -25,6 +29,40 @@ const Programacion = () => {
         { label: 'Semestre II', value: 'Semestre II' },
         { label: 'Verano', value: 'Verano' }
     ];
+
+    useEffect(() => {
+        if (periodoReq && periodoReq.value) {
+
+        // Realizar consulta a la base de datos (vía backend)
+        axios.get(`${API_URL}/recepcion/levantamiento/estado`, {
+                params: { periodo: periodoReq?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                setMarcadoReq(res.data.estado); // asumimos que la API devuelve "estado"
+            })
+            .catch((err) => {
+            console.error('Error al obtener datos:', err);
+            });
+        }
+    }, [periodoReq]);
+
+    useEffect(() => {
+        if (periodoInc && periodoInc.value) {
+
+        // Realizar consulta a la base de datos (vía backend)
+        axios.get(`${API_URL}/recepcion/inclusion/estado`, {
+                params: { periodo: periodoInc?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                setMarcadoInc(res.data.estado); // asumimos que la API devuelve "estado"
+            })
+            .catch((err) => {
+            console.error('Error al obtener datos:', err);
+            });
+        }
+    }, [periodoInc]);
 
     const save = async () => {
         try {

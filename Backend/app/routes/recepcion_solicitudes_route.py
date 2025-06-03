@@ -14,8 +14,9 @@ recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepci
 
 # Ruta para alternar estado de recepción de solicitudes de inclusión con parámetros.
 # Recibe un JSON con: periodo (str), anho (int).
-@role_required('Asistente')
+
 @recepcion_bp.route('/inclusion/toggle_param', methods=['PUT'])
+@role_required('Asistente')
 def toggle_estado_inclusion_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
@@ -39,8 +40,9 @@ def toggle_estado_inclusion_parametrizado():
 
 # Ruta para alternar estado de recepción de solicitudes de levantamiento con parámetros.
 # Recibe un JSON con: periodo (str), anho (int).
-@role_required('Asistente')
+
 @recepcion_bp.route('/levantamiento/toggle_param', methods=['PUT'])
+@role_required('Asistente')
 def toggle_estado_levantamiento_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
@@ -66,8 +68,9 @@ def toggle_estado_levantamiento_parametrizado():
 # Ruta para asignar las fechas de inicio y final de la recepcion de solicitudes para el periodo de inclusion
 # Recibe un JSON con: fecha_inicial (str), fecha_final (str) en formato 'dd/mm/YYYY HH:MM'.
 # Lanza un job que se ejecutará en ese rango de tiempo.
-@role_required('Asistente')
+
 @recepcion_bp.route('/inclusion/asignar_fechas', methods=['POST'])
+@role_required('Asistente')
 def asignar_fechas_inclusion():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
@@ -94,8 +97,9 @@ def asignar_fechas_inclusion():
 # Ruta para asignar las fechas de inicio y final de la recepcion de solicitudes para el periodo de levantamiento
 # Recibe un JSON con: fecha_inicial (str), fecha_final (str) en formato 'dd/mm/YYYY HH:MM'.
 # Lanza un job que se ejecutará en ese rango de tiempo.
-@role_required('Asistente')
+
 @recepcion_bp.route('/levantamiento/asignar_fechas', methods=['POST'])
+@role_required('Asistente')
 def asignar_fechas_levantamiento():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
@@ -117,3 +121,42 @@ def asignar_fechas_levantamiento():
 
     return jsonify({"message": "Evento creado y job programado correctamente."})
 
+
+@recepcion_bp.route('/levantamiento/estado', methods=['GET'])
+#@role_required('Asistente')
+def getEstadoLevantamiento():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+    
+    anho = datetime.now().year
+    
+    result = RecepcionSolicitudesLevantamientoService.get_estado(periodo, anho)
+    
+    if result:
+        return jsonify({"estado": result})
+    
+    else:
+        return jsonify({"estado": False})
+    
+    
+@recepcion_bp.route('/inclusion/estado', methods=['GET'])
+#@role_required('Asistente')
+def getEstadoInclusion():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+    
+    anho = datetime.now().year
+    
+    result = RecepcionSolicitudesInclusionService.get_estado(periodo, anho)
+    
+    if result:
+        return jsonify({"estado": result})
+    
+    else:
+        return jsonify({"estado": False})
+    
+    
