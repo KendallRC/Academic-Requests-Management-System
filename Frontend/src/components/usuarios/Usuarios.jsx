@@ -102,11 +102,15 @@ const Usuarios = () => {
             const selectedData = selectedUsuarios.map(usuario => usuario.carne);
 
             // Enviar peticiones DELETE al backend por cada usuario
-            await Promise.all(
-                selectedData.map(async (carne) => {
-                    await axios.delete(`${API_URL}/usuarios/${carne}`);
-                })
-            );
+            
+            await axios.delete(`${API_URL}/usuarios`, {
+                data: {
+                    carne_usuarios: selectedData
+                },
+                withCredentials: true
+            });
+
+            console.log(selectedData)
 
             const newData = data.filter(item => !selectedData.includes(item.carne));
             setData(newData);
