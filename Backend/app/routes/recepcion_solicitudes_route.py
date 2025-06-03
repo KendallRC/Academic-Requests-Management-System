@@ -15,21 +15,21 @@ recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepci
 # Ruta para alternar estado de recepción de solicitudes de inclusión con parámetros.
 # Recibe un JSON con: periodo (str), anho (int).
 
-@recepcion_bp.route('/inclusion/toggle_param', methods=['PUT'])
-@role_required('Asistente')
+@recepcion_bp.route('/inclusion/cambiar_estado', methods=['PUT'])
+#@role_required('Asistente')
 def toggle_estado_inclusion_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
-    anho = datetime.now().year
-
+    
     if periodo is None:
         return jsonify({'error': 'Debe proporcionar periodo'}), 400
 
-    nuevo_estado = RecepcionSolicitudesInclusionRepository.cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho)
+    nuevo_estado, anho = RecepcionSolicitudesInclusionService.cambiar_estado(periodo)
 
     if nuevo_estado is None:
         return jsonify({'error': 'No se encontró un registro con el periodo proporcionado.'}), 404
 
+    
     return jsonify({
         'mensaje': 'Estado actualizado correctamente.',
         'nuevo_estado': nuevo_estado,
@@ -41,20 +41,19 @@ def toggle_estado_inclusion_parametrizado():
 # Ruta para alternar estado de recepción de solicitudes de levantamiento con parámetros.
 # Recibe un JSON con: periodo (str), anho (int).
 
-@recepcion_bp.route('/levantamiento/toggle_param', methods=['PUT'])
-@role_required('Asistente')
+@recepcion_bp.route('/levantamiento/cambiar_estado', methods=['PUT'])
+#@role_required('Asistente')
 def toggle_estado_levantamiento_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
-    anho = datetime.now().year
-
-    if periodo is None or anho is None:
+   
+    if periodo is None:
         return jsonify({'error': 'Debe proporcionar periodo'}), 400
 
-    nuevo_estado = RecepcionSolicitudesLevantamientoRepository.cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho)
+    nuevo_estado, anho = RecepcionSolicitudesLevantamientoService.cambiar_estado(periodo)
 
     if nuevo_estado is None:
-        return jsonify({'error': 'No se encontró un registro con el periodo y año proporcionados.'}), 404
+        return jsonify({'error': 'No se encontró un registro con el periodo proporcionado'}), 404
 
     return jsonify({
         'mensaje': 'Estado actualizado correctamente.',
@@ -70,15 +69,18 @@ def toggle_estado_levantamiento_parametrizado():
 # Lanza un job que se ejecutará en ese rango de tiempo.
 
 @recepcion_bp.route('/inclusion/asignar_fechas', methods=['POST'])
-@role_required('Asistente')
+#@role_required('Asistente')
 def asignar_fechas_inclusion():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
     fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
     periodo = data.get('periodo')      # ej: '23/05/2025 15:00'
     
-    fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
-    fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
+    fecha_inicial = datetime.fromisoformat(fecha_inicial_str.replace('Z', '+00:00'))
+    fecha_final = datetime.fromisoformat(fecha_final_str.replace("Z", "+00:00"))
+    
+    print(fecha_final)
+    print(fecha_inicial)
     
     app = current_app._get_current_object()
     
@@ -99,15 +101,15 @@ def asignar_fechas_inclusion():
 # Lanza un job que se ejecutará en ese rango de tiempo.
 
 @recepcion_bp.route('/levantamiento/asignar_fechas', methods=['POST'])
-@role_required('Asistente')
+#@role_required('Asistente')
 def asignar_fechas_levantamiento():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
     fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
     periodo = data.get('periodo')      # ej: '23/05/2025 15:00'
     
-    fecha_inicial = datetime.strptime(fecha_inicial_str, '%d/%m/%Y %H:%M')
-    fecha_final = datetime.strptime(fecha_final_str, '%d/%m/%Y %H:%M')
+    fecha_inicial = datetime.fromisoformat(fecha_inicial_str.replace("Z", "+00:00"))
+    fecha_final = datetime.fromisoformat(fecha_final_str.replace("Z", "+00:00"))
     
     app = current_app._get_current_object()
     

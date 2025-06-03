@@ -172,49 +172,58 @@ class InclusionesService():
     @staticmethod
     def _validate_choque_horario(codigo_curso, numero_grupo, estudiante, periodo, anho):
         
-        horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
-                                                                              periodo, anho).horarios
-       
-        horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
+        try:
         
-        for horario_e in horario_estudiante:
+            horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
+                                                                                periodo, anho).horarios
+        
+            horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
             
-            horario_e = HorarioDTO(horario_e).to_dict()
-            
-            for horario_g in horario_grupo:
+            for horario_e in horario_estudiante:
                 
-                horario_g = HorarioDTO(horario_g).to_dict()
-               
-                if(horario_e["dia"] == horario_g["dia"]
-                   and horario_e["hora_entrada"] == horario_g["hora_entrada"]
-                   and horario_e["hora_salida"] == horario_g["hora_salida"]):
-                    return False
+                horario_e = HorarioDTO(horario_e).to_dict()
+                
+                for horario_g in horario_grupo:
+                    
+                    horario_g = HorarioDTO(horario_g).to_dict()
+                
+                    if(horario_e["dia"] == horario_g["dia"]
+                    and horario_e["hora_entrada"] == horario_g["hora_entrada"]
+                    and horario_e["hora_salida"] == horario_g["hora_salida"]):
+                        return False
+            
+            return True
         
-        return True
+        except:
+            return False
 
     @staticmethod
     def validate_informe_matricula(file, carne, periodo, anho):
         
-        informe_matricula = get_horario(file)
-     
-        carne_informe = informe_matricula["carne"]
-        periodo_informe = informe_matricula["periodo"]
-        anho_informe = informe_matricula["anho"]
+        try:
         
-        periodo_verano = PeriodoRepository.get_periodo_filter_by_nombre("Verano").id
-        periodo_semestre_1 = PeriodoRepository.get_periodo_filter_by_nombre("Semestre I").id
+            informe_matricula = get_horario(file)
         
+            carne_informe = informe_matricula["carne"]
+            periodo_informe = informe_matricula["periodo"]
+            anho_informe = informe_matricula["anho"]
+            
+            periodo_verano = PeriodoRepository.get_periodo_filter_by_nombre("Verano").id
+            periodo_semestre_1 = PeriodoRepository.get_periodo_filter_by_nombre("Semestre I").id
+            
+            
+            if periodo == periodo_verano and periodo_informe == periodo_semestre_1:
+                periodo_informe = periodo_verano
+            
+            if (carne_informe != carne 
+                or periodo_informe != periodo 
+                or anho_informe != anho ):
         
-        if periodo == periodo_verano and periodo_informe == periodo_semestre_1:
-            periodo_informe = periodo_verano
-        
-        if (carne_informe != carne 
-            or periodo_informe != periodo 
-            or anho_informe != anho ):
-    
-            return False, "El archivo no corresponde con el estudiante"
-        
-        return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
+                return False, "El archivo no corresponde con el estudiante"
+            
+            return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
+        except:
+            return False, "Error al validar el archivo"
 
     @staticmethod
     def _save_informe(informe_matricula, carne, periodo, anho):

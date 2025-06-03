@@ -1,6 +1,7 @@
 from repositories.recepcion_repository import (RecepcionSolicitudesInclusionRepository,
                                                RecepcionSolicitudesLevantamientoRepository, 
                                             PeriodoRepository)
+from datetime import datetime
 
 from application.services.solicitudes_service import SolicitudesService
 
@@ -65,7 +66,27 @@ class RecepcionSolicitudesInclusionService:
             return estado.estado
         else:
             return None
+        
+        
+    @staticmethod
+    def cambiar_estado(periodo):
+        
+        anho = datetime.now().year
+        
+        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
+        
+        if periodo:
+            periodo = periodo.id
+            
+        else:
+            return None
 
+        nuevo_estado = RecepcionSolicitudesInclusionRepository.cambiar_estado_inclusion_por_periodo_y_anho(periodo, anho)
+
+        if nuevo_estado is False:
+            SolicitudesService.aprobar_rechazar_solicitudes_inclusion()
+        
+        return nuevo_estado, anho
 
 class RecepcionSolicitudesLevantamientoService:
     
@@ -128,3 +149,24 @@ class RecepcionSolicitudesLevantamientoService:
             return estado.estado
         else:
             return None
+
+
+    @staticmethod
+    def cambiar_estado(periodo):
+        
+        anho = datetime.now().year
+        
+        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
+        
+        if periodo:
+            periodo = periodo.id
+            
+        else:
+            return None
+
+        nuevo_estado = RecepcionSolicitudesLevantamientoRepository.cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho)
+
+        if nuevo_estado is False:
+            SolicitudesService.aprobar_rechazar_solicitudes_levantamiento()
+        
+        return nuevo_estado, anho
