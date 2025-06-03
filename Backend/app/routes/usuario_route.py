@@ -44,7 +44,7 @@ def registrar_usuarios_excel():
             return jsonify({"error": "No se encontraron usuarios válidos en el archivo"}), 400
 
         # Crear usuarios en la base de datos
-        usuarios_creados = UserRepository.usuarios_desde_excel(usuarios)
+        usuarios_creados = UsuariosService.create_usuarios_excel(usuarios)
         
         return jsonify(usuarios_creados), 201
 

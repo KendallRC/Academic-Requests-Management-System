@@ -46,17 +46,15 @@ class UserRepository:
                 })
                 continue
 
-            rol = RolRepository.get_filter_by_name(data["rol"]).id
-            
             nuevo = Usuario(
                 nombre=data['nombre'],
                 apellido=data['apellido'],
                 email=data['correo'],
-                rol=rol,
+                rol=data['rol'],
                 carne=data['carne']
             )
             
-            nuevo.set_password(data['contrasena']),  
+            nuevo.set_password(data['password']),  
             db.session.add(nuevo)
             usuarios_creados.append(UsuarioDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
         
