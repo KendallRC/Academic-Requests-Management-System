@@ -95,9 +95,16 @@ const Historial = () => {
         setSelectedRows(selectedData);
     }, []);
 
-    const handleDelete = async() => {
+    const handleDelete = async () => {
         try {
-            const selectedSolicitudes= selectedRows.map(solicitud => solicitud.id);
+            const selectedSolicitudes = selectedRows.map(solicitud => solicitud.id);
+
+            await axios.delete(`${API_URL}/solicitudes/eliminar`, {
+                data: { id_solicitudes: selectedSolicitudes },
+                withCredentials: true
+            });
+
+            // Actualizas localmente la lista para quitar las solicitudes eliminadas
             const newData = data.filter(item => !selectedSolicitudes.includes(item.id));
             setData(newData);
             setSelectedRows([]);
@@ -108,7 +115,8 @@ const Historial = () => {
             setModalTipo(1);
             setModalMensaje('Error al eliminar las solicitudes.');
         }
-    };
+        };
+
 
     const handleTrashClick = async() => {
         if (selectedRows.length === 0) {

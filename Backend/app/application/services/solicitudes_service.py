@@ -68,6 +68,7 @@ class SolicitudesService:
             nombre_estudiante = solicitud.estudiante.nombre
          
             if solicitud.tipo_rel.nombre == "Inclusion":
+                
                 curso_matricular = (solicitud.inclusiones[0].curso + " " + 
                                     solicitud.inclusiones[0].curso_rel.nombre
                                     )
@@ -103,6 +104,24 @@ class SolicitudesService:
         return solicitudes_dto
     
     
-   
+    @staticmethod 
+    def delete(id_solicitudes):
+        
+        solicitudes_levantamiento = []
+        solicitudes_inclusion = []
+        
+        for id_solicitud in id_solicitudes:
+            
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
+            if solicitud.tipo_rel.nombre == "Inclusion":
+                solicitudes_inclusion.append(id_solicitud)
+            else:
+                solicitudes_levantamiento.append(id_solicitud)
+        
+        
+        InclusionesService.delete(solicitudes_inclusion)
+        LevantamientosService.delete(solicitudes_levantamiento)
+        
+        return True, "Solicitudes eliminada con exito"
         
         

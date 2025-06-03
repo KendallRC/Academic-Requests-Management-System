@@ -36,6 +36,22 @@ def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
 
+@solicitud_bp.route('/eliminar', methods=['DELETE'])
+#@role_required('Asistente')
+def eliminar_solicitudes():
+    
+    data = request.json
+    
+    id_solicitudes = data["id_solicitudes"]
+   
+    result, response = SolicitudesService.delete(id_solicitudes)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+
+
 @solicitud_bp.route('/levantamiento/eliminar', methods=['DELETE'])
 @role_required('Asistente', 'Estudiante')
 def eliminar_solicitud_levantamiento():
