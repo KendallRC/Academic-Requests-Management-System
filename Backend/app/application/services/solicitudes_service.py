@@ -40,14 +40,14 @@ class SolicitudesService:
     
     @staticmethod
     def obtener_solicitudes_con_levantamiento():
-        solicitudes = SolicitudesLevantamientoRepository.get_all()
+        solicitudes = SolicitudesLevantamientoRepository.get_last_solicitudes()
        
         return [SolicitudLevantamientoDTO(solicitud).to_dict() for solicitud in solicitudes]
         
     
     @staticmethod
     def obtener_solicitudes_con_inclusion():
-        solicitudes = SolicitudesInclusionRepository.get_all()
+        solicitudes = SolicitudesInclusionRepository.get_last_solicitudes()
         solicitudes_dto = []
         for solicitud in solicitudes:
             if solicitud.levantamiento is True:
