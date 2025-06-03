@@ -99,7 +99,7 @@ const Historial = () => {
         try {
             const selectedSolicitudes = selectedRows.map(solicitud => solicitud.id);
 
-            await axios.delete(`${API_URL}/solicitudes/eliminar`, {
+            await axios.delete(`${API_URL}/solicitudes/asistente/eliminar`, {
                 data: { id_solicitudes: selectedSolicitudes },
                 withCredentials: true
             });

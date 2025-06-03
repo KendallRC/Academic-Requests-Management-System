@@ -4,7 +4,7 @@ from application.services.solicitudes_service import SolicitudesService, Levanta
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from middleware.jwt_decorators import role_required
-from flask_jwt_extended import get_jwt_identity, get_jwt, verify_jwt_in_request
+from flask_jwt_extended import get_jwt_identity, get_jwt, verify_jwt_in_request, decode_token
 
 # Definición del blueprint para agrupar rutas relacionadas con solicitudes
 solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
@@ -36,15 +36,36 @@ def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
 
-@solicitud_bp.route('/eliminar', methods=['DELETE'])
+@solicitud_bp.route('/asistente/eliminar', methods=['DELETE'])
 #@role_required('Asistente')
-def eliminar_solicitudes():
+def asistente_eliminar_solicitudes():
     
     data = request.json
     
     id_solicitudes = data["id_solicitudes"]
    
-    result, response = SolicitudesService.delete(id_solicitudes)
+    result, response = SolicitudesService.delete_solicitudes_asistente(id_solicitudes)
+    
+    if result:
+        return {'valor': True, 'mensaje': response}, 200
+    else:
+        return {'valor': False, 'mensaje': response}, 400
+    
+    
+@solicitud_bp.route('/estudiante/eliminar', methods=['DELETE'])
+#@role_required('Asistente')
+def estudiante_eliminar_solicitudes():
+    
+    data = request.json
+    
+    id_solicitudes = data["id_solicitudes"]
+    
+    token = request.cookies.get("access_token")
+    
+    decoded = decode_token(token)
+    carne = decoded.get("sub")  # Aquí está el carne del usuario
+   
+    result, response = SolicitudesService.delete_solicitudes_estudiante(id_solicitudes, carne)
     
     if result:
         return {'valor': True, 'mensaje': response}, 200

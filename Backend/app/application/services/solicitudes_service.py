@@ -105,7 +105,7 @@ class SolicitudesService:
     
     
     @staticmethod 
-    def delete(id_solicitudes):
+    def delete_solicitudes_asistente(id_solicitudes):
         
         solicitudes_levantamiento = []
         solicitudes_inclusion = []
@@ -123,5 +123,29 @@ class SolicitudesService:
         LevantamientosService.delete(solicitudes_levantamiento)
         
         return True, "Solicitudes eliminada con exito"
+    
+    
+    @staticmethod 
+    def delete_solicitudes_estudiante(id_solicitudes, carne):
+        
+        solicitudes_levantamiento = []
+        solicitudes_inclusion = []
+        
+        for id_solicitud in id_solicitudes:
+        
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
+            if solicitud.carne_estudiante != carne:
+                continue
+            if solicitud.tipo_rel.nombre == "Inclusion":
+                solicitudes_inclusion.append(id_solicitud)
+            else:
+                solicitudes_levantamiento.append(id_solicitud)
+        
+        
+        InclusionesService.delete(solicitudes_inclusion)
+        LevantamientosService.delete(solicitudes_levantamiento)
+        
+        return True, "Solicitudes eliminada con exito"
+    
         
         

@@ -126,7 +126,7 @@ class UserRepository:
     @staticmethod
     def set_password(email, password):
         
-        user = UserRepository.get_user_filter_by_email(email, activo=True)
+        user = UserRepository.get_user_filter_by_email(email=email)
         if user:
             user.set_password(password)
             db.session.commit()
