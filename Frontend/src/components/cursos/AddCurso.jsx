@@ -1,29 +1,46 @@
 import React, { useState, useEffect, useCallback  } from 'react';
 import './AddCurso.css';
+import axios from 'axios';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate } from 'react-router-dom';
 import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
 
 const AddCurso = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
     const [cursosIndispensables, setCursosIndispensables] = useState([]);
     const [cursosLevantamiento, setCursosLevantamiento] = useState([]);
+    const [originalOptions, setOriginalOptions] = useState([]);
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
     const [isSaved, setIsSaved] = useState(false);
 
-    const originalOptions = [
-        { codigo: 'PI5401', nombre: 'Simulación Industrial'},
-        { codigo: 'PI4307', nombre: 'Control de Calidad'},
-        { codigo: 'PI4303', nombre: 'Control de Producción'},
-        { codigo: 'PI5601', nombre: 'Diagnóstico Industrial'},
-        { codigo: 'PI4505', nombre: 'Análisis Económico'},
-        { codigo: 'PI3501', nombre: 'Costos Industriales I'}
-    ];
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/curso/get_all`, {
+                withCredentials: true,
+            });
+
+            const result = response.data;
+            const cursos = result.map(s => ({
+                codigo: s.codigo,
+                nombre: s.nombre,
+            }));
+
+            setOriginalOptions(cursos);
+            //setFilteredData(solicitudesFormateadas);
+            } catch (error) {
+            console.error("Error al cargar los cursos:", error);
+            }
+        };
+
+        fetchSolicitudes();
+        }, []);
 
     const options = originalOptions.map(opt => ({
         value: opt.codigo,
@@ -40,6 +57,19 @@ const AddCurso = () => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
+
+            await axios.post(`${API_URL}/curso`, 
+                {
+                    codigo: codigo,
+                    nombre: nombre,
+                    cursos_indispensables: cursosIndispensables.map(curso => curso.value),
+                    cursos_levantables: cursosLevantamiento.map(curso => curso.value),
+                }, 
+                {
+                    withCredentials: true
+                }
+            );
+
             setModalTipo(1);
             setModalMensaje('Curso guardado exitosamente.');
             setIsSaved(true);
@@ -49,8 +79,9 @@ const AddCurso = () => {
             //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
 
         } catch (err) {
+            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
             setModalTipo(1);
-            setModalMensaje('Error al guardar el curso.');
+            setModalMensaje(mensaje);
         }
     };
 

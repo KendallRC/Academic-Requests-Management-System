@@ -1,4 +1,4 @@
-from domain.curso import CursosLevantamiento, Curso
+from domain.curso import CursosLevantamiento, Curso, TipoCurso
 from extensions import db
 
 class CursosLevantamientoRepository:
@@ -21,10 +21,18 @@ class CursosLevantamientoRepository:
                                                    curso_levantar=curso_levantar).first()
         
         
+class TipoCursosRepository:
+    
+    @staticmethod
+    def get_filter_by_tipo(tipo):
+        return TipoCurso.query.filter_by(tipo=tipo).first()
+        
+        
+        
 class CursoRepository:
 
     @staticmethod
-    def save(codigo, nombre, estado=True):
+    def save(codigo, nombre, estado=False):
         curso_existe = Curso.query.filter_by(codigo=codigo).first()
         if not curso_existe:
             curso = Curso(codigo=codigo, nombre=nombre, estado=estado)

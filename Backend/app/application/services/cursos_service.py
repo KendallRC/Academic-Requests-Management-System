@@ -1,9 +1,32 @@
 
-from repositories.curso_repository import CursoRepository
+from repositories.curso_repository import CursoRepository, TipoCursosRepository, CursosLevantamientoRepository
 from application.dtos.curso_dto import CursoDTO
 
 class CursosService:
     
+    @staticmethod
+    def create(codigo, nombre, cursos_indispensables, cursos_levantables):
+     
+        curso = CursoRepository.save(codigo, nombre)
+        
+        if curso is False:
+            return False
+        
+        tipo_curso_indispensable = TipoCursosRepository.get_filter_by_tipo("Indispensable").id
+        
+        for curso_indispensable in cursos_indispensables:
+            
+            CursosLevantamientoRepository.create(codigo, curso_indispensable, tipo_curso_indispensable)
+            
+        tipo_curso_levantable = TipoCursosRepository.get_filter_by_tipo("Levantable").id
+        
+        for curso_levantable in cursos_levantables:
+            
+            CursosLevantamientoRepository.create(codigo, curso_levantable, tipo_curso_levantable)
+            
+        return True
+            
+        
     @staticmethod
     def get_all():
         cursos =  CursoRepository.get_all()

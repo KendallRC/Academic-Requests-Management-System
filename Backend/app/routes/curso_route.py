@@ -9,15 +9,16 @@ curso_bp = Blueprint('curso', __name__, url_prefix='/curso')
 # Ruta para crear un curso
 # Recibe un JSON con los campos: codigo (str), nombre (str), y opcionalmente estado (bool).
 # Crea un nuevo curso si no existe y retorna un mensaje de éxito. Si ya existe, devuelve un error 400.
-@role_required('Asistente')
-@curso_bp.route('/', methods=['POST'])
+@curso_bp.route('', methods=['POST'])
+#@role_required('Asistente')
 def crear_curso():
     data = request.json
     codigo = data.get('codigo')
     nombre = data.get('nombre')
-    estado = data.get('estado', True)
-    
-    curso = CursoRepository.save(codigo, nombre, estado)
+    cursos_indispensables = data.get('cursos_indispensables')
+    cursos_levantables = data.get('cursos_levantables')
+
+    curso = CursosService.create(codigo, nombre, cursos_indispensables, cursos_levantables)
     if not curso:
         return jsonify({'message': 'El curso ya existe'}), 400
     return jsonify({'message': 'Curso creado exitosamente'}), 201
@@ -34,8 +35,8 @@ def obtener_todos():
 # Ruta para obtener un curso por su código
 # Recibe el código del curso como parámetro en la URL.
 # Retorna los datos del curso si se encuentra, o un error 404 si no existe.
-@role_required('Asistente')
 @curso_bp.route('/codigo/<codigo>', methods=['GET'])
+@role_required('Asistente')
 def obtener_por_codigo(codigo):
     curso = CursoRepository.get_by_codigo(codigo)
     if curso:
@@ -46,8 +47,8 @@ def obtener_por_codigo(codigo):
 # Ruta para obtener los cursos que están activos para el proceso de inclusion
 # Recibe un parámetro de consulta "estado" (true o false).
 # Retorna una lista de cursos que coinciden con ese estado.
-@role_required('Asistente', 'Estudiante')
 @curso_bp.route('/by_state', methods=['GET'])
+@role_required('Asistente', 'Estudiante')
 def obtener_por_estado():
     estado = request.args.get('estado', default=1)
     cursos = CursoRepository.get_all_by_estado(estado)
@@ -59,8 +60,8 @@ def obtener_por_estado():
 # Recibe el código del curso como parámetro en la URL.
 # Recibe un JSON con los campos a modificar: nombre (str) y estado (bool).
 # Actualiza los datos del curso si existe y retorna un mensaje de éxito. Si no existe, retorna error 404.
-@role_required('Asistente')
 @curso_bp.route('/editar/<codigo>', methods=['PUT'])
+@role_required('Asistente')
 def editar_curso(codigo):
     data = request.json
     nombre = data.get('nombre')
@@ -75,10 +76,12 @@ def editar_curso(codigo):
 # Ruta para eliminar un curso
 # Recibe el código del curso como parámetro en la URL.
 # Elimina el curso si existe y retorna un mensaje de éxito. Si no existe, retorna error 404.
-@role_required('Asistente')
-@curso_bp.route('/eliminar/', methods=['DELETE'])
+@curso_bp.route('', methods=['DELETE'])
+#@role_required('Asistente')
 def eliminar_curso():
     data = request.json
+    
+    print(data)
     
     codigos_cursos = data["codigos_cursos"]
     

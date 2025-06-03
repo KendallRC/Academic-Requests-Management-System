@@ -90,6 +90,16 @@ const Cursos = () => {
             // Guardar cambios en bd
             // Si se guardan bien:
             const selectedCodigos = selectedCursos.map(curso => curso.codigo);
+
+            console.log(selectedCodigos)
+
+            await axios.delete(`${API_URL}/curso`, {
+                data: {
+                    codigos_cursos: selectedCodigos
+                },
+                withCredentials: true
+            });
+
             const newData = data.filter(item => !selectedCodigos.includes(item.codigo));
             setData(newData);
             setSelectedCursos([]);

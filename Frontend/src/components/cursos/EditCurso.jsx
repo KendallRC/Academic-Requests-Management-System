@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback  } from 'react';
+import axios from 'axios';
 import './EditCurso.css';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
@@ -8,6 +9,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
 
 const EditCurso = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
     const location = useLocation();
     const curso = location.state?.curso;
