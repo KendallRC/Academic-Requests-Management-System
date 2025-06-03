@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import logo from '../assets/logoTEC.svg';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from 'react-router-dom';
+import { IoIosArrowBack } from "react-icons/io";
 import './ResetPasswordPage.css';
 
 const ResetPasswordPage = () => {
@@ -40,7 +41,12 @@ const ResetPasswordPage = () => {
             </p>
         </nav>
         <div className="forgot-password-card">
-            <h1 className="forgot-password-title">Cambio de contraseña</h1>
+            <div className='reset-header'>
+                <Link to={'/forgotPassword'} className="reset-header-icon-link">
+                    <IoIosArrowBack className="reset-header-icon" />
+                </Link>
+                <h1 className="reset-header-title">Cambio de contraseña</h1>
+            </div>
             <form onSubmit={handleSubmit} className="forgot-password-form">
                 <div>
                     <input
