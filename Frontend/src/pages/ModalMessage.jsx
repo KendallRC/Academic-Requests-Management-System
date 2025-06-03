@@ -1,14 +1,54 @@
 import React, { useState } from 'react';
 import './ModalMessage.css';
 import { IoCloseOutline } from "react-icons/io5";
+import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { es } from 'date-fns/locale';
 
 const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     if (!mensaje) return null;
 
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
+    const [dia1, setDia1] = useState('');
+    const [horaEntrada, setEntrada] = useState('');
+    const [horaSalida, setSalida] = useState('');
 
     const currentDate = new Date();
+
+    const dias = [
+        { label: 'Lunes', value: 'Lunes' },
+        { label: 'Martes', value: 'Martes' },
+        { label: 'Miércoles', value: 'Miércoles' },
+        { label: 'Jueves', value: 'Jueves' },
+        { label: 'Viernes', value: 'Viernes' },
+        { label: 'Sábado', value: 'Sábado' }
+    ];
+
+    const generarHoras = () => {
+        const horas = [];
+        let hora = 7;
+        let minuto = 30;
+
+        while (hora < 21 || (hora === 21 && minuto === 0)) {
+            const hh = hora.toString().padStart(2, '0');
+            const mm = minuto.toString().padStart(2, '0');
+            const timeStr = `${hh}:${mm}`;
+            horas.push({ label: timeStr, value: timeStr });
+
+            minuto += 10;
+            if (minuto >= 60) {
+                minuto = 0;
+                hora++;
+            }
+        }
+        return horas;
+    };
+    const horasEntrada = generarHoras();
+    const horasSalida = horasEntrada.filter(
+        (hora) => horaEntrada && hora.value > horaEntrada.value
+    );
 
     // Helper function to check if a date has passed
     const hasDatePassed = (dateString) => {
@@ -49,6 +89,28 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                                 name="grupo"
                                 placeholder='Cantidad de cupos'
                                 onChange={(e) => setCupos(e.target.value)}/>
+                            <p className="modal-texto">Seleccione el horario del grupo</p>
+                            <Select className='progra-select'
+                                placeholder="Dia"
+                                options={dias}
+                                closeMenuOnSelect={true}
+                                value={dia1}
+                                onChange={(selected)=>setDia1(selected)}
+                            />
+                            <Select className='progra-select'
+                                placeholder="Hora de entrada"
+                                options={horasEntrada}
+                                closeMenuOnSelect={true}
+                                value={horaEntrada}
+                                onChange={(selected)=>setEntrada(selected)}
+                            />
+                            <Select className='progra-select'
+                                placeholder="Hora de salida"
+                                options={horasSalida}
+                                closeMenuOnSelect={true}
+                                value={horaSalida}
+                                onChange={(selected)=>setSalida(selected)}
+                            />
                             <button className="modal-boton" onClick={() => onConfirm({ grupo: grupoCurso, cupos })}>Agregar</button>
                         </div>
                     )}
