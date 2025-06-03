@@ -15,7 +15,7 @@ solicitud_bp = Blueprint('solicitudes', __name__, url_prefix='/solicitudes')
 # Recibe un JSON con: carne (str).
 
 @solicitud_bp.route('/historial/estudiante', methods=['GET'])
-@role_required('Admin', 'Estudiante')
+@role_required('Administrador', 'Estudiante')
 def historial_solicitudes_estudiante():
     verify_jwt_in_request(locations=["cookies"])
 
@@ -31,7 +31,7 @@ def historial_solicitudes_estudiante():
 
 # Ruta para listar todas las solicitudes existentes.
 @solicitud_bp.route('/historial', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Administrador','Asistente')
 def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
@@ -54,7 +54,7 @@ def asistente_eliminar_solicitudes():
     
     
 @solicitud_bp.route('/estudiante/eliminar', methods=['DELETE'])
-#@role_required('Asistente')
+@role_required('Administrador','Asistente')
 def estudiante_eliminar_solicitudes():
     
     data = request.json
@@ -75,7 +75,7 @@ def estudiante_eliminar_solicitudes():
 
 
 @solicitud_bp.route('/levantamiento/eliminar', methods=['DELETE'])
-@role_required('Asistente', 'Estudiante')
+@role_required('Administrador','Asistente', 'Estudiante')
 def eliminar_solicitud_levantamiento():
     
     data = request.json
@@ -89,7 +89,7 @@ def eliminar_solicitud_levantamiento():
     else:
         return {'valor': False, 'mensaje': response}, 400
 
-@role_required('Asistente', 'Estudiante')
+@role_required('Administrador','Asistente', 'Estudiante')
 @solicitud_bp.route('/inclusion/eliminar', methods=['DELETE'])
 def eliminar_solicitud_inclusion():
     

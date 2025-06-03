@@ -68,6 +68,7 @@
     align-items: center;
     gap: 20px;
     width: 100%;
+    overflow: visible;
 }
 
 .progra-fecha {
@@ -137,7 +138,6 @@
     }
 
     .progra-fecha span {
-        flex-shrink: 0;
         width: 60px; /* o lo que ocupes para "Desde"/"Hasta" */
         text-align: left;
         margin: 0;
