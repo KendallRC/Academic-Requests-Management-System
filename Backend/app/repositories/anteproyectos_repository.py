@@ -1,4 +1,4 @@
-from domain.anteproyecto import Anteproyecto
+from domain.anteproyecto import Anteproyecto, EstadoAnteproyecto
 from domain.usuario import Usuario
 from extensions import db
 from application.dtos.anteproyecto_dto import AnteproyectoDTO
@@ -41,4 +41,33 @@ class AnteproyectosRepository:
     @staticmethod
     def get_all():
         return Anteproyecto.query.all()
+    
+    
+    @staticmethod
+    def create(carne, empresa, contexto, estado):
+        
+        anteproyecto = Anteproyecto.query.filter_by(carne=carne).first()
+        try:
+            if not anteproyecto:
+                anteproyecto = Anteproyecto(carne=carne, empresa=empresa, contexto=contexto, estado=estado)
+                db.session.add(anteproyecto)
+                db.session.commit()
+                return True 
+            else:
+                anteproyecto.empresa = empresa
+                anteproyecto.contexto = contexto
+                anteproyecto.estado = estado
+                db.session.commit()
+                return True
+        except:
+            db.session.rollback()
+            return False
+        
+        
+class EstadoAnteproyectoRepository:
+    
+    @staticmethod
+    def get_filter_by_descripcion(descripcion):
+        return EstadoAnteproyecto.query.filter_by(descripcion=descripcion).first()
+        
         

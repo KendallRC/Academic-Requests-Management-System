@@ -41,3 +41,21 @@ def registrar_usuarios_excel():
 #@role_required('Profesora')
 def get_all():
     return jsonify(AnteproyectosService.get_all()), 201
+
+
+@anteproyecto_bp.route('/agregar_anteproyecto', methods=['POST'])
+#@role_required('Profesora')
+def create_anteproyecto():
+    
+    data = request.json
+    
+    carne = data['carne']
+    empresa = data['empresa']
+    contexto = data['contexto']
+    estado = data['estado']
+    
+    if AnteproyectosService.create(carne, empresa, contexto, estado) is None:
+        return jsonify({"error": "Error al crear el anteproyecto"}), 400
+    return jsonify("Se creó correctamente"), 201
+
+

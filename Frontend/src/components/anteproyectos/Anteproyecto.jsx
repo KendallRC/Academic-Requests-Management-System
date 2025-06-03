@@ -12,9 +12,8 @@ const Anteproyecto = () => {
     const [previewData, setPreviewData] = useState([]);
     const [showOverlay, setShowOverlay] = useState(false);
     const [carne, setCarne] = useState('');
-    const [nombre, setNombre] = useState('');
-    const [apellidos, setApellidos] = useState('');
-    const [nombreProyecto, setNombreProyecto] = useState('');
+    const [empresa, setEmpresa] = useState('');
+    const [contextoProyecto, setContextoProyecto] = useState('');
     const [estado, setEstado] = useState('');
     const [data, setData] = useState([]);
     const [filteredData, setFilteredData] = useState(data);
@@ -36,10 +35,9 @@ const Anteproyecto = () => {
             
             console.log(result)
             const solicitudesFormateadas = result.map(s => ({
-                nombre: s.nombre,
-                apellidos: s.apellido,
                 carne: s.carne,
-                nombreProyecto: s.contexto,
+                empresa: s.empresa,
+                contextoProyecto: s.contexto,
                 estado: s.estado,
             }));
 
@@ -54,7 +52,7 @@ const Anteproyecto = () => {
         fetchSolicitudes();
         }, []);
 
-    const headers = ['Carné', 'Nombre', 'Apellidos', 'Nombre del proyecto', 'Estado'];
+    const headers = ['Carné', 'Empresa', 'Contexto del proyecto', 'Estado'];
 
     const handleAddStudent = () => setShowOverlay(true);
 
@@ -62,7 +60,7 @@ const Anteproyecto = () => {
         if (selectedStudent && newProject && newStatus) {
             const newStudent = {
                 ...selectedStudent,
-                nombreProyecto: newProject,
+                contextoProyecto: newProject,
                 estado: newStatus,
             };
             setData((prevData) => [...prevData, newStudent]);
@@ -95,8 +93,6 @@ const Anteproyecto = () => {
     const renderAvailableStudentsRow = (student) => (
         <tr key={student.carne} onClick={() => handleStudentRowClick(student)}>
             <td>{student.carne}</td>
-            <td>{student.nombre}</td>
-            <td>{student.apellidos}</td>
         </tr>
     );
 
@@ -145,9 +141,8 @@ const Anteproyecto = () => {
         setEditingStudent(row);
         
         setCarne(row.carne || '');
-        setNombre(row.nombre || '');
-        setApellidos(row.apellidos || '');
-        setNombreProyecto(row.nombreProyecto || '');
+        setEmpresa(row.empresa || '');
+        setContextoProyecto(row.contextoProyecto || '');
         setEstado(row.estado || '');
         
         setShowOverlay(true);
@@ -159,26 +154,52 @@ const Anteproyecto = () => {
         setEditingStudent(null);
         
         setCarne('');
-        setNombre('');
-        setApellidos('');
-        setNombreProyecto('');
+        setEmpresa('');
+        setContextoProyecto('');
         setEstado('');
     };
 
-    const handleSaveStudent = () => {
+    const handleSaveStudent = async () => {
         // Validation
-        if (!carne || !nombre || !apellidos || !nombreProyecto) {
+        if (!carne || !empresa || !contextoProyecto) {
             alert('Por favor, complete todos los campos obligatorios.');
             return;
         }
 
         const studentData = {
             carne,
-            nombre,
-            apellidos,
-            nombreProyecto,
+            empresa,
+            contextoProyecto,
             estado
         };
+
+        try {
+            
+            await axios.post(`${API_URL}/anteproyectos/agregar_anteproyecto`, 
+                {
+                    carne: carne,
+                    empresa: empresa,
+                    contexto: contextoProyecto,
+                    estado: estado
+                }, 
+                {
+                    withCredentials: true
+                }
+            );
+
+            setModalTipo(1);
+            setModalMensaje('Curso guardado exitosamente.');
+            setIsSaved(true);
+
+            // Si no:
+            //setModalTipo(1);
+            //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
+
+        } catch (err) {
+            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+            setModalTipo(1);
+            setModalMensaje(mensaje);
+        }
 
         if (isEditMode && editingStudent) {
             // Update existing student
@@ -199,13 +220,12 @@ const Anteproyecto = () => {
     const renderRow = (row) => (
         <tr onDoubleClick={() => handleEditMode(row)} key={row.carne}>
             <td>{row.carne}</td>
-            <td>{row.nombre}</td>
-            <td>{row.apellidos}</td>
-            <td>{row.nombreProyecto}</td>
+            <td>{row.empresa}</td>
+            <td>{row.contextoProyecto}</td>
             <td
                 className={`status-badge ${
                     row.estado === 'Aprobado' ? 'approved' : 
-                    row.estado === 'Pendiente' ? 'pending' : 
+                    row.estado === 'Esperando Correcciones' ? 'pending' : 
                     'rejected'
                 }`}
             >
@@ -248,9 +268,8 @@ const Anteproyecto = () => {
                     const searchValue = e.target.value.toLowerCase();
                     setFilteredData(data.filter((row) =>
                         row.carne.toString().toLowerCase().includes(searchValue) ||
-                        row.nombre.toLowerCase().includes(searchValue) ||
-                        row.apellidos.toLowerCase().includes(searchValue) ||
-                        row.nombreProyecto.toLowerCase().includes(searchValue) ||
+                        row.empresa.toLowerCase().includes(searchValue) ||
+                        row.contextoProyecto.toLowerCase().includes(searchValue) ||
                         row.estado.toLowerCase().includes(searchValue)
                     ));
                 }}
@@ -304,32 +323,22 @@ const Anteproyecto = () => {
                         </div>
                         
                         <div className="form-group">
-                            <label htmlFor="nombre">Nombre:</label>
+                            <label htmlFor="empresa">Empresa:</label>
                             <input
                                 type="text"
-                                id="nombre"
-                                value={nombre}
-                                onChange={(e) => setNombre(e.target.value)}
+                                id="empresa"
+                                value={empresa}
+                                onChange={(e) => setEmpresa(e.target.value)}
                             />
                         </div>
                         
                         <div className="form-group">
-                            <label htmlFor="apellidos">Apellidos:</label>
+                            <label htmlFor="contextoProyecto">Contexto del Proyecto:</label>
                             <input
                                 type="text"
-                                id="apellidos"
-                                value={apellidos}
-                                onChange={(e) => setApellidos(e.target.value)}
-                            />
-                        </div>
-                        
-                        <div className="form-group">
-                            <label htmlFor="nombreProyecto">Nombre del Proyecto:</label>
-                            <input
-                                type="text"
-                                id="nombreProyecto"
-                                value={nombreProyecto}
-                                onChange={(e) => setNombreProyecto(e.target.value)}
+                                id="contextoProyecto"
+                                value={contextoProyecto}
+                                onChange={(e) => setContextoProyecto(e.target.value)}
                             />
                         </div>
                         
@@ -341,9 +350,9 @@ const Anteproyecto = () => {
                                 onChange={(e) => setEstado(e.target.value)}
                             >
                                 <option value="" disabled>Seleccione un estado</option>
-                                <option value="Completado">Completado</option>
-                                <option value="Esperando correcciones">Esperando correcciones</option>
-                                <option value="En revisión">En revisión</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Esperando Correcciones">Esperando Correcciones</option>
+                                <option value="Rechazado">Rechazado</option>
                             </select>
                         </div>
                         
@@ -381,9 +390,8 @@ const Anteproyecto = () => {
                                     onClick={() => {
                                         const transformedData = previewData.map((item) => ({
                                             carne: item.Carne,
-                                            nombre: item.Nombre.trim(),
-                                            apellidos: item.Apellidos.trim(),
-                                            nombreProyecto: item["Nombre del proyecto"].trim(),
+                                            empresa: item.Empresa.trim(),
+                                            contextoProyecto: item["Contexto del proyecto"].trim(),
                                             estado: item.Estado.trim(),
                                         }));
 

@@ -39,7 +39,7 @@ Levantable
 
 ### Estado de anteproyectos
 
-Pendiente
+Esperando Correcciones
 
 Aprobado
 
