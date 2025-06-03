@@ -16,9 +16,9 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
         const targetDate = new Date(dateString);
         return currentDate > targetDate;
     };
-
-    const isLevantamientoDisabled = data && data.levantamiento && hasDatePassed(data.levantamiento.fin);
-    const isInclusionDisabled = data && data.inclusion && hasDatePassed(data.inclusion.fin);
+    // Determine if levantamiento or inclusion periods are disabled
+    const isLevantamientoDisabled = data?.levantamiento?.fin ? hasDatePassed(data.levantamiento.fin) : true;
+    const isInclusionDisabled = data?.inclusion?.fin ? hasDatePassed(data.inclusion.fin) : true;
 
     return (
         <div className="modal-overlay">
@@ -57,36 +57,49 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                         <div className='modal-select-crear-solicitud'>
                             <button
                                 className={`modal-boton ${isLevantamientoDisabled ? 'disabled' : ''}`}
-                                onClick={() => onConfirm('levantamiento')}
+                                onClick={() => {
+                                    const year = data?.levantamiento?.fin
+                                        ? new Date(data.levantamiento.fin).getFullYear()
+                                        : undefined;
+                                    onConfirm('levantamiento', year, data?.levantamiento?.periodo);
+                                }}
                                 disabled={isLevantamientoDisabled}
                             >
                                 <h3>Levantamiento de requisitos</h3>
-                                {data && data.levantamiento && isLevantamientoDisabled ? (
-                                    <span className='periodo-state' >INACTIVO</span>
-                                ):(
-                                    <span className='periodo-state' >ACTIVO </span>
+                                {isLevantamientoDisabled || !data?.levantamiento ? (
+                                    <span className='periodo-state'>INACTIVO</span>
+                                ) : (
+                                    <>
+                                        <span className='periodo-state'>ACTIVO</span>
+                                        <span> Periodo: </span>
+                                        <span className='date'>{data?.levantamiento?.inicio}</span>
+                                        <span> Año: </span>
+                                        <span className='date'>{data?.levantamiento?.fin}</span>
+                                    </>
                                 )}
-                                <span > Fecha inicio: </span>
-                                <span className='date'>{data.levantamiento.inicio}</span>
-                                <span > Fecha final: </span>
-                                <span className='date'>{data.levantamiento.fin}</span>
-                                
                             </button>
                             <button
                                 className={`modal-boton ${isInclusionDisabled ? 'disabled' : ''}`}
-                                onClick={() => onConfirm('inclusion')}
+                                onClick={() => {
+                                    const year = data?.inclusion?.fin
+                                        ? new Date(data.inclusion.fin).getFullYear()
+                                        : undefined;
+                                    onConfirm('inclusion', year, data?.inclusion?.periodo);
+                                }}
                                 disabled={isInclusionDisabled}
                             >
                                 <h3>Inclusión de curso</h3>
-                                {(data && data.inclusion && isInclusionDisabled) ?(
-                                    <span  className='periodo-state'>INACTIVO</span>
-                                 ) : (
-                                    <span className='periodo-state'>ACTIVO</span>
+                                {isInclusionDisabled || !data?.inclusion ? (
+                                    <span className='periodo-state'>INACTIVO</span>
+                                ) : (
+                                    <>
+                                        <span className='periodo-state'>ACTIVO</span>
+                                        <span> Fecha inicio: </span>
+                                        <span className='date'>{data?.inclusion?.inicio}</span>
+                                        <span> Fecha final: </span>
+                                        <span className='date'>{data?.inclusion?.fin}</span>
+                                    </>
                                 )}
-                                <span > Fecha inicio: </span>
-                                <span className='date'>{data.inclusion.inicio}</span>
-                                <span > Fecha final: </span>
-                                <span className='date'>{data.inclusion.fin}</span>
                             </button>
                         </div>
                     )}

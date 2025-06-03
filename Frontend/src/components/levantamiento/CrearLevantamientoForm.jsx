@@ -16,6 +16,8 @@ const CrearLevantamientoForm = () => {
     const [comentario, setComentario] = useState(''); // Added for levantamiento
     const [historialFile, setHistorialFile] = useState(null);
     const [fileName, setFileName] = useState('');
+    const [anho, setAnho] = useState(new Date().getFullYear().toString());
+    const [periodo, setPeriodo] = useState(''); // e.g., "1", "2", "V"
 
     // Dummy data - replace with actual data fetching
     const cursosDisponibles = [ /* ... your curso data ... */ ];

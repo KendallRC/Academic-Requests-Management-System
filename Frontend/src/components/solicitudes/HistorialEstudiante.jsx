@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useContext } from 'react'; // Added useContext
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom'; // Import useNavigate and useLocation
 import './Historial.css';
@@ -8,16 +8,17 @@ import { IoMdAdd } from "react-icons/io";
 import { FaSearch } from "react-icons/fa";
 import ModalMessage from '../../pages/ModalMessage';
 import Tabla from '../tabla/Tabla';
+import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
-const periodos = [
-
-    { id: 1, name: 'Semestre 2-2024', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
-    { id: 2, name: 'Semestre 2-2024', tipo: "inclusion", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
-];
+const periodos = {
+    levantamiento: { id: 3, anho: '2024', periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' },
+    inclusion: { id: 4, anho: '2024',periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' }
+};
 
 
 const HistorialEstudiante = () => {
     const API_URL = import.meta.env.VITE_API_URL;
+    const { user } = useContext(AuthContext); // Get user from AuthContext
 
     const navigate = useNavigate();
     const location = useLocation();
@@ -43,32 +44,30 @@ const HistorialEstudiante = () => {
                 const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
                     withCredentials: true
                 });
-            const result = response.data;
+                const result = response.data;
 
-            const solicitudesFormateadas = result.map(s => ({
-                id: s.id,
-                tipo: s.tipo,
-                estado: s.estado,
-                curso: s.curso_levantar_matricular,
-                periodo: s.periodo,
-                año: s.anho
-            }));
+                const solicitudesFormateadas = result.map(s => ({
+                    id: s.id,
+                    tipo: s.tipo,
+                    estado: s.estado,
+                    curso: s.curso_levantar_matricular,
+                    periodo: s.periodo,
+                    año: s.anho
+                }));
 
-            setData(solicitudesFormateadas);
-
+                setData(solicitudesFormateadas);
+                console.log("Solicitudes cargadas:", solicitudesFormateadas);
             } catch (error) {
-            console.error("Error al cargar las solicitudes:", error);
+                console.error("Error al cargar las solicitudes:", error);
             }
         };
 
         fetchSolicitudes();
         }, []);
 
-
-
     const headers = [
         { name:'Tipo', key: 'tipo' },
-        { name: 'Curso a levantar / Matricular', key: 'curso'},
+        { name: 'Curso', key: 'curso'},
         { name: 'Año', key: 'año'},
         { name: 'Periodo', key: 'periodo'},
         { name: 'Estado', key: 'estado'}
@@ -130,6 +129,17 @@ const HistorialEstudiante = () => {
         setModalMensaje('¿Qué tipo de solicitud desea crear?');
     };
 
+    const yearOptions = useMemo(() => {
+        const options = [];
+        const fallbackStartYear = 2020; // Example fallback
+        const endYear = Math.max(new Date().getFullYear(), 2025);
+        for (let year = fallbackStartYear; year <= endYear; year++) {
+            options.push(year);
+        }
+
+        return options.sort((a, b) => b - a); // Show most recent years first
+    }, [user]);
+
     const handleEdit = (solicitud) => {
         if (solicitud.tipo === "Levantamiento") {
             navigate(`/historialEstudiante/editLevantamiento/${solicitud.id}`, { state: { solicitudToEdit: solicitud } });
@@ -160,14 +170,14 @@ const HistorialEstudiante = () => {
         setModalTipo('');
     };
 
-    const handleModalConfirm = async (choice) => { 
+    const handleModalConfirm = async (choice, year, periodo) => { 
         if (modalTipo === 2) { 
             await handleDelete(); 
         } else if (modalTipo === 4) { 
             if (choice === 'levantamiento') {
-                navigate('/historialEstudiante/newLevantamiento');
+                navigate('/historialEstudiante/newLevantamiento', { state: { anho: year, periodo: periodo } });
             } else if (choice === 'inclusion') {
-                navigate('/historialEstudiante/newInclusion');
+                navigate('/historialEstudiante/newInclusion', { state: { anho: year, periodo: periodo } });
             }
             closeModal(); 
         } else {
@@ -192,8 +202,6 @@ const HistorialEstudiante = () => {
                 return matchesSearch && matchesTipo;
             });
         }, [data, searchTerm, tipoFiltro]);
-
-
 
     return (
         <div className="historial-container">
@@ -220,12 +228,23 @@ const HistorialEstudiante = () => {
                     onChange={(e) => {
                         
                     }}
-                    selected={"Todas"}
                 >
-                    <option value="Todas" >Periodo</option>
-                    {periodos.map((periodo) => (
-                        <option key={periodo.id} value={periodo.tipo}>
-                            {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
+                    <option disabled> Año </option>
+                    {yearOptions.map((year) => (
+                        <option key={year} value={year}>
+                            {year}
+                        </option>
+                    ))}
+                </select>
+               <select  
+                    className='periodo-select'
+                    onChange={(e) => {
+                    }}
+                >
+                    <option>Periodo</option>
+                    {["I Semestre", "II Semestre", "Verano"].map((periodo, index) => (
+                        <option key={index} value={periodo}>
+                            {periodo} 
                         </option>
                     ))}
                 </select>   

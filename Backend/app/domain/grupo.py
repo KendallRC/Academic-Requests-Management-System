@@ -14,4 +14,20 @@ class Grupo(db.Model):
         secondaryjoin=db.foreign(HorariosGrupo.id_horario) == Horario.id 
     )
     
-    
+    def to_dict(self):
+        """Converts the Grupo object to a dictionary."""
+        return {
+            'codigo_curso': self.codigo_curso,
+            'numero': self.numero,
+            'cupos': self.cupos,
+            'horarios': [horario.to_dict() for horario in self.horarios] if self.horarios else []
+            # If Horario model doesn't have to_dict(), serialize manually:
+            # 'horarios': [
+            #     {
+            #         'id': horario.id,
+            #         'dia': horario.dia,
+            #         'hora_entrada': str(horario.hora_entrada), # Ensure time objects are strings
+            #         'hora_salida': str(horario.hora_salida)   # Ensure time objects are strings
+            #     } for horario in self.horarios
+            # ] if self.horarios else []
+        }

@@ -79,6 +79,13 @@ class UserRepository:
 
     # Función para modificar un usuario existente
     @staticmethod
+    def get_user_by_carne(carne):
+        """
+        Retrieves a user by their carne.
+        """
+        return Usuario.query.filter_by(carne=carne, activo=True).first()
+
+    @staticmethod
     def actualizar_usuario(carne, datos_actualizados):
         usuario = Usuario.query.filter_by(carne=carne, activo=True).first()
         if not usuario:
