@@ -31,15 +31,15 @@ class LoginService:
         caracteres = string.ascii_letters + string.digits + string.punctuation
         password = ''.join(secrets.choice(caracteres) for _ in range(longitud))
         
-        result, response  = CorreoService.send_email(email, "Contraseña temporal", f"Su contraseña temporal es: {password}")
-        
-        if result is False:
-            return result, response
-        
         result = UserRepository.set_password(email, password)
         
         if result is False:
             return result, "El usuario no está registrado"
+        
+        result, response  = CorreoService.send_email(email, "Contraseña temporal", f"Su contraseña temporal es: {password}")
+        
+        if result is False:
+            return result, response
         
         return result, "Contraseña temporal enviada con éxito"
         

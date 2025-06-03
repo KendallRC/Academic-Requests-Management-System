@@ -131,14 +131,19 @@ class LevantamientosService:
     @staticmethod
     def _validate_aprobado_nota_50(solicitud):
         
-        codigo_curso = solicitud.curso_levantar
-        carne = solicitud.solicitud_data.carne_estudiante
+        try:
         
-        curso = LevantamientosService._get_curso(codigo_curso, carne)
-      
-        if(curso is None or curso.nota > 50):
-            return True
-        return False
+            codigo_curso = solicitud.curso_levantar
+            carne = solicitud.solicitud_data.carne_estudiante
+            
+            curso = LevantamientosService._get_curso(codigo_curso, carne)
+        
+            if(curso is None or curso.nota > 50):
+                return True
+            return False
+        
+        except:
+            return False
     
     
     @staticmethod
@@ -156,47 +161,59 @@ class LevantamientosService:
     @staticmethod
     def _validate_estado_curso(solicitud):
         
-        codigo_curso = solicitud.curso_levantar
+        try:
         
-        carne = solicitud.solicitud_data.carne_estudiante
+            codigo_curso = solicitud.curso_levantar
+            
+            carne = solicitud.solicitud_data.carne_estudiante
+            
+            curso = LevantamientosService._get_curso(codigo_curso, carne)
+            
+            estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
+            
+            if(curso is None or curso.estado not in estados_curso):
+                return True, curso.estado
+            return False, curso.estado
         
-        curso = LevantamientosService._get_curso(codigo_curso, carne)
-        
-        estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
-        
-        if(curso is None or curso.estado not in estados_curso):
-            return True, curso.estado
-        return False, curso.estado
+        except:
+            return False, "No se pudo obtener el curso"
         
     @staticmethod
     def _validate_curso_levantable(solicitud):
         
-        if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
-            return True
-        return False
+        try:
+            if(solicitud.curso_levantamiento.tipo_curso.tipo == "Levantable"): # levantable o indispensable
+                return True
+            return False
+        except:
+            return False
+        
     
     
     @staticmethod
     def validate_estudiante(file, carne_estudiante):
         
-        registro = get_cursos_notas(file)
-        carne = registro["carne"]
-        cursos = registro["cursos"]
-        
-        # Se verifica si el carnÃ© del estudiante existe en el registro
-        if(carne == carne_estudiante): 
-            for curso in cursos:
-                # Se guardan los cursos del estudiante en la base
-                if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
-                    result = RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
-                                                    curso["estado"])
-                    if result is None:
-                        return False, "No se pudo guardar el curso en la base de datos"
-            # Se guardaron todos los archivos
-            return True, "Registro guardado correctamente"
-        
-        # El informe no pertenece al estudiante
-        return False, "El informe no es valido, no coincide con los datos del estudiante"
+        try:
+            registro = get_cursos_notas(file)
+            carne = registro["carne"]
+            cursos = registro["cursos"]
+            
+            # Se verifica si el carnÃ© del estudiante existe en el registro
+            if(carne == carne_estudiante): 
+                for curso in cursos:
+                    # Se guardan los cursos del estudiante en la base
+                    if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
+                        result = RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
+                                                        curso["estado"])
+                        if result is None:
+                            return False, "No se pudo guardar el curso en la base de datos"
+                # Se guardaron todos los archivos
+                return True, "Registro guardado correctamente"
+            
+            # El informe no pertenece al estudiante
+            return False, "El informe no es valido, no coincide con los datos del estudiante"
+        except:
+            return False, "Error al leer el archivo"
     
     
     @staticmethod
@@ -224,11 +241,11 @@ class LevantamientosService:
         
         return True, "Solicitud de levantamiento creada correctamente"
         
-    @staticmethod
-    def eliminar_solicitud_levantamiento(id_solicitud):
-        resultado = SolicitudesLevantamientoRepository.delete(id_solicitud)
+    @staticmethod 
+    def delete(id_solicitudes):
         
-        if not resultado:
-            return False, "No se pudo eliminar la solicitud"
+        for id_solicitud in id_solicitudes:
         
-        return True, "Solicitud eliminada correctamente"
+            resultado = SolicitudesLevantamientoRepository.delete(id_solicitud)
+           
+        return True, "Solicitudes eliminada con exito"

@@ -33,7 +33,9 @@ const Historial = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/solicitudes/historial`);
+            const response = await axios.get(`${API_URL}/solicitudes/historial`, {
+                withCredentials: true,
+            });
             const result = response.data;
 
             const solicitudesFormateadas = result.map(s => ({
@@ -76,8 +78,9 @@ const Historial = () => {
             const matchesSearch = (
                 row.tipo.toLowerCase().includes(term) ||
                 row.estudiante.toLowerCase().includes(term) ||
-                row.carnet.toLowerCase().includes(term) ||
-                row.fecha.toLowerCase().includes(term) ||
+                row.carne.toLowerCase().includes(term) ||
+                row.año.toString().toLowerCase().includes(term) ||
+                row.periodo.toString().toLowerCase().includes(term) ||
                 row.estado.toLowerCase().includes(term)
             );
 
@@ -92,9 +95,16 @@ const Historial = () => {
         setSelectedRows(selectedData);
     }, []);
 
-    const handleDelete = async() => {
+    const handleDelete = async () => {
         try {
-            const selectedSolicitudes= selectedRows.map(solicitud => solicitud.id);
+            const selectedSolicitudes = selectedRows.map(solicitud => solicitud.id);
+
+            await axios.delete(`${API_URL}/solicitudes/asistente/eliminar`, {
+                data: { id_solicitudes: selectedSolicitudes },
+                withCredentials: true
+            });
+
+            // Actualizas localmente la lista para quitar las solicitudes eliminadas
             const newData = data.filter(item => !selectedSolicitudes.includes(item.id));
             setData(newData);
             setSelectedRows([]);
@@ -105,7 +115,8 @@ const Historial = () => {
             setModalTipo(1);
             setModalMensaje('Error al eliminar las solicitudes.');
         }
-    };
+        };
+
 
     const handleTrashClick = async() => {
         if (selectedRows.length === 0) {
@@ -144,7 +155,7 @@ const Historial = () => {
                             <FaSearch className="levantamiento-search-icon" />
                             <input
                                 type="text"
-                                placeholder="Buscar estudiante"
+                                placeholder="Filtrar Solicitud"
                                 className="levantamiento-search-input"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -163,7 +174,9 @@ const Historial = () => {
                                     </option>
                                 ))}
                             </select>
+                            
                         </div>
+                        
 
             <Tabla
                 headers={headers}

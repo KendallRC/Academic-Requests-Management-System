@@ -29,7 +29,9 @@ const Anteproyecto = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/anteproyectos/get_all`);
+            const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
+                withCredentials: true,
+            });
             const result = response.data;
             
             console.log(result)

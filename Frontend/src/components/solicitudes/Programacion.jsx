@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Programacion.css';
+import axios from 'axios';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { es } from 'date-fns/locale';
@@ -7,8 +8,15 @@ import ModalMessage from '../../pages/ModalMessage';
 import Select from 'react-select';
 
 const Programacion = () => {
+
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const [marcadoReq, setMarcadoReq] = useState(false); // Para el primero
     const [marcadoInc, setMarcadoInc] = useState(false); // Para el segundo
+
+    const [marcadoReqInicial, setMarcadoReqInicial] = useState(false); // Para el primero
+    const [marcadoIncInicial, setMarcadoIncInicial] = useState(false); // Para el segundo
+
     const [dateFromReq, setDateFromReq] = useState(null);
     const [dateUntilReq, setDateUntilReq] = useState(null);
     const [dateFromInc, setDateFromInc] = useState(null);
@@ -19,6 +27,7 @@ const Programacion = () => {
 
     const [periodoReq, setPerdiodoReq] = useState([]);
     const [periodoInc, setPerdiodoInc] = useState([]);
+    
 
     const options = [
         { label: 'Semestre I', value: 'Semestre I' },
@@ -26,10 +35,144 @@ const Programacion = () => {
         { label: 'Verano', value: 'Verano' }
     ];
 
+    useEffect(() => {
+        if (periodoReq && periodoReq.value) {
+
+        // Realizar consulta a la base de datos (vía backend)
+        axios.get(`${API_URL}/recepcion/levantamiento/estado`, {
+                params: { periodo: periodoReq?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                setMarcadoReq(res.data.estado); // asumimos que la API devuelve "estado"
+                setMarcadoReqInicial(res.data.estado)
+            })
+            .catch((err) => {
+            console.error('Error al obtener datos:', err);
+            });
+        }
+    }, [periodoReq]);
+
+    useEffect(() => {
+        if (periodoInc && periodoInc.value) {
+
+        // Realizar consulta a la base de datos (vía backend)
+        axios.get(`${API_URL}/recepcion/inclusion/estado`, {
+                params: { periodo: periodoInc?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                setMarcadoInc(res.data.estado); // asumimos que la API devuelve "estado"
+                setMarcadoIncInicial(res.data.estado); // asumimos que la API devuelve "estado"
+            })
+            .catch((err) => {
+            console.error('Error al obtener datos:', err);
+            });
+        }
+    }, [periodoInc]);
+
+    const convertirFechaACR = (date) => {
+        // Opciones para obtener la fecha en zona horaria Costa Rica
+        return date.toLocaleString('sv-SE', { timeZone: 'America/Costa_Rica' }).replace(' ', 'T');
+    };
+
     const save = async () => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
+            // Verificar fechas de Requerimientos
+            const fechasReqVacias = !dateFromReq || !dateUntilReq;
+
+            // Verificar fechas de Inclusiones
+            const fechasIncVacias = !dateFromInc || !dateUntilInc;
+
+            // Verificar si se modificó el periodo
+            const periodoReqModificado = marcadoReqInicial !== marcadoReq;
+
+            const periodoIncModificado = marcadoIncInicial !== marcadoInc;
+            
+            if (!fechasReqVacias && periodoReq.value) {
+                
+                // Realizar consulta a la base de datos (vía backend)
+                axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
+                    {
+                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
+                        fecha_inicial: convertirFechaACR(dateFromReq),
+                        fecha_final: convertirFechaACR(dateUntilReq)
+                    },
+                    {
+                        withCredentials: true        // Esto va como tercera opción (config)
+                    }
+                )
+                .then((res) => {
+                    console.log("Fechas asignadas con éxito:", res.data);
+                })
+                .catch((err) => {
+                    console.error("Error al asignar fechas:", err);
+                });
+
+            }
+
+            else if(periodoReqModificado && periodoReq.value){
+
+                // Realizar consulta a la base de datos (vía backend)
+                axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
+                    {
+                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
+                    },
+                    {
+                        withCredentials: true        // Esto va como tercera opción (config)
+                    }
+                )
+                .then((res) => {
+                    console.log("Estado cambiado con exito:", res.data);
+                })
+                .catch((err) => {
+                    console.error("Error al cambiar el estado:", err);
+                });
+            }
+
+            if (!fechasIncVacias && periodoInc.value) {
+
+                // Realizar consulta a la base de datos (vía backend)
+                axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
+                    {
+                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
+                        fecha_inicial: convertirFechaACR(dateFromInc),
+                        fecha_final: convertirFechaACR(dateUntilInc)
+                    },
+                    {
+                        withCredentials: true        // Esto va como tercera opción (config)
+                    }
+                )
+                .then((res) => {
+                    console.log("Fechas asignadas con éxito:", res.data);
+                })
+                .catch((err) => {
+                    console.error("Error al asignar fechas:", err);
+                });
+            }
+
+            else if(periodoIncModificado && periodoInc.value){
+
+                // Realizar consulta a la base de datos (vía backend)
+                axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
+                    {
+                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
+                    },
+                    {
+                        withCredentials: true        // Esto va como tercera opción (config)
+                    }
+                )
+                .then((res) => {
+                    console.log("Estado cambiado con exito:", res.data);
+                })
+                .catch((err) => {
+                    console.error("Error al cambiar el estado:", err);
+                });
+            }
+
+          
             setModalTipo(1);
             setModalMensaje('Cambios guardados exitosamente.');
 

@@ -9,3 +9,15 @@ class CursosService:
         cursos =  CursoRepository.get_all()
         cursos_dto = [CursoDTO.to_dict(curso) for curso in cursos]
         return cursos_dto
+    
+    @staticmethod
+    def delete(codigos_cursos):
+        
+        for codigo_curso in codigos_cursos:
+            CursoRepository.delete(codigo_curso)
+            
+            
+        return True
+        
+        
+        

@@ -188,13 +188,18 @@ class SolicitudesLevantamientoRepository:
 
             if levantamiento:
                 db.session.delete(levantamiento)
+
             if solicitud:
                 db.session.delete(solicitud)
+
             db.session.commit()
             return True
+
         except Exception as e:
             db.session.rollback()
+            print("Error eliminando solicitud:", e)
             return False
+
        
        
 class SolicitudesInclusionRepository:
@@ -244,19 +249,30 @@ class SolicitudesInclusionRepository:
             return None
     
     @staticmethod
-    def delete_inclusion_by_id(solicitud_id):
-        inclusion = SolicitudesInclusion.query.filter_by(solicitud=solicitud_id).first()
-        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(solicitud_id)
-        if not inclusion or not solicitud:
-            return False
-        if inclusion:
-            db.session.delete(inclusion)
+    def delete(solicitud_id):
+        try:
+            # Eliminar levantamiento si existe
+            levantamiento = SolicitudesLevantamiento.query.filter_by(solicitud=solicitud_id).first()
+            if levantamiento:
+                db.session.delete(levantamiento)
 
-        if solicitud:
-            db.session.delete(solicitud)
-        
-        db.session.commit()
-        return True
+            # Eliminar inclusión si existe
+            inclusion = SolicitudesInclusion.query.filter_by(solicitud=solicitud_id).first()
+            if inclusion:
+                db.session.delete(inclusion)
+
+            # Eliminar solicitud general
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(solicitud_id)
+            if solicitud:
+                db.session.delete(solicitud)
+
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            print(f"Error eliminando solicitud: {e}")
+            return False
+
     
 class TipoSolicitudesRepository():
     

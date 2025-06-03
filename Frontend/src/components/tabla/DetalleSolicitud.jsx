@@ -90,7 +90,7 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
         <div className="solicitud-detail-section">
             <div className="detail-header">
                 <h3>{solicitud.estudiante}</h3>
-                <p className="detail-carnet">{solicitud.carnet}</p>
+                <p className="detail-carne">{solicitud.carne}</p>
             </div>
 
             {tipoSolicitud === 'inclusion' ? (
@@ -98,9 +98,9 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                     data={[solicitud]}
                     renderRow={(item) => (
                         <tr>
-                            <td>{item.curso}</td>
+                            <td>{item.curso_matricular}</td>
                             <td>{item.sede}</td>
-                            <td>{item.grupo}</td>
+                            <td>{item.numero_grupo}</td>
                             <td className="cupos-disponibles">{item.cupos}</td>
                         </tr>
                     )}
@@ -109,19 +109,19 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
             ) : (
                 <div className="detail-requisito">
                     <p>Curso que desea matricular:</p>
-                    <div className="requisito-badge">{solicitud.requisito || 'N/A'}</div>
+                    <div className="requisito-badge">{solicitud.curso_matricular || 'N/A'}</div>
                 </div>
             )}
 
             <div className="detail-requisito">
                 <p>Requiere levantar el requisito:</p>
-                <div className="requisito-badge">{solicitud.requisito || 'N/A'}</div>
+                <div className="requisito-badge">{solicitud.curso_levantar || 'N/A'}</div>
             </div>
 
 
             <textarea
                 className="detail-comentario"
-                value={solicitud.comentario}
+                value={solicitud.situacion_especial}
                 readOnly
             />
             <div 
@@ -132,10 +132,10 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                         {solicitud.estado}
                     </span>
                 )}
-                {solicitud.estado === "Rechazada" && solicitud.rejectionReason && (
+                {solicitud.estado === "Rechazada" && solicitud.retroalimentacion && (
                         <>
                         {/* <p><strong>Motivo del Rechazo:</strong></p> */}
-                        <p>{solicitud.rejectionReason}</p>
+                        <p>{solicitud.retroalimentacion}</p>
                         </>
                 )}
             </div>

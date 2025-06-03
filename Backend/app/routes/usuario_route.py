@@ -67,12 +67,19 @@ def modificar_usuario(carne):
 # Ruta para eliminar un usuario existente identificado por su carne.
 # No recibe body. Elimina al usuario indicado si existe.
 @role_required('Asistente')
-@usuario_bp.route('/<carne>', methods=['DELETE'])
-def borrar_usuario(carne):
-    exito = UserRepository.eliminar_usuario(carne)
-    if not exito:
-        return jsonify({'mensaje': 'Usuario no encontrado'}), 404
-    return jsonify({'mensaje': 'Usuario eliminado correctamente'}), 200
+@usuario_bp.route('', methods=['DELETE'])
+def borrar_usuario():
+    
+    data = request.json
+    
+    carne_usuarios = data["carne_usuarios"]
+    
+    result = UsuariosService.delete(carne_usuarios)
+    
+    if result:
+        return jsonify({'message': 'Usuarios eliminados exitosamente'}), 200
+    else:
+        return jsonify({'message': 'Hubo un error'}), 404
 
 # Ruta para obtener todos los usuarios.
 #@role_required('Asistente')

@@ -72,7 +72,7 @@ class RecepcionSolicitudesInclusionRepository:
         
         recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
 
-        if not recepcion:
+        if recepcion is None:
             recepcion = RecepcionSolicitudesInclusionRepository.create(None, None, periodo, False, anho)
             
         recepcion.estado = not recepcion.estado

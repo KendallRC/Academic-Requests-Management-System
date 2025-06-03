@@ -16,7 +16,10 @@ const Cursos = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/curso/get_all`);
+            const response = await axios.get(`${API_URL}/curso/get_all`, {
+                withCredentials: true,
+            });
+
             const result = response.data;
             const solicitudesFormateadas = result.map(s => ({
                 codigo: s.codigo,

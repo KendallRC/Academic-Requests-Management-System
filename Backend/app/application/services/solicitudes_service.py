@@ -1,8 +1,11 @@
 from application.services.inclusiones_service import InclusionesService
 from application.services.levantamientos_service import LevantamientosService
 from repositories.solicitudes_repository import (SolicitudesRepository, EstadoSolicitudesRepository,
-                                                 TipoSolicitudesRepository)
+                                                 TipoSolicitudesRepository, SolicitudesInclusionRepository,
+                                                SolicitudesLevantamientoRepository)
+from application.dtos.inclusion_dto import SolicitudInclusionDTO
 from application.dtos.solicitud_dto import SolicitudDTO
+from application.dtos.levantamiento_dto import SolicitudLevantamientoDTO
 
 class SolicitudesService:
     
@@ -37,11 +40,24 @@ class SolicitudesService:
     
     @staticmethod
     def obtener_solicitudes_con_levantamiento():
-        return SolicitudesRepository.get_solicitudes_con_levantamiento()
+        solicitudes = SolicitudesLevantamientoRepository.get_all()
+       
+        return [SolicitudLevantamientoDTO(solicitud).to_dict() for solicitud in solicitudes]
+        
     
     @staticmethod
     def obtener_solicitudes_con_inclusion():
-        return SolicitudesRepository.get_solicitudes_con_inclusion()   
+        solicitudes = SolicitudesInclusionRepository.get_all()
+        solicitudes_dto = []
+        for solicitud in solicitudes:
+            if solicitud.levantamiento is True:
+                curso_levantar = (solicitud.solicitud_data.levantamientos[0].curso_levantar +
+                  " " + solicitud.solicitud_data.levantamientos[0].curso_levantamiento.curso_levantar_data.nombre)
+                solicitudes_dto.append(SolicitudInclusionDTO(solicitud, curso_levantar).to_dict())
+            else:
+                solicitudes_dto.append(SolicitudInclusionDTO(solicitud, None).to_dict())
+                
+        return solicitudes_dto
     
     @staticmethod
     def set_solicitudesDTO(solicitudes):
@@ -52,6 +68,7 @@ class SolicitudesService:
             nombre_estudiante = solicitud.estudiante.nombre
          
             if solicitud.tipo_rel.nombre == "Inclusion":
+                
                 curso_matricular = (solicitud.inclusiones[0].curso + " " + 
                                     solicitud.inclusiones[0].curso_rel.nombre
                                     )
@@ -85,7 +102,50 @@ class SolicitudesService:
         solicitudes_dto = SolicitudesService.set_solicitudesDTO(solicitudes)
         
         return solicitudes_dto
+    
+    
+    @staticmethod 
+    def delete_solicitudes_asistente(id_solicitudes):
         
-   
+        solicitudes_levantamiento = []
+        solicitudes_inclusion = []
+        
+        for id_solicitud in id_solicitudes:
+            
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
+            if solicitud.tipo_rel.nombre == "Inclusion":
+                solicitudes_inclusion.append(id_solicitud)
+            else:
+                solicitudes_levantamiento.append(id_solicitud)
+        
+        
+        InclusionesService.delete(solicitudes_inclusion)
+        LevantamientosService.delete(solicitudes_levantamiento)
+        
+        return True, "Solicitudes eliminada con exito"
+    
+    
+    @staticmethod 
+    def delete_solicitudes_estudiante(id_solicitudes, carne):
+        
+        solicitudes_levantamiento = []
+        solicitudes_inclusion = []
+        
+        for id_solicitud in id_solicitudes:
+        
+            solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id_solicitud)
+            if solicitud.carne_estudiante != carne:
+                continue
+            if solicitud.tipo_rel.nombre == "Inclusion":
+                solicitudes_inclusion.append(id_solicitud)
+            else:
+                solicitudes_levantamiento.append(id_solicitud)
+        
+        
+        InclusionesService.delete(solicitudes_inclusion)
+        LevantamientosService.delete(solicitudes_levantamiento)
+        
+        return True, "Solicitudes eliminada con exito"
+    
         
         

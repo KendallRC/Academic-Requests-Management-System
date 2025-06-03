@@ -36,7 +36,7 @@ class CursoRepository:
         
 
     def edit(codigo, nombre, estado):
-        curso = Curso.query.get(codigo)
+        curso = Curso.query.get(codigo).first()
         if curso:
             curso.nombre = nombre
             curso.estado = estado
@@ -45,9 +45,9 @@ class CursoRepository:
         return None
     
     def delete(codigo):
-        curso = Curso.query.get(codigo)
+        curso = Curso.query.get(codigo).first()
         if curso:
-            db.session.delete(curso)
+            curso.activo = False
             db.session.commit()
             return True
         return False
@@ -55,12 +55,12 @@ class CursoRepository:
 
     @staticmethod
     def get_all():
-        return Curso.query.all()
+        return Curso.query.filter_by(activo=True).all()
 
     @staticmethod
     def get_by_codigo(codigo):
-        return Curso.query.get(codigo)
+        return Curso.query.filter_by(activo=True, codigo=codigo).all()
 
     @staticmethod
     def get_all_by_estado(estado):
-        return Curso.query.filter_by(estado=estado).all()
+        return Curso.query.filter_by(estado=estado, activo=True).all()
