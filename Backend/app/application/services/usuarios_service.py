@@ -1,9 +1,24 @@
 
-from repositories.usuario_repository import UserRepository
+from repositories.usuario_repository import UserRepository, RolRepository
 from application.dtos.usuario_dto import UsuarioDTO
+import re
+import string 
+import secrets
 
 class UsuariosService:
     
+    @staticmethod
+    def create(usuario):
+        
+        longitud = 12
+        caracteres = string.ascii_letters + string.digits + string.punctuation
+        password = ''.join(secrets.choice(caracteres) for _ in range(longitud))
+
+        usuario["password"] = password
+        usuario["rol"] = rol = RolRepository.get_filter_by_name("Estudiante").id
+        
+        return UserRepository.crear_usuario(usuario)
+        
     @staticmethod
     def get_all():
         usuarios =  UserRepository.obtener_usuarios()

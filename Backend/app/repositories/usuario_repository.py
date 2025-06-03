@@ -10,13 +10,11 @@ class UserRepository:
     @staticmethod
     def crear_usuario(data):
         
-        rol = RolRepository.get_filter_by_name(data["rol"]).id
-        
         nuevo = Usuario(
             nombre=data['nombre'],
             apellido=data['apellido'],
             email=data['email'],
-            rol=rol,
+            rol=data["rol"],
             carne=data['carne']
         )
         
@@ -27,6 +25,7 @@ class UserRepository:
             db.session.commit()
             return True, nuevo
         except Exception as e:
+            print(e)
             db.session.rollback()
             return False, "El usuario ya existe"
 

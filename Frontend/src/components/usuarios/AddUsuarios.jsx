@@ -1,14 +1,16 @@
-import React, { useState, useEffect  } from 'react';
+import React, { useState, useEffect } from 'react';
 import './AddUsuarios.css';
+import axios from 'axios';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate } from 'react-router-dom';
 
 const AddUsuarios = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
     const [nombre, setNombre] = useState('');
     const [apellidos, setApellidos] = useState('');
-    const [carnet, setCarnet] = useState('');
+    const [carne, setCarne] = useState('');
     const [correo, setCorreo] = useState('');
 
     const [modalMensaje, setModalMensaje] = useState('');
@@ -17,7 +19,7 @@ const AddUsuarios = () => {
 
     const save = async () => {
         // Validar que los estacios no estén vacíos (ni solo espacios)
-        if (nombre.trim() === '' || apellidos.trim() === '' || carnet.trim() === '' || correo.trim() === '') {
+        if (nombre.trim() === '' || apellidos.trim() === '' || carne.trim() === '' || correo.trim() === '') {
             setModalTipo(1);
             setModalMensaje('Por favor, complete todos los campos.');
             return;
@@ -30,6 +32,19 @@ const AddUsuarios = () => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
+
+            const response = await axios.post(`${API_URL}/usuarios/crear_usuario`,
+                {
+                    nombre: nombre,
+                    apellido: apellidos,
+                    email: correo,
+                    carne: carne
+                },
+                {
+                    withCredentials: true
+                }
+            );
+           
             setModalTipo(1);
             setModalMensaje('Usuario guardado exitosamente.');
             setIsSaved(true);
@@ -73,13 +88,13 @@ const AddUsuarios = () => {
                         onChange={(e) => setApellidos(e.target.value)}/>
                 </div>
                 <div className="add-usuario-field">
-                    <label className="add-usuario-label">Carnet</label>
+                    <label className="add-usuario-label">Carne</label>
                     <input className="add-usuario-input"
                         type="text"
-                        id="carnet"
-                        name="carnet"
-                        value={carnet}
-                        onChange={(e) => setCarnet(e.target.value)}/>
+                        id="carne"
+                        name="carne"
+                        value={carne}
+                        onChange={(e) => setCarne(e.target.value)}/>
                 </div>
                 <div className="add-usuario-field">
                     <label className="add-usuario-label">Correo</label>

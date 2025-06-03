@@ -10,11 +10,11 @@ usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
 # Ruta para registrar un usuario manualmente.
 # Recibe un JSON con los datos del usuario (nombre, correo, contraseña, rol, etc.).
-@role_required('Asistente')
 @usuario_bp.route('/crear_usuario', methods=['POST'])
+#@role_required('Asistente')
 def registrar_usuario():
     data = request.json
-    result, nuevo_usuario = UserRepository.crear_usuario(data)
+    result, nuevo_usuario = UsuariosService.create(data)
     
     if result:
         return jsonify(UsuarioDTO.to_dict(nuevo_usuario)), 201

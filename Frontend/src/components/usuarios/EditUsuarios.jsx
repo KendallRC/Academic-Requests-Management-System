@@ -15,7 +15,7 @@ const EditUsuarios = () => {
 
     const [nombre, setNombre] = useState('');
     const [apellidos, setApellidos] = useState('');
-    const [carnet, setCarnet] = useState('');
+    const [carne, setCarne] = useState('');
     const [correo, setCorreo] = useState('');
     const [rol, setRol] = useState('');
 
@@ -34,7 +34,7 @@ const EditUsuarios = () => {
         if (usuario) {
             setNombre(usuario.nombre || '');
             setApellidos(usuario.apellidos || '');
-            setCarnet(usuario.carne || '');
+            setCarne(usuario.carne || '');
             setCorreo(usuario.correo || '');
             const rolInicial = options.find(opt => opt.value === usuario.rol);
             setRol(rolInicial || '');
@@ -54,7 +54,7 @@ const EditUsuarios = () => {
             };
 
             const response = await axios.put(
-                `${API_URL}/usuarios/${carnet}`,
+                `${API_URL}/usuarios/${carne}`,
                 {
                     nombre: nombre,
                     apellidos: apellidos,
@@ -86,7 +86,7 @@ const EditUsuarios = () => {
 
     const saveClick = async () => {
         // Validar que los estacios no estén vacíos (ni solo espacios)
-        if (nombre.trim() === '' || apellidos.trim() === '' || carnet.trim() === '' || correo.trim() === '') {
+        if (nombre.trim() === '' || apellidos.trim() === '' || carne.trim() === '' || correo.trim() === '') {
             setModalTipo(1);
             setModalMensaje('Por favor, complete todos los campos.');
             return;
@@ -129,13 +129,13 @@ const EditUsuarios = () => {
                         onChange={(e) => setApellidos(e.target.value)}/>
                 </div>
                 <div className="add-curso-field">
-                    <label className="add-curso-label">Carnet</label>
+                    <label className="add-curso-label">Carne</label>
                     <input className="add-curso-input"
                         type="text"
-                        id="carnet"
-                        name="carnet"
-                        value={carnet}
-                        onChange={(e) => setCarnet(e.target.value)}/>
+                        id="carne"
+                        name="carne"
+                        value={carne}
+                        onChange={(e) => setCarne(e.target.value)}/>
                 </div>
                 <div className="add-curso-field">
                     <label className="add-curso-label">Correo</label>

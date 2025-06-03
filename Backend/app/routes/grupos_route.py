@@ -20,7 +20,7 @@ def crear_grupo():
 
 # Ruta para obtener todos los grupos
 @grupo_bp.route('/', methods=['GET'])
-@role_required('Asistente')
+@role_required('Asistente', 'Estudiante')
 def obtener_grupos():
     grupos = GruposRepository.get_all()
     return jsonify(grupos), 200
