@@ -36,6 +36,7 @@ def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
 
+
 @solicitud_bp.route('/asistente/eliminar', methods=['DELETE'])
 #@role_required('Asistente')
 def asistente_eliminar_solicitudes():
