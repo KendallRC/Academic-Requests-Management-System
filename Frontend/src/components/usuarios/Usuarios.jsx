@@ -49,7 +49,7 @@ const Usuarios = () => {
 
         fetchSolicitudes();
         }, []);
-    
+
 
     const headers = [
         { name: 'Nombre', key: 'nombre' },
@@ -139,6 +139,11 @@ const Usuarios = () => {
         navigate('/usuarios/edit', { state: { usuario: row } });
     };
 
+    const handleUploadFile = async() => {
+        setModalTipo(5);
+        setModalMensaje('Agregar usuarios desde archivo excel');
+    }
+
     return (
         <div className="usuarios-container">
             <div className="usuarios-header">
@@ -148,7 +153,7 @@ const Usuarios = () => {
                     <Link to={'/usuarios/add'} className="curso-icon-link">
                         <HiPlus className="usuarios-icon" />
                     </Link>
-                    <LuDownload className="usuarios-icon"  />
+                    <LuDownload className="usuarios-icon" onClick={handleUploadFile} />
                 </div>
             </div>
             <div className='usuarios-data'>

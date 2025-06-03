@@ -172,14 +172,24 @@
     font-weight: 600;
 }
 
+.modal-file{
+    padding-top: 10px;
+    margin-left: 25px;
+    margin-right: 25px;
+}
+
 @media (max-width: 768px) {
     .modal-contenido {
         padding: 1.5rem;
         width: 200px;
     }
 
-    .modal-titulo, .modal-input, .modal-texto{
-        font-size: 12px;
+    .modal-titulo, .modal-input, .modal-texto, .anteproyecto-upload-button{
+        font-size: 12px !important;
+    }
+
+    .anteproyecto-upload-text{
+        font-size: 10px !important;
     }
 
     .modal-close-icon {
