@@ -31,7 +31,7 @@ def historial_solicitudes_estudiante():
 
 # Ruta para listar todas las solicitudes existentes.
 @solicitud_bp.route('/historial', methods=['GET'])
-@role_required('Administrador','Asistente')
+#@role_required('Administrador','Asistente')
 def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
