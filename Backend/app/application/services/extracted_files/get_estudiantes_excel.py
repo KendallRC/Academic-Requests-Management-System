@@ -9,18 +9,12 @@ def procesar_archivo_usuarios(archivo):
         df = pd.read_excel(archivo, sheet_name=0, engine='openpyxl')
 
         # Verificar columnas requeridas
-        columnas_requeridas = ['Carne', 'Nombre', 'Apellido', 'Email', 'Contrasena','Rol']
+        columnas_requeridas = ['Carne', 'Nombre', 'Apellido', 'Email']
         if not all(col in df.columns for col in columnas_requeridas):
             print("Error: El archivo no contiene las columnas requeridas")
             print(f"Columnas requeridas: {', '.join(columnas_requeridas)}")
             print(f"Columnas encontradas: {', '.join(df.columns)}")
             return None
-
-        rol_map = { # No me acuerdo bien si hay otro rol :D
-            'Administrador': 1,
-            'Estudiante': 2
-        }
-
 
         # Procesar cada registro
         usuarios = []
@@ -28,17 +22,13 @@ def procesar_archivo_usuarios(archivo):
             if pd.isnull(row['Carne']) or pd.isnull(row['Nombre']):
                 continue  # Saltar filas incompletas o con datos corruptos
             
-            rol = rol_map.get(str(row['Rol']).strip().lower())
-            if rol is None:
-                raise ValueError(f"Rol inválido: {row['rol']}")
 
             usuario = {
                 'carne': str(row['Carne']).strip(),
                 'nombre': str(row['Nombre']).strip(),
                 'apellido': str(row['Apellido']).strip(),
-                'correo': str(row['Email']).strip(),
-                'contrasena': str(row['Contrasena']).strip(),
-                'rol': rol
+                'correo': str(row['Email']).strip()
+    
             }
             
             usuarios.append(usuario)

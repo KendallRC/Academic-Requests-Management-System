@@ -20,6 +20,25 @@ class CursosLevantamientoRepository:
         return CursosLevantamiento.query.filter_by(curso_matricular=curso_matricular, 
                                                    curso_levantar=curso_levantar).first()
         
+    @staticmethod
+    def update(codigo_curso, nuevo_codigo):
+        
+        cursos = CursosLevantamiento.query.filter_by(curso_matricular=codigo_curso).all()
+        
+        for curso in cursos:
+            curso.curso_matricular = nuevo_codigo
+            
+        try:
+            db.session.commit()
+            return True
+        except Exception as e:
+            db.session.rollback()
+            return False
+        
+        
+        
+        
+        
         
 class TipoCursosRepository:
     
@@ -60,6 +79,24 @@ class CursoRepository:
             return True
         return False
     
+    
+    def update(codigo, nombre, estado, nuevo_codigo):
+        
+        curso = Curso.query.get(codigo)
+        
+        curso.nombre = nombre
+        curso.estado = estado
+        curso.codigo = nuevo_codigo
+        
+        try:
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
+        
+        
+    
 
     @staticmethod
     def get_all():
@@ -72,3 +109,4 @@ class CursoRepository:
     @staticmethod
     def get_all_by_estado(estado):
         return Curso.query.filter_by(estado=estado, activo=True).all()
+

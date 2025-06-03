@@ -10,7 +10,7 @@ def get_info_anteproyecto(file):
         df = pd.read_excel(file, sheet_name=0, engine='openpyxl')
 
         # verifica las columnas 
-        columnas_esperadas = ['Carnet', 'Empresa', 'Contexto', 'Estado del proyecto']
+        columnas_esperadas = ['Carnet', 'Empresa', 'Actividad de empresa', 'Estado del proyecto']
         if not all(col in df.columns for col in columnas_esperadas):
             print("Error: El archivo no contiene las columnas esperadas.")
             return None
@@ -31,7 +31,7 @@ def get_info_anteproyecto(file):
             proyecto = {
                 'carne': str(row['Carnet']).strip(),
                 'empresa': str(row['Empresa']).strip(),
-                'contexto': str(row['Contexto']).strip(),
+                'contexto': str(row['Actividad de empresa']).strip(),
                 'estado': estado
             }
             anteproyectos.append(proyecto)

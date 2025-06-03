@@ -66,6 +66,11 @@ def editar_curso(codigo):
     data = request.json
     nombre = data.get('nombre')
     estado = data.get('estado')
+    nuevo_codigo = data.get('nuevo_codigo')
+    cursos_indispensables = data.get('cursos_indispensables')
+    cursos_levantables = data.get('cursos_levantables')
+    grupos = data.get('grupos')
+    
     
     curso = CursoRepository.edit(codigo, nombre, estado)
     if curso:

@@ -15,8 +15,7 @@ class GruposRepository:
 
     @staticmethod
     def crear_grupo(codigo_curso, numero, cupos, horarios):
-        print("pinga")   
-        print(codigo_curso,numero,cupos,horarios)     # Crear el grupo
+    
         nuevo = Grupo(
             codigo_curso=codigo_curso,
             numero=numero,
