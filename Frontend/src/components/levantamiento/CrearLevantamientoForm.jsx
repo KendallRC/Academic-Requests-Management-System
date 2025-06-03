@@ -1,40 +1,109 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react'; // Added useContext
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
-import './CrearLevantamientoForm.css'; // Ensure this CSS file exists
+import axios from 'axios'; // Import axios
+// Assuming AuthContext might be used for other global state, but carnet will be fetched.
+// If not used at all, you can remove the AuthContext import and useContext hook.
+import { AuthContext } from '../../contexts/authcontext/Index'; 
+import './CrearLevantamientoForm.css'; 
 
 const CrearLevantamientoForm = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+    // const { user } = useContext(AuthContext); // Carnet will be fetched via /usuarios/me
     const navigate = useNavigate();
     const location = useLocation();
-    const { id: paramId } = useParams(); // Get ID from URL for edit mode
+    // const { id: paramId } = useParams(); // Not directly used if solicitudToEdit comes from location.state
 
     const solicitudToEdit = location.state?.solicitudToEdit;
     const isEditMode = !!solicitudToEdit;
 
     const [cursoMatricular, setCursoMatricular] = useState('');
     const [requisitoLevantar, setRequisitoLevantar] = useState('');
-    const [comentario, setComentario] = useState(''); // Added for levantamiento
+    const [comentario, setComentario] = useState('');
     const [historialFile, setHistorialFile] = useState(null);
     const [fileName, setFileName] = useState('');
+    
+    // Add state for anho and periodo
     const [anho, setAnho] = useState(new Date().getFullYear().toString());
-    const [periodo, setPeriodo] = useState(''); // e.g., "1", "2", "V"
+    const [periodo, setPeriodo] = useState(''); 
+    const [cursosActivosOptions, setCursosActivosOptions] = useState([]);
+    const [isLoadingCursos, setIsLoadingCursos] = useState(false);
+    const [errorCursos, setErrorCursos] = useState(null);
 
-    // Dummy data - replace with actual data fetching
-    const cursosDisponibles = [ /* ... your curso data ... */ ];
-    const requisitosDisponibles = [ /* ... your requisito data ... */ ];
+    // State for current user's carnet
+    const [currentUserCarnet, setCurrentUserCarnet] = useState(null);
+    const [isLoadingUser, setIsLoadingUser] = useState(false);
+    const [errorUser, setErrorUser] = useState(null);
 
+    // Fetch current user details (including carnet)
+    useEffect(() => {
+        const fetchCurrentUser = async () => {
+            setIsLoadingUser(true);
+            setErrorUser(null);
+            try {
+                const response = await axios.get(`${API_URL}/usuarios/me`, {
+                    withCredentials: true, 
+                });
+                if (response.data && response.data.carne) {
+                    setCurrentUserCarnet(response.data.carne);
+                } else {
+                    setErrorUser("No se pudo obtener el carnet del usuario.");
+                }
+            } catch (error) {
+                console.error("Error fetching current user:", error);
+                setErrorUser(error.response?.data?.error || "Error al cargar datos del usuario. Verifique su sesión.");
+                setCurrentUserCarnet(null);
+            } finally {
+                setIsLoadingUser(false);
+            }
+        };
+        fetchCurrentUser();
+    }, [API_URL]);
+
+    // Fetch active courses
+    useEffect(() => {
+        const fetchActiveCursos = async () => {
+            setIsLoadingCursos(true);
+            setErrorCursos(null);
+            try {
+                const response = await axios.get(`${API_URL}/curso/get_all`, {
+                    withCredentials: true,
+                });
+                const activeCursos = response.data.filter(curso => curso.estado === true || curso.activo === true);
+                setCursosActivosOptions(activeCursos || []);
+                if (activeCursos.length === 0 && response.data.length > 0) {
+                    console.warn("Cursos recibidos de /get_all, pero ninguno está activo.");
+                } else if (response.data.length === 0) {
+                     console.warn("No se recibieron cursos de /get_all.");
+                }
+            } catch (error) {
+                console.error("Error fetching active courses:", error);
+                setErrorCursos("No se pudieron cargar los cursos. Intente más tarde.");
+                setCursosActivosOptions([]);
+            } finally {
+                setIsLoadingCursos(false);
+            }
+        };
+        fetchActiveCursos();
+    }, [API_URL]);
+    
     useEffect(() => {
         if (isEditMode && solicitudToEdit) {
-            setCursoMatricular(solicitudToEdit.curso || ''); // 'curso' is used for 'cursoMatricular' here
+            setCursoMatricular(solicitudToEdit.curso || ''); 
             setRequisitoLevantar(solicitudToEdit.requisitoLevantar || '');
             setComentario(solicitudToEdit.comentario || '');
-            // Note: File cannot be pre-filled for security reasons. User must re-select.
             setFileName(solicitudToEdit.nombreArchivoHistorial || 'Archivo cargado previamente');
+            // Populate anho and periodo if editing and they exist in solicitudToEdit
+            setAnho(solicitudToEdit.anho || new Date().getFullYear().toString());
+            setPeriodo(solicitudToEdit.periodo || '');
+        } else if (!isEditMode && location.state?.anho && location.state?.periodo) {
+            // Pre-fill from navigation state if creating new and data is passed
+            setAnho(location.state.anho.toString());
+            setPeriodo(location.state.periodo.toString());
         }
-    }, [isEditMode, solicitudToEdit]);
+    }, [isEditMode, solicitudToEdit, location.state]);
 
     const handleFileChange = (event) => {
-        // ... same as before ...
         const file = event.target.files[0];
         if (file && file.type === "application/pdf") {
             setHistorialFile(file);
@@ -46,40 +115,113 @@ const CrearLevantamientoForm = () => {
         }
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        if (!cursoMatricular || !requisitoLevantar || (!isEditMode && !historialFile) ) {
-            alert("Por favor, complete todos los campos obligatorios. El PDF es obligatorio al crear.");
+
+        if (isLoadingUser) {
+            alert("Cargando datos del usuario, por favor espere.");
+            return;
+        }
+        if (errorUser || !currentUserCarnet) {
+            alert(errorUser || "No se pudo obtener el carnet del usuario. Por favor, intente recargar la página o inicie sesión nuevamente.");
             return;
         }
 
-        const commonData = {
-            tipo: "Levantamiento",
-            curso: cursoMatricular, // 'curso' in HistorialEstudiante data
-            requisitoLevantar,
-            comentario,
-            // In a real app, handle file upload and store file info (e.g., URL or ID)
-            nombreArchivoHistorial: fileName, // Placeholder for file info
-        };
+        if (!cursoMatricular || !requisitoLevantar || (!isEditMode && !historialFile) || (!isEditMode && (!anho || !periodo))) {
+            alert("Por favor, complete todos los campos obligatorios: Curso a matricular, Requisito a levantar, Año y Período. El PDF es obligatorio al crear.");
+            return;
+        }
+
+        // --- Validate Registro de Notas PDF for NEW levantamientos ---
+        if (!isEditMode && historialFile) {
+            const formData = new FormData();
+            formData.append('archivo', historialFile); // Backend expects 'archivo'
+            formData.append('carne', currentUserCarnet);
+
+            try {
+                console.log("Validando registro de notas...");
+                const validationResponse = await axios.post(
+                    `${API_URL}/solicitudes/levantamiento/validar_registro_notas`,
+                    formData,
+                    { withCredentials: true }
+                );
+
+                if (!validationResponse.data || validationResponse.data.valor === false) {
+                    alert(`Error en la validación del registro de notas: ${validationResponse.data.mensaje || 'Respuesta inválida.'}`);
+                    return; 
+                }
+                console.log("Registro de notas validado:", validationResponse.data.mensaje);
+            } catch (error) {
+                console.error("Error al validar el registro de notas:", error);
+                alert(`Error al validar registro de notas: ${error.response?.data?.mensaje || error.message}`);
+                return;
+            }
+        }
+        // --- End of PDF Validation ---
 
         if (isEditMode) {
-            const updatedSolicitud = {
-                ...solicitudToEdit, // Preserve other fields like estado, fecha
-                ...commonData,
-                id: solicitudToEdit.id, // Ensure ID is preserved
-                fecha: solicitudToEdit.fecha // Preserve original date or update if needed
+            const payload = {
+                id_solicitud: solicitudToEdit.id,
+                nuevo_curso_matricular: cursoMatricular, 
+                nuevo_curso_levantar: requisitoLevantar,
+                // 'comentario' (situacion_especial) is not in the /modificar endpoint for levantamiento
+                // 'anho', 'periodo' are also not in the /modificar endpoint
             };
-            console.log("Updating Solicitud:", updatedSolicitud);
-            navigate('/historialEstudiante', { state: { updatedSolicitud } });
-        } else {
-            const newSolicitud = {
-                ...commonData,
-                id: Date.now(), // Simple ID generation
-                estado: 'Pendiente',
-                fecha: new Date().toLocaleDateString('es-ES'), // Or your preferred date format
+            try {
+                const response = await axios.post(`${API_URL}/solicitudes/levantamiento/modificar`, payload, { withCredentials: true });
+                if (response.data && response.data.valor) {
+                    const updatedSolicitud = {
+                        ...solicitudToEdit,
+                        curso: cursoMatricular, // Keep 'curso' for consistency in HistorialEstudiante
+                        requisitoLevantar,
+                        comentario, // Keep for frontend display consistency
+                        nombreArchivoHistorial: fileName, // Keep filename
+                        // anho and periodo are not modified via this endpoint
+                    };
+                    navigate('/historialEstudiante', { state: { updatedSolicitud } });
+                } else {
+                    alert(`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                }
+            } catch (error) {
+                console.error("Error al modificar la solicitud (Levantamiento):", error);
+                alert(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            }
+
+        } else { // Create mode
+            const payload = {
+                carne: currentUserCarnet,
+                periodo: parseInt(periodo), 
+                anho: parseInt(anho),     
+                curso_matricular: cursoMatricular,
+                curso_levantar: requisitoLevantar,
+                situacion_especial: comentario, 
             };
-            console.log("Creating Solicitud:", newSolicitud);
-            navigate('/historialEstudiante', { state: { newSolicitud } });
+
+            try {
+                const response = await axios.post(`${API_URL}/solicitudes/levantamiento/crear`, payload, {
+                    withCredentials: true,
+                });
+                if (response.data && response.data.valor) {
+                    const newSolicitud = {
+                        id: response.data.id_solicitud_creada || Date.now(),
+                        tipo: "Levantamiento",
+                        curso: cursoMatricular,
+                        requisitoLevantar, // Store this for display if needed
+                        comentario, // Store this for display
+                        nombreArchivoHistorial: fileName,
+                        estado: 'Pendiente',
+                        fecha: new Date().toLocaleDateString('es-ES'),
+                        anho: anho,
+                        periodo: periodo,
+                    };
+                    navigate('/historialEstudiante', { state: { newSolicitud } });
+                } else {
+                    alert(`Error al crear la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                }
+            } catch (error) {
+                console.error("Error al crear la solicitud (Levantamiento):", error);
+                alert(`Error al crear la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            }
         }
     };
 
@@ -87,39 +229,55 @@ const CrearLevantamientoForm = () => {
         navigate('/historialEstudiante');
     };
 
+    if (isLoadingUser) {
+        return <div className="crear-levantamiento-container"><p>Cargando datos de usuario...</p></div>;
+    }
+    if (errorUser) {
+        return <div className="crear-levantamiento-container"><p>Error: {errorUser} <button onClick={() => window.location.reload()}>Recargar</button></p></div>;
+    }
+
     return (
         <div className="crear-levantamiento-container">
             <div className="crear-levantamiento-header">
-                <button onClick={handleCancel} className="back-button"> {/* Changed to handleCancel */}
+                <button onClick={handleCancel} className="back-button">
                     <FaArrowLeft />
                 </button>
                 <h1>{isEditMode ? 'Modificar' : 'Crear'} solicitud de levantamiento de requisitos</h1>
             </div>
 
             <form onSubmit={handleSubmit} className="crear-levantamiento-form">
-                {/* ... form groups for cursoMatricular, requisitoLevantar ... */}
-                 <div className="form-group">
+                <div className="form-group">
                     <label htmlFor="cursoMatricular">Seleccione el curso a matricular</label>
                     <select 
                         id="cursoMatricular" 
                         value={cursoMatricular} 
                         onChange={(e) => setCursoMatricular(e.target.value)} 
-                        disabled={isEditMode} // Disable if editing
+                        disabled={(isEditMode && !!solicitudToEdit?.curso) || isLoadingCursos}
                         required
                     >
-                        <option value="" disabled>Curso a matricular</option>
-                        {/* Populate with cursosDisponibles */}
+                        <option value="" disabled>{isLoadingCursos ? "Cargando..." : "Curso a matricular"}</option>
+                        {cursosActivosOptions.map(c => <option key={c.codigo} value={c.codigo}>{c.nombre} ({c.codigo})</option>)}
                     </select>
+                    {errorCursos && <p className="error-message">{errorCursos}</p>}
                 </div>
+                
                 <div className="form-group">
                     <label htmlFor="requisitoLevantar">Seleccione el requisito a levantar</label>
-                    <select id="requisitoLevantar" value={requisitoLevantar} onChange={(e) => setRequisitoLevantar(e.target.value)} required>
-                        <option value="" disabled>Requisito a levantar</option>
-                        {/* Populate with requisitosDisponibles */}
+                    <select 
+                        id="requisitoLevantar" 
+                        value={requisitoLevantar} 
+                        onChange={(e) => setRequisitoLevantar(e.target.value)} 
+                        required
+                        disabled={isLoadingCursos}
+                    >
+                        <option value="" disabled>{isLoadingCursos ? "Cargando..." : "Requisito a levantar"}</option>
+                        {cursosActivosOptions.map(r => <option key={r.codigo} value={r.codigo}>{r.nombre} ({r.codigo})</option>)}
                     </select>
+                    {errorCursos && <p className="error-message">{errorCursos}</p>}
                 </div>
+
                 <div className="form-group">
-                    <label htmlFor="comentario">Comentario (opcional):</label>
+                    <label htmlFor="comentario">Comentario (Situación especial):</label>
                     <textarea
                         id="comentario"
                         value={comentario}
@@ -130,27 +288,27 @@ const CrearLevantamientoForm = () => {
                 </div>
                 <div className="form-group file-upload-group">
                     <div className="file-upload-info">
-                        <label>Historial académico</label>
+                        <label>Registro de notas {isEditMode ? '(opcional si no desea cambiarlo)' : ''}</label>
                         <div className="ayuda-text">
                             <FaQuestionCircle className="ayuda-icon" />
                             <span>¿Necesita ayuda? Presione aquí</span>
                         </div>
                     </div>
                     <div className="file-upload-input-area">
-                        <label htmlFor="historialFile" className="file-upload-input">
+                        <label htmlFor="historialFileLev" className="file-upload-input">
                             <FaUpload className="upload-icon" />
                             <span>{fileName || 'Cargar PDF'}</span>
                             <input
                                 type="file"
-                                id="historialFile"
+                                id="historialFileLev"
                                 accept=".pdf"
                                 onChange={handleFileChange}
                                 style={{ display: 'none' }}
-                                required={!isEditMode}
+                                // required={!isEditMode} // Validated in handleSubmit
                             />
                         </label>
                         <p className="file-upload-caption">
-                            Descargue y suba el PDF del registro de notas en el historial académico
+                            Descargue y suba el PDF del registro de notas.
                         </p>
                     </div>
                 </div>
@@ -159,7 +317,7 @@ const CrearLevantamientoForm = () => {
                     <button type="button" onClick={handleCancel} className="submit-button cancel-button">
                         Cancelar
                     </button>
-                    <button type="submit" className="submit-button">
+                    <button type="submit" className="submit-button" disabled={isLoadingUser || isLoadingCursos}>
                         {isEditMode ? 'Guardar Cambios' : 'Crear Solicitud'}
                     </button>
                 </div>

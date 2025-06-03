@@ -194,12 +194,18 @@ const Programacion = () => {
                     <h3>Levantamiento de Requisitos</h3>
                     <div className='progra-check'>
                         <span>Recepción de solicitudes</span>
-                        <input
-                            type="checkbox"
-                            className="progra-checkbox"
-                            checked={marcadoReq}
-                            onChange={(e) => setMarcadoReq(e.target.checked)}
-                        />
+                        <button
+                            className={`progra-save-btn`}
+                            onClick={() => setMarcadoReq(!marcadoReq)}
+                        >
+                            Activar Recepción
+                        </button>
+                        <button
+                            className={`progra-save-btn`}
+                            onClick={() => setMarcadoReq(!marcadoReq)}
+                        >
+                            Desactivar Recepción
+                        </button>
                     </div>
                     <div className='progra-periodo'>
                         <p>Periodo</p>
@@ -247,12 +253,19 @@ const Programacion = () => {
                     <h3>Inclusiones</h3>
                     <div className='progra-check'>
                         <span>Recepción de solicitudes</span>
-                        <input
-                            type="checkbox"
-                            className="progra-checkbox"
-                            checked={marcadoInc}
-                            onChange={(e) => setMarcadoInc(e.target.checked)}
-                        />
+                        
+                        <button
+                            className={`progra-save-btn`}
+                            onClick={() => setMarcadoReq(!marcadoReq)}
+                        >
+                            Activar Recepción
+                        </button>
+                        <button
+                            className={`progra-save-btn`}
+                            onClick={() => setMarcadoReq(!marcadoReq)}
+                        >
+                            Desactivar Recepción
+                        </button>
                     </div>
                     <div className='progra-periodo'>
                         <p>Periodo</p>

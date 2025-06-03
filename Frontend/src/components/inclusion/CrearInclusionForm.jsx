@@ -29,7 +29,6 @@ const CrearInclusionForm = () => {
     const [isLoadingCursos, setIsLoadingCursos] = useState(false);
     const [errorCursos, setErrorCursos] = useState(null);
 
-    // Fetch active courses
     useEffect(() => {
         const fetchCurrentUser = async () => {
             try {
@@ -46,7 +45,6 @@ const CrearInclusionForm = () => {
         };
         fetchCurrentUser();
     }, [API_URL]);
-
 
     useEffect(() => {
         const fetchActiveCursos = async () => {
@@ -76,16 +74,12 @@ const CrearInclusionForm = () => {
     }, [API_URL]);
 
     useEffect(() => {
-        // console.log("Creating or editing inclusion form, isEditMode:", anho);
-        // console.log(periodo)
         if (isEditMode && solicitudToEdit) {
-            // console.log("Editando solicitud:", solicitudToEdit);
             setCursoIncluir(solicitudToEdit.curso || ''); 
             setNecesitaLevantar(solicitudToEdit.necesitaLevantar || 'no');
             setRequisitoALevantar(solicitudToEdit.requisitoALevantar || '');
             setSituacionEspecial(solicitudToEdit.situacionEspecial || '');
             setFileName(solicitudToEdit.nombreArchivoHistorial || 'Archivo cargado previamente');
-            // Populate new fields if available in solicitudToEdit (adjust keys as needed)
             setPeriodo(solicitudToEdit.periodo || '');
             setAnho(solicitudToEdit.anho || new Date().getFullYear().toString());
             setGrupo(solicitudToEdit.grupo || '');
@@ -110,7 +104,6 @@ const CrearInclusionForm = () => {
     const handleSubmit = async (event) => {
         event.preventDefault();
         
-        // Initial form field validations
         if (!cursoIncluir || 
             (necesitaLevantar === 'si' && !requisitoALevantar) || 
             (!isEditMode && !historialFile) || // PDF is mandatory for new submissions
@@ -120,25 +113,19 @@ const CrearInclusionForm = () => {
             return;
         }
         
-        // For edit mode, ensure grupo is present (if your backend requires it for edits)
-        // This specific validation might depend on your backend's edit logic.
-        // The provided /inclusion/editar route doesn't show 'periodo' or 'anho' as editable.
         if (isEditMode && !grupo) { 
             alert("Por favor, especifique el grupo para modificar la solicitud.");
             return;
         }
-
-        // --- Validate Informe de Matrícula PDF for NEW inclusions ---
         if (!isEditMode && historialFile) {
-            if (!user || !user.carnet) {
+            if (currentUserCarnet === null) {
                 alert("No se pudo obtener el carnet del usuario para la validación del informe. Por favor, inicie sesión nuevamente.");
                 return;
             }
-            // Periodo and Anho are already checked above, but good to ensure they are set before use.
 
             const formData = new FormData();
             formData.append('informe', historialFile); // Backend expects the file under the key 'informe'
-            formData.append('carne', user.carnet);
+            formData.append('carne', currentUserCarnet);
             formData.append('periodo', periodo); // Send as string, backend can parse if needed
             formData.append('anho', anho);       // Send as string
 
