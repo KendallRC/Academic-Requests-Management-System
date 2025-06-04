@@ -191,14 +191,14 @@ const CrearInclusionForm = () => {
                 alert(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
             }
         } else { // Create mode (now proceeds after successful PDF validation)
-            if (!user || !user.carnet) { 
+            if (!currentUserCarnet) { 
                 // This check is technically redundant if the PDF validation block ran,
                 // but kept for safety in case the flow changes or PDF is not always required.
                 alert("No se pudo obtener el carnet del usuario. Por favor, inicie sesión nuevamente.");
                 return;
             }
             const payload = {
-                carne: user.carnet,
+                carne: currentUserCarnet,
                 periodo: parseInt(periodo), // Backend for /crear expects int
                 anho: parseInt(anho),       // Backend for /crear expects int
                 curso_matricular: cursoIncluir,

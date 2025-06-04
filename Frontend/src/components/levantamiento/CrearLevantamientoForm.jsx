@@ -135,7 +135,7 @@ const CrearLevantamientoForm = () => {
         // --- Validate Registro de Notas PDF for NEW levantamientos ---
         if (!isEditMode && historialFile) {
             const formData = new FormData();
-            formData.append('archivo', historialFile); // Backend expects 'archivo'
+            formData.append('registro_notas', historialFile); 
             formData.append('carne', currentUserCarnet);
 
             try {

@@ -11,8 +11,8 @@ import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
 const periodos = {
-    levantamiento: { id: 3, anho: '2024', periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' },
-    inclusion: { id: 4, anho: '2024',periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' }
+    levantamiento: { id: 3, anho: '2025', periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' },
+    inclusion: { id: 4, anho: '2025',periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' }
 };
 
 

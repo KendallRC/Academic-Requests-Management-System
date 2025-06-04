@@ -252,7 +252,7 @@ class InclusionesService():
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
 
-        solicitud = SolicitudesRepository.save_to_db(id_tipo, carne, id_estado, anho, periodo, situacion_especial)
+        solicitud = SolicitudesRepository.save_to_db(id_tipo, str(carne), id_estado, anho, periodo, "ff")
         
         if solicitud is None:
             return False, "No se pudo guardar la solicitud"

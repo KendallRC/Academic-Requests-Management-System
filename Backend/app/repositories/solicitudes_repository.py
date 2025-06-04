@@ -14,7 +14,8 @@ class SolicitudesRepository:
             estado=estado,
             anho=anho,
             periodo=periodo,
-            situacion_especial=situacion_especial
+            situacion_especial=situacion_especial,
+            retroalimentacion=""
         )
         
         try:
