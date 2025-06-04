@@ -136,7 +136,7 @@
     height: auto;
 }
 
-@media screen and (max-width: 900px) {
+@media (max-width: 1000px) {
     .login-page {
         flex-direction: column;
     }
@@ -165,5 +165,19 @@
         width: 120px;
         bottom: 2rem;
         right: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .login-form-container{
+        width: 280px;
+    }
+
+    .login-title {
+        font-size: 1.25rem;
+    }
+
+    .login-input, .login-button, .forgot-password  {
+        font-size: 14px;
     }
 }

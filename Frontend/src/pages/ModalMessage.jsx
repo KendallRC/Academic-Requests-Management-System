@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import './ModalMessage.css';
 import { IoCloseOutline } from "react-icons/io5";
-import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { es } from 'date-fns/locale';
+import Select from 'react-select';
+import { FaDownload } from "react-icons/fa";
 
 const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     if (!mensaje) return null;
@@ -59,6 +57,47 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     // Determine if levantamiento or inclusion periods are disabled
     const isLevantamientoDisabled = data?.levantamiento?.fin ? hasDatePassed(data.levantamiento.fin) : true;
     const isInclusionDisabled = data?.inclusion?.fin ? hasDatePassed(data.inclusion.fin) : true;
+
+    const [isDragging, setIsDragging] = useState(false);
+    const [previewData, setPreviewData] = useState([]);
+    const [showOverlay, setShowOverlay] = useState(false);
+
+    const handleDrop = (event) => {
+        event.preventDefault();
+        setIsDragging(false); // Desactiva el oscurecimiento
+        const file = event.dataTransfer.files[0];
+        if (file) {
+            handleFileUpload(file);
+        }
+    };
+
+    const handleDragOver = (event) => {
+        event.preventDefault();
+    };
+
+    const handleDragEnter = (event) => {
+        event.preventDefault();
+        setIsDragging(true); // Activa el oscurecimiento
+    };
+
+    const handleDragLeave = (event) => {
+        event.preventDefault();
+        const relatedTarget = event.relatedTarget || event.toElement;
+        if (!relatedTarget || !event.currentTarget.contains(relatedTarget)) {
+            setIsDragging(false); // Desactiva el oscurecimiento si el mouse sale del área
+        }
+    };
+
+
+    const handleFileUpload = async (file) => {
+        try {
+            const formData = new FormData();
+            formData.append('archivo', file); 
+
+        } catch (error) {
+            console.error("Error al enviar archivo:", error);
+        }
+    };
 
     return (
         <div className="modal-overlay">
@@ -163,6 +202,27 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                                     </>
                                 )}
                             </button>
+                        </div>
+                    )}
+                    {tipo === 5 && (
+                        <div className="modal-file">
+                            <label htmlFor="file-upload" className="anteproyecto-upload-button">
+                                <FaDownload /> Seleccionar archivo
+                                <input
+                                    id="file-upload"
+                                    type="file"
+                                    accept=".xlsx, .xls"
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                            handleFileUpload(file);
+                                            e.target.value = ''; // Reset the file input value
+                                        }
+                                    }}
+                                    style={{ display: 'none' }}
+                                />
+                            </label>
+                            <p className="anteproyecto-upload-text">Arrastre y suelte el archivo con la información de los estudiantes que desea agregar o eliminar</p>
                         </div>
                     )}
                 </div>
