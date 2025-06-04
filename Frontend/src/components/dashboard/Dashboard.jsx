@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useContext, useState } from 'react';
 import axios from 'axios';
 import './dashboard.css';
-import { Pie } from 'react-chartjs-2';
+import { Pie, Bar } from 'react-chartjs-2';
 import 'chart.js/auto';
 import { AuthContext } from '../../contexts/authcontext/Index';
 
@@ -19,6 +19,14 @@ const Dashboard = () => {
     const [porcentajeSolicitudes, setPorcentajeSolicitudes] = useState({
         pendientes: 100,
         revisadas: 0,
+    });
+    const [inclusionesPorCurso, setInclusionesPorCurso] = useState({
+        labels: [],
+        cantidades: [],
+    });
+    const [levantamientosPorCurso, setLevantamientosPorCurso] = useState({
+        labels: [],
+        cantidades: [],
     });
 
     const dataDistribucion = {
@@ -43,16 +51,30 @@ const Dashboard = () => {
             ],
     };
 
-    const dataReviewed = {
-        labels: ['Pendientes', 'Revisados'],
+    const dataBarrasInclusiones = {
+        labels: inclusionesPorCurso.labels,
         datasets: [
-            {
-                data: [40, 60],
-                backgroundColor: ['#d9534f', '#337ab7'],
-                hoverBackgroundColor: ['#c9302c', '#286090'],
-            },
+        {
+            label: 'Inclusiones por curso',
+            data: inclusionesPorCurso.cantidades,
+            backgroundColor: '#337ab7',
+            hoverBackgroundColor:'#286090',
+        },
         ],
     };
+
+    const dataBarrasLevantamientos = {
+        labels: levantamientosPorCurso.labels,
+        datasets: [
+        {
+            label: 'Levantamientos por curso',
+            data: levantamientosPorCurso.cantidades,
+            backgroundColor: '#337ab7',
+            hoverBackgroundColor:'#286090',
+        },
+        ],
+    };
+
 
     const dataRequirements = {
         labels: ['Pendientes de levantamiento', 'Aprobadas', 'NA'],
@@ -69,6 +91,21 @@ const Dashboard = () => {
     const chartRefs = {
         chartReviewed: useRef(null),
         chartRequirements: useRef(null),
+    };
+
+    const opcionesBarras = {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                stepSize: 1,
+                callback: function(value) {
+                    return Number.isInteger(value) ? value : null;
+                }
+                }
+            }
+        }
     };
 
     // Redibujar los gráficos cuando la ventana cambie de tamaño
@@ -95,6 +132,19 @@ const Dashboard = () => {
                         ...prev,
                         revisadas: result.porcentaje_revisadas
                     }));
+
+                    const inclusiones = result.inclusiones_por_curso || [];
+                    const levantamientos = result.levantamientos_por_curso || [];
+
+                    setInclusionesPorCurso({
+                        labels: inclusiones.map(item => item.curso),
+                        cantidades: inclusiones.map(item => item.cantidad),
+                    });
+
+                    setLevantamientosPorCurso({
+                        labels: levantamientos.map(item => item.curso),
+                        cantidades: levantamientos.map(item => item.cantidad),
+                    });
 
                 } else {
                     response = await axios.get(`${API_URL}/estadisticas/profesora`);
@@ -139,9 +189,15 @@ const Dashboard = () => {
                         <h3>Porcentaje de solicitudes revisadas</h3>
                         <Pie className="chart-canvas" data={dataPercentage} />
                     </div>
+                </div>
+                <div className="dashboard-charts">
                     <div className="dashboard-chart">
-                        <h3>Anteproyectos que requieren de algún levantamiento de requisitos</h3>
-                        <Pie ref={chartRefs.chartRequirements} className="chart-canvas" data={dataRequirements} />
+                        <h3>Solicitudes de inclusiones por curso</h3>
+                        <Bar className="chart-canvas" options={opcionesBarras} data={dataBarrasInclusiones} />
+                    </div>
+                    <div className="dashboard-chart">
+                        <h3>Solicitudes de levantamientos por curso</h3>
+                        <Bar className="chart-canvas" options={opcionesBarras} data={dataBarrasLevantamientos} />
                     </div>
                 </div>
             </div>
