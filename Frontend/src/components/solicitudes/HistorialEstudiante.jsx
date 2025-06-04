@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useContext } from 'react'; // Added useContext
 import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom'; // Import useNavigate and useLocation
-import './Historial.css';
+import './HistorialEstudiante.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 
 import { IoMdAdd } from "react-icons/io";
@@ -11,8 +11,8 @@ import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
 const periodos = {
-    levantamiento: { id: 3, anho: '2024', periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' },
-    inclusion: { id: 4, anho: '2024',periodo: 'Semestre II', fin: '2025-12-31', inicio: '2024-07-01' }
+    levantamiento: { id: 3, anho: '2025', periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' },
+    inclusion: { id: 4, anho: '2025',periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' }
 };
 
 
@@ -205,11 +205,11 @@ const HistorialEstudiante = () => {
 
     return (
         <div className="historial-container">
-            <div className="historial-header">
-                <h1 className="historial-title">Solicitudes</h1>
-                <div className="historial-header-icons">
-                    <IoMdAdd  className="historial-icon" onClick={handleAddClick} />
-                    <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
+            <div className="historial-estudiante-header">
+                <h1 className="historial-estudiante-title">Solicitudes</h1>
+                <div className="historial-estudiante-header-icons">
+                    <IoMdAdd  className="historial-estudiante-icon" onClick={handleAddClick} />
+                    <PiTrashSimpleBold className="historial-estudiante-icon" onClick={handleTrashClick} />
                 </div>
             </div>
             <div className="search-container">

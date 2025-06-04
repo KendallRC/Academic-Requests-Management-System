@@ -138,7 +138,8 @@ class UserRepository:
     def get_carne_asistente():
         
         rol = RolRepository.get_filter_by_name("Asistente")
-        return Usuario.query.filter_by(rol=rol, activo=True).first().carne
+        usuario = Usuario.query.filter_by(rol=rol.id if rol else None, activo=True).first()
+        return usuario.carne if usuario else None
     
     @staticmethod
     def set_password(email, password):

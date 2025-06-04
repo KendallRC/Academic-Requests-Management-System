@@ -56,16 +56,32 @@ const Perfil = () => {
         fetchData();
         }, []);
 
+    const hayCambios = () => {
+        return (
+            nombre !== datosOriginales.nombre ||
+            apellidos !== datosOriginales.apellidos ||
+            contraseña !== '' ||
+            confirmarContraseña !== ''
+        );
+    };
+
     const save = async () => {
-        setModalTipo(2);
-        setModalMensaje('¿Está seguro de que desea continuar con la modificación?');
+        if (hayCambios()){
+            if (nombre=='' || apellidos==''){
+                setModalTipo(1);
+                setModalMensaje('Los campos de nombre y apellidos no pueden estar vacíos.');
+            } else {
+                setModalTipo(2);
+                setModalMensaje('¿Está seguro de que desea continuar con la modificación?');
+            }
+        } else {
+            setModalTipo(1);
+            setModalMensaje('No hay cambios que guardar.');
+        }
     };
 
     const handleSave = async () => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
-
             const response = await axios.get(`${API_URL}/usuarios/update_perfil`, {
                 params: {
                     nombre: nombre,
@@ -76,27 +92,22 @@ const Perfil = () => {
             });
 
             setIsEditing(false);
+            setDatosOriginales({
+                nombre,
+                apellidos,
+                carnet,
+                correo
+            });
+            setContraseña('');
+            setConfirmarContraseña('');
             setModalTipo(1);
             setModalMensaje('Cambios guardados exitosamente.');
 
-            // Si no:
-            //setModalTipo('error');
-            //setModalMensaje('Ocurrió un error al guardar los cambios, por favor intente de nuevo.');
-
         } catch (err) {
-            const mensaje = err.response?.data?.mensaje || 'Error al actualizar el perfil.';
+            const mensaje = err.response?.data?.message || 'Error al actualizar el perfil.';
             setModalTipo(1);
             setModalMensaje(mensaje);
         }
-    };
-
-    const hayCambios = () => {
-        return (
-            nombre !== datosOriginales.nombre ||
-            apellidos !== datosOriginales.apellidos ||
-            contraseña !== '' ||
-            confirmarContraseña !== ''
-        );
     };
 
     const confirmAction = async () => {

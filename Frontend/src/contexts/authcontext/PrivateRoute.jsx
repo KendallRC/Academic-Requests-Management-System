@@ -10,9 +10,9 @@ const PrivateRoute = ({ children, allowedRoles }) => {
   if (!role) return <Navigate to="/login" replace />
 
 
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    return <Navigate to="/login" replace /> // O mostrar un "No autorizado"
-  }
+  //if (allowedRoles && !allowedRoles.includes(role)) {
+  //  return <Navigate to="/login" replace /> // O mostrar un "No autorizado"
+  //}
 
   return children
 }

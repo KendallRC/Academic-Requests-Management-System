@@ -181,7 +181,7 @@ class LevantamientosService:
             cursos = registro["cursos"]
             
             # Se verifica si el carnÃ© del estudiante existe en el registro
-            if(carne == carne_estudiante): 
+            if(carne == str(carne_estudiante)): 
                 for curso in cursos:
                     # Se guardan los cursos del estudiante en la base
                     if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
