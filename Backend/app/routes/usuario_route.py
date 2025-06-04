@@ -89,26 +89,16 @@ def obtener_usuarios():
     return jsonify(UsuariosService.get_all()), 200
 
 # Ruta para obtener todos los usuarios.
-@usuario_bp.route('/update_perfil', methods=['PUT'])
+@usuario_bp.route('/update_perfil', methods=['GET'])
 @role_required('Estudiante')
 def update_estudiante():
     
     verify_jwt_in_request(locations=["cookies"])
-    
-    print(get_jwt_identity()) # Gets the 'carne' stored in the JWT)
-  
-    current_user_carne = get_jwt_identity() # Gets the 'carne' stored in the JWT
-    
-    data = request.json
-    
-    nombre = data["nombre"]
-    apellido = data["apellido"]
-    password = data["password"]
-    
-    
-    
-    current_user_carne = "jsjs"
-    print(current_user_carne)
+    current_user_carne = get_jwt_identity()
+
+    nombre = request.args.get('nombre')
+    apellido = request.args.get('apellido')
+    password = request.args.get('password')
     
     result, response = UsuariosService.update_nombre_apellido_password(current_user_carne, nombre, apellido, password)
    
@@ -122,29 +112,14 @@ def update_estudiante():
 @role_required('Estudiante')
 def get_current_user_profile():
     verify_jwt_in_request(locations=["cookies"])
-    """
-    Get the profile information of the currently authenticated user.
-    The user's 'carne' is extracted from the JWT identity.
-    """
+   
     current_user_carne = get_jwt_identity() # Gets the 'carne' stored in the JWT
     user = UserRepository.get_user_by_carne(current_user_carne)
 
     if not user:
         return jsonify({"error": "User not found or not active"}), 404
 
-    # Using UsuarioDTO to structure the response
-    # If UsuarioDTO expects a model instance, this is fine.
-    # Otherwise, you might manually create a dict.
     user_data = UsuarioDTO.to_dict(user) # Assuming UsuarioDTO.to_dict can take a user model instance
-    
-    # Alternatively, construct the dictionary manually if UsuarioDTO is not suitable here:
-    # user_data = {
-    #     "carne": user.carne,
-    #     "nombre": user.nombre,
-    #     "apellido": user.apellido,
-    #     "email": user.email,
-    #     "rol": user.rol_rel.descripcion if user.rol_rel else None,
-    #     # Add any other fields you want to return about the user
-    # }
+   
     return jsonify(user_data), 200
 

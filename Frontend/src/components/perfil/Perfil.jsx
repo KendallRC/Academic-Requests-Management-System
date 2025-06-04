@@ -47,29 +47,18 @@ const Perfil = () => {
         setModalMensaje('¿Está seguro de que desea continuar con la modificación?');
     };
 
-    function getCookie(name) {
-        const value = `; ${document.cookie}`;
-        const parts = value.split(`; ${name}=`);
-        if (parts.length === 2) return parts.pop().split(';').shift();
-    }
-
-
     const handleSave = async () => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
 
-            const csrfToken = getCookie('csrf_access_token'); // nombre por defecto
-
-            const response = await axios.put(`${API_URL}/usuarios/update_perfil`, {
-                nombre: nombre,
-                apellido: apellidos,
-                password: contraseña
-            }, {
-                withCredentials: true,
-                headers: {
-                    "X-CSRF-TOKEN": csrfToken
-                }
+            const response = await axios.get(`${API_URL}/usuarios/update_perfil`, {
+                params: {
+                    nombre: nombre,
+                    apellido: apellidos,
+                    password: contraseña
+                },
+                withCredentials: true
             });
 
             setIsEditing(false);
