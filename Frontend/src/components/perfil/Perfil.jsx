@@ -61,11 +61,20 @@ const Perfil = () => {
         setModalMensaje('¿Está seguro de que desea continuar con la modificación?');
     };
 
-
     const handleSave = async () => {
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
+
+            const response = await axios.get(`${API_URL}/usuarios/update_perfil`, {
+                params: {
+                    nombre: nombre,
+                    apellido: apellidos,
+                    password: contraseña
+                },
+                withCredentials: true
+            });
+
             setIsEditing(false);
             setModalTipo(1);
             setModalMensaje('Cambios guardados exitosamente.');
@@ -75,8 +84,9 @@ const Perfil = () => {
             //setModalMensaje('Ocurrió un error al guardar los cambios, por favor intente de nuevo.');
 
         } catch (err) {
+            const mensaje = err.response?.data?.mensaje || 'Error al actualizar el perfil.';
             setModalTipo(1);
-            setModalMensaje('Error al guardar los cambios.');
+            setModalMensaje(mensaje);
         }
     };
 

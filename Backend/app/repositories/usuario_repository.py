@@ -38,6 +38,8 @@ class UserRepository:
         for data in lista_datos:
             usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
             if usuario_existente:
+                usuario_existente.activo = not usuario_existente.activo
+                db.session.commit()
                 # Si el carne ya existe, omitir este usuario
                 usuarios_omitidos.append({
                     'carne': data['carne'],
@@ -97,14 +99,10 @@ class UserRepository:
         if not usuario:
             return None
 
-        print (datos_actualizados.get('rol'))
-
         usuario.nombre = datos_actualizados.get('nombre', usuario.nombre)
         usuario.apellido = datos_actualizados.get('apellido', usuario.apellido)
         usuario.email = datos_actualizados.get('email', usuario.email)
         usuario.rol = datos_actualizados.get('rol', usuario.rol)
-
-        print (usuario.rol)
 
         db.session.commit()
         return usuario
@@ -144,6 +142,25 @@ class UserRepository:
             db.session.commit()
             return True
         return False
+    
+    
+    def update_nombre_apellido_password(carne, nombre, apellido, password):
+        
+        usuario = UserRepository.get_user_by_carne(carne)
+
+        if usuario:
+            usuario.nombre = nombre
+            usuario.apellido = apellido
+            usuario.set_password(password)
+            
+            db.session.commit()
+            
+            return True
+        
+        return False
+        
+        
+    
             
     
 class RolRepository:
