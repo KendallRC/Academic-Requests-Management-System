@@ -178,13 +178,27 @@
     margin-right: 25px;
 }
 
+.modal-body{
+    position: relative;
+}
+
+.drag-overlay {
+    background-color: var(--azulTEC) !important;
+}
+
+.overlay-text{
+    font-weight: 600;
+    font-size: 16px;
+}
+
+
 @media (max-width: 768px) {
     .modal-contenido {
         padding: 1.5rem;
         width: 200px;
     }
 
-    .modal-titulo, .modal-input, .modal-texto, .anteproyecto-upload-button{
+    .modal-titulo, .modal-input, .modal-texto, .anteproyecto-upload-button, .overlay-text{
         font-size: 12px !important;
     }
 

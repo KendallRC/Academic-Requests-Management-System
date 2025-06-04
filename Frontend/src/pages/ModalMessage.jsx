@@ -100,7 +100,12 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     };
 
     return (
-        <div className="modal-overlay">
+        <div className={`modal-overlay ${isDragging ? 'dragging' : ''}`}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+        >
             <div className={`modal-contenido ${tipo}`}>
                 <div className="modal-header">
                     <p className="modal-titulo">{mensaje}</p>
@@ -225,6 +230,11 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                             <p className="anteproyecto-upload-text">Arrastre y suelte el archivo con la información de los estudiantes que desea agregar o eliminar</p>
                         </div>
                     )}
+                    {isDragging && (
+                    <div className="drag-overlay">
+                        <p className="overlay-text">Suelte su archivo aquí</p>
+                    </div>
+                )}
                 </div>
             </div>
         </div>
