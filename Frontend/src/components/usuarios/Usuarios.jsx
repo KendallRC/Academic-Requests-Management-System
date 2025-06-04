@@ -22,7 +22,7 @@ const Usuarios = () => {
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
-            const response = await axios.get(`${API_URL}/usuarios`);
+            const response = await axios.get(`${API_URL}/usuarios/`);
             const result = response.data;
             // Mapeo de roles
             const roles = {
@@ -103,7 +103,7 @@ const Usuarios = () => {
 
             // Enviar peticiones DELETE al backend por cada usuario
             
-            await axios.delete(`${API_URL}/usuarios`, {
+            await axios.delete(`${API_URL}/usuarios/`, {
                 data: {
                     carne_usuarios: selectedData
                 },
