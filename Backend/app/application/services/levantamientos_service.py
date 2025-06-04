@@ -8,7 +8,7 @@ from repositories.curso_repository import CursoRepository
 from repositories.anteproyectos_repository import AnteproyectosRepository
 from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
 from application.services.notificaciones_service import NotificacionesService
-
+import re
 class LevantamientosService:
  
     @staticmethod
@@ -56,19 +56,10 @@ class LevantamientosService:
 
     # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
     @staticmethod
-    def aprobar_solicitud(carne, curso_matricular, curso_levantar):
+    def aprobar_solicitud(id):
         
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
-        
-        anho = recepcion_solicitudes.anho
-        periodo = recepcion_solicitudes.periodo
-        
-        solicitud = (SolicitudesRepository.
-            get_solicitud_filter_by_carne_periodo_anho_levantar_matricular(curso_matricular, 
-                                                                           curso_levantar, 
-                                                                   anho, periodo, carne)
-        )
-        
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id)
+
         result = LevantamientosService._save_solicitud("Aprobada", solicitud, "Solicitud Aprobada")
         
         if result is False:
@@ -78,18 +69,9 @@ class LevantamientosService:
     
     # Funcion que aprueba las solicitudes de levantamiento que son aceptadas manualmente por la asistente
     @staticmethod
-    def rechazar_solicitud(carne, curso_matricular, curso_levantar, retroalimentacion):
+    def rechazar_solicitud(id, retroalimentacion):
         
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
-        
-        anho = recepcion_solicitudes.anho
-        periodo = recepcion_solicitudes.periodo
-        
-        solicitud = (SolicitudesRepository.
-            get_solicitud_filter_by_carne_periodo_anho_levantar_matricular(curso_matricular, 
-                                                                           curso_levantar, 
-                                                                   anho, periodo, carne)
-        )
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id)
         
         result = LevantamientosService._save_solicitud("Rechazada", solicitud, retroalimentacion + "\n")
         

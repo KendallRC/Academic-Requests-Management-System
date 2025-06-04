@@ -11,8 +11,11 @@ class SolicitudInclusionDTO:
         self.cupos = solicitud.grupo.cupos
         self.situacion_especial = solicitud.solicitud_data.situacion_especial
         self.retroalimentacion = solicitud.solicitud_data.retroalimentacion
-     
+        self.periodo = solicitud.solicitud_data.periodo
+        self.anho = solicitud.solicitud_data.anho
+
     def to_dict(self):
+     
         return {
             'id': self.id,
             'estado': self.estado,
@@ -23,6 +26,8 @@ class SolicitudInclusionDTO:
             'numero_grupo': self.numero_grupo,
             'cupos': self.cupos,
             'situacion_especial': self.situacion_especial,
-            'retroalimentacion': self.retroalimentacion
+            'retroalimentacion': self.retroalimentacion,
+            'periodo': self.periodo,
+            'anho': self.anho
         }
         

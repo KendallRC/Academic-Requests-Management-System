@@ -73,7 +73,6 @@ CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     estado BOOLEAN NOT NULL,
-    tipo INT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1
 );
 
@@ -93,7 +92,7 @@ CREATE TABLE cursos_levantamiento (
 );
 
 CREATE TABLE solicitudes_levantamiento (
-    solicitud INT,
+    solicitud INT PRIMARY KEY,
     curso_matricular VARCHAR(255) NOT NULL,
     curso_levantar VARCHAR(255) NOT NULL,
     estado INT NOT NULL NOT NULL,
@@ -200,14 +199,14 @@ USE PIS;
 
 -- Roles
 INSERT INTO roles (descripcion) VALUES 
-('Administrador'),
+('Asistente'),
 ('Estudiante');
 
 -- Usuarios
 INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
-('20220', 'Ana', 'P�rez', 'kenrodriguez@estudi', '1234', 2),
-('20220002', 'Luis', 'G�mez', 'luis.gomez@example.com', 'abcd', 2),
-('admin1', 'Carlos', 'Ram�rez', 'carlos.ramirez@example.com', 'adminpass', 1);
+('20220', 'Ana', 'Pérez', 'ana.perez@example.com', '1234', 2),
+('20220002', 'Luis', 'Gómez', 'luis.gomez@example.com', 'abcd', 2),
+('admin1', 'Carlos', 'Ramírez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
 -- Estado de solicitudes
 INSERT INTO estado_solicitudes (nombre) VALUES 
@@ -220,19 +219,21 @@ INSERT INTO tipo_solicitudes (nombre) VALUES
 ('Levantamiento'),
 ('Inclusion');
 
-INSERT INTO periodos (id, nombre)
-VALUES 
-  (0, 'Verano'),
-  (1, 'Semestre I'),
-  (2, 'Semestre II');
+-- Periodos
+INSERT INTO periodos (id, nombre) VALUES 
+(0, 'Verano'),
+(1, 'Semestre I'),
+(2, 'Semestre II');
 
+-- Recepción solicitudes levantamiento
 INSERT INTO recepcion_solicitudes_levantamiento(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
-(1,2022, NULL, NULL, FALSE),
-(2, 2022, NULL, NULL, FALSE);
+(1, 2022, '2022-01-10 00:00:00', '2022-01-20 23:59:59', TRUE),
+(2, 2022, '2022-07-01 00:00:00', '2022-07-10 23:59:59', TRUE);
 
+-- Recepción solicitudes inclusión
 INSERT INTO recepcion_solicitudes_inclusion(periodo, anho, fecha_inicial, fecha_final, estado) VALUES
-(1,2022, NULL, NULL, FALSE),
-(2, 2022, NULL, NULL, FALSE);
+(1, 2022, '2022-01-15 00:00:00', '2022-01-25 23:59:59', TRUE),
+(2, 2022, '2022-07-05 00:00:00', '2022-07-15 23:59:59', TRUE);
 
 -- Cursos
 INSERT INTO cursos (codigo, nombre, estado) VALUES 
@@ -257,74 +258,83 @@ INSERT INTO grupos (codigo_curso, numero, cupos) VALUES
 ('IC2101', 1, 25),
 ('IC2001', 1, 20),
 ('IC2101', 4, 0),
-('IC000', 1, 10); 
+('IC000', 1, 10);
 
--- Solicitudes
-INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho ,periodo, retroalimentacion) VALUES 
-(2, 1, '20220002',2022,2, ""),
-(2, 1, '20220002', 2022,2, ""),
-(2, 1, '20220002', 2022,2, ""),
-(1, 1, '20220002', 2022,1, "");
+-- Horarios
+INSERT INTO horarios (dia, hora_entrada, hora_salida) VALUES 
+('Lunes', '08:00:00', '10:00:00'),
+('Martes', '10:30:00', '12:30:00'),
+('Miércoles', '14:00:00', '16:00:00'),
+('Jueves', '09:30:00', '11:20:00'),
+('Viernes', '13:00:00', '15:00:00');
 
--- Solicitudes levantamiento
-INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
-(1, 'IC3101', 'IC3101', 1),
-(2, 'IC3101', 'IC3101', 1),
-(3, 'IC2101', 'IC3101', 1),
-(4, 'IC2101', 'IC3101', 1);
+-- Horarios grupos
+INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario) VALUES 
+('IC3101', 1, 1),
+('IC3101', 1, 3),
+('IC2101', 1, 2),
+('IC2001', 1, 4),
+('IC000', 1, 5);
 
--- Solicitudes inclusi�n,
+-- Inserción de solicitudes
+-- Solicitudes (tipo: 1=Levantamiento, 2=Inclusion)
+INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho, periodo, situacion_especial, retroalimentacion) VALUES 
+(1, 1, '20220', 2022, 1, '', ''),    -- id 1, Inclusion
+(2, 1, '20220002', 2022, 2, '', ''), -- id 2, Inclusion
+(2, 1, '20220002', 2022, 2, '', ''), -- id 3, Inclusion
+(1, 1, '20220002', 2022, 1, '', ''), -- id 4, Levantamiento
+(1, 1, '20220', 2022, 1, '', '');    -- id 5, Levantamiento
+
+-- Solicitudes Inclusion
 INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
-(1, 'IC3101', 1, True),
-(2, 'IC000', 1, False),
-(3, 'IC2101', 1, True);
+(8, 'IC3101', 1, TRUE),
+(2, 'IC000', 1, FALSE),
+(3, 'IC2101', 1, TRUE);
 
--- Estado de anteproyectos
+-- Solicitudes Levantamiento
+INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
+(11, 'IC3101', 'IC3101', 1),
+(12, 'IC3101', 'IC3101', 1),
+(13, 'IC3101', 'IC3101', 1),
+(14, 'IC3101', 'IC3101', 1),
+(3, 'IC2101', 'IC3101', 1);
+
+
+
+-- Estado anteproyectos
 INSERT INTO estado_anteproyectos (descripcion) VALUES 
-('En revisi�n'),
+('En revisión'),
 ('Aprobado'),
 ('Rechazado');
 
 -- Anteproyectos
 INSERT INTO anteproyectos (carne, estado, empresa, contexto) VALUES 
-('20220002', 1, "Microsoft", "Proyecto de Prueba"),
-('20220', 3, "Amazon", "Proyecto de Prueba");
+('admin1', 2, 'Microsoft', 'Proyecto de Prueba'),
+('20220002', 1, 'Google', 'Proyecto de investigación'),
+('20220', 3, 'Amazon', 'Proyecto final de curso');
 
-INSERT INTO horarios (dia, hora_entrada, hora_salida)
-VALUES 
-	('Jueves', '09:30:00', '11:20:00'),
-	('Martes', '01:00:00', '02:50:00'),
-    ('Lunes', '08:00:00', '10:00:00'),
-    ('Martes', '10:30:00', '12:30:00'),
-    ('Miércoles', '14:00:00', '16:00:00'),
-    ('Miércoles', '01:00:00', '02:50:00');
-    
-    
+-- Informe matrícula estudiante
+INSERT INTO informe_matricula_estudiante (estudiante, periodo, anho) VALUES
+('20220', 1, 2025),
+('20220002', 2, 2025);
 
+-- Horarios estudiante
+INSERT INTO horarios_estudiante (id_informe, id_horario) VALUES
+(1, 1),
+(1, 2),
+(2, 3);
 
-INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario)
-VALUES 
-	('IC3101', 1, 3),
-	('IC3101', 1, 5),  -- BD301, grupo 1, horario 1
-	('IC3101', 1, 4),  -- BD301, grupo 1, horario 1
-	('IC2101', 1, 2),  -- BD301, grupo 1, horario 1
-    ('IC3101', 1, 2),  -- BD301, grupo 1, horario 1
-    ('IC2001', 1, 2), -- INF101, grupo 1, horario 2
-    ('IC2001', 1, 3); -- MAT201, grupo 1, horario 3
+-- Registro cursos estudiante
+INSERT INTO registro_cursos_estudiante (estudiante, curso, nota, estado) VALUES
+('20220', 'IC2101', 85.5, 'CUR'),
+('20220', 'IC3101', 90.0, 'CUR'),
+('20220002', 'IC2101', 78.0, 'EC'),
+('20220002', 'IC2001', 88.0, 'CUR'),
+('admin1', 'IC3101', 95.0, 'CUR');
 
-
-INSERT INTO informe_matricula_estudiante (
-    estudiante, periodo, anho
-) VALUES (
-    '20220', 1, 2025
-);
-
-INSERT INTO horarios_estudiante (
-    id_informe, id_horario
-) VALUES 
-	(1, 2),
-    (1, 1)
-;
-
-
-
+-- Notificaciones
+INSERT INTO notificaciones (usuario, texto, fecha, hora, activa) VALUES
+('20220', 'Recuerda entregar el anteproyecto el próximo viernes', '2025-06-01', '10:00:00', TRUE),
+('20220002', 'Tu solicitud de inclusión fue aprobada', '2025-05-28', '14:30:00', TRUE),
+('admin1', 'Se ha generado un nuevo reporte de matrículas', '2025-06-02', '08:15:00', FALSE),
+('20220', 'Recordatorio: Fecha límite para levantamientos', '2025-06-05', '09:00:00', TRUE);

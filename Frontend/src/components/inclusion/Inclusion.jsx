@@ -39,6 +39,8 @@ const Inclusion = () => {
                 situacion_especial: s.situacion_especial,
                 cupos: s.cupos,
                 numero_grupo: s.numero_grupo,
+                periodo: s.periodo,
+                anho: s.anho,
                 sede: "Cartago"
             }));
 
@@ -115,8 +117,7 @@ const Inclusion = () => {
 
     const handleSaveChanges = () => {
         // "Saving" means the current 'solicitudes' state is now the new baseline.
-        // In a real app, you would make an API call here to persist changes.
-        console.log("Changes saved:", solicitudes);
+        // In a real app, you would make an API call here to persist changes
         setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
         setStateChanged(false); // No more unsaved changes
     };
@@ -169,20 +170,6 @@ const Inclusion = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                <select  
-                    className='periodo-select'
-                    onChange={(e) => {
-                        // TODO : Implement filtering by period
-                    }}
-                    selected={"Todas"}
-                >
-                    <option value="Todas" >Periodo</option>
-                    {periodos.map((periodo) => (
-                        <option key={periodo.id} value={periodo.tipo}>
-                            {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
-                        </option>
-                    ))}
-                </select>
                 </div>
 
                 <Tabla

@@ -13,6 +13,7 @@ from application.dtos.horario_dto import HorarioDTO
 from application.services.levantamientos_service import LevantamientosService
 
 from application.services.notificaciones_service import NotificacionesService
+import re
 
 class InclusionesService():
 
@@ -81,28 +82,18 @@ class InclusionesService():
     
     # Funcion que aprueba las solicitudes de inclusion que son aceptadas manualmente por la asistente
     @staticmethod
-    def aprobar_solicitud(carne, curso_matricular, numero_grupo):
+    def aprobar_solicitud(id):
         
-        grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
-        
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id)
+    
+        grupo = solicitud.inclusiones[0].grupo
         if grupo:
-            
             if grupo.cupos == 0:
-                return False, "El grupo ya estÃ¡ lleno, no puede aceptarse la inclusion"
+                return False, "El grupo ya está¡ lleno, no puede aceptarse la inclusion"
         
         else:
             return False, "El grupo no existe"
-        
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
-        
-        anho = recepcion_solicitudes.anho
-        periodo = recepcion_solicitudes.periodo
-        
-        solicitud = (SolicitudesRepository.
-            get_solicitud_filter_by_carne_periodo_anho_curso_grupo(curso_matricular, grupo.numero, 
-                                                                   anho, periodo, carne)
-        )
-        
+     
         if solicitud.estado_rel.nombre == "Aprobada":
             return True, "Solicitud aceptada"
             
@@ -121,23 +112,16 @@ class InclusionesService():
     
     # Funcion que rechaza las solicitudes de inclusion que son rechazadas manualmente por la asistente
     @staticmethod
-    def rechazar_solicitud(carne, curso_matricular, numero_grupo, retroalimentacion):
+    def rechazar_solicitud(id, retroalimentacion):
         
-        grupo = GruposRepository.get_grupo(curso_matricular, numero_grupo)
+        solicitud = SolicitudesRepository.get_solicitud_filter_by_id(id)
+        
+        grupo = solicitud.inclusiones[0].grupo
         
         if grupo is None:
             return False, "El grupo no existe"
           
-        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_lastest()        
-        
-        anho = recepcion_solicitudes.anho
-        periodo = recepcion_solicitudes.periodo
-       
-        solicitud = (SolicitudesRepository.
-            get_solicitud_filter_by_carne_periodo_anho_curso_grupo(curso_matricular, grupo.numero, 
-                                                                   anho, periodo, carne)
-        )
-        
+      
         result = InclusionesService._save_solicitud(solicitud.id, 
                                       "Rechazada", retroalimentacion + "\n")
         
