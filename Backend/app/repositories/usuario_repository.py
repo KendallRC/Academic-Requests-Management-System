@@ -10,6 +10,13 @@ class UserRepository:
     @staticmethod
     def crear_usuario(data):
         
+        usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
+        
+        if usuario_existente:
+            usuario_existente.activo = True
+            db.session.commit()
+            return True, usuario_existente
+        
         nuevo = Usuario(
             nombre=data['nombre'],
             apellido=data['apellido'],

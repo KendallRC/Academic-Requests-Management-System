@@ -90,7 +90,7 @@ def obtener_usuarios():
 
 # Ruta para obtener todos los usuarios.
 @usuario_bp.route('/update_perfil', methods=['GET'])
-@role_required('Estudiante')
+@role_required('Estudiante', 'Asistente', 'Profesora')
 def update_estudiante():
     
     verify_jwt_in_request(locations=["cookies"])
