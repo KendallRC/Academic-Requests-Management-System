@@ -4,8 +4,12 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from 'react-router-dom';
 import { IoIosArrowBack } from "react-icons/io";
 import './ResetPasswordPage.css';
+import ModalMessage from  '../pages/ModalMessage';
 
 const ResetPasswordPage = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+    const navigate = useNavigate();
+
     const [email, setEmail] = useState('');
     const [lastPassword, setLastPassword] = useState('');
     const [showLastPassword, setShowLastPassword] = useState(false);
@@ -18,14 +22,47 @@ const ResetPasswordPage = () => {
 
     const [message, setMessage] = useState('');
 
-    const doSendPasswordResetEmail = async (email) => {}// TODO
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+
+    const doPasswordChange = async (email, old_password, new_password) => {
+        try {
+            const response = await fetch(`${API_URL}/login/restablecer_contraseña`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'include',
+                body: JSON.stringify({
+                    email: email,
+                    new_password: new_password,
+                    old_password: old_password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                const message = data?.Mensaje || 'Error intentando resetear contraseña temporal';
+                setMessage(`${message}, por favor intente de nuevo.`);
+                throw new Error(message);
+            }
+
+            setModalTipo(1);
+            setModalMensaje (`Se ha cambiado la contraseña correctamente para ${email}.`);
+        } catch (error) {
+            setMessage(error.message + ', por favor intente de nuevo.');
+            throw error;
+        }
+
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (email) {
-            doSendPasswordResetEmail(email);
+        if (email && lastPassword && password && confirmPassword) {
+            if (password == confirmPassword)
+                doPasswordChange(email, lastPassword, password);
+            else
+                setMessage(`Las contraseñas deben coincidir.`);
         }
-        setMessage(`Se ha enviado un link para el restablecimiento de contraseña a la dirección ${email}. Por favor, revisa tu bandeja de entrada.`);
     };
 
     return (
@@ -128,6 +165,14 @@ const ResetPasswordPage = () => {
                     {message}
                 </p>
             )}
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                    navigate('/login');
+                }}
+            />
         </div>
     </div>
     );

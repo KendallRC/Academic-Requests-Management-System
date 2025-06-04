@@ -108,7 +108,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
         >
             <div className={`modal-contenido ${tipo}`}>
                 <div className="modal-header">
-                    <p className="modal-titulo">{mensaje}</p>
+                    <p className="modal-titulo" style={{ whiteSpace: 'pre-line' }}>{mensaje}</p>
                     <IoCloseOutline className="modal-close-icon" onClick={onClose} />
                 </div>
                 <div className="modal-body">
