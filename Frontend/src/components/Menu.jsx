@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
 import './Menu.css';
+import { AuthContext } from '../contexts/authcontext/Index';
 
 const Menu = ({ isOpen, onClose }) => {
+    const { role } = useContext(AuthContext);
     const handleLinkClick = () => {
         // Close mobile menu when a link is clicked
         if (onClose) {
@@ -10,109 +12,37 @@ const Menu = ({ isOpen, onClose }) => {
         }
     };
 
+    const menuItems = [
+        { path: '/inicio', label: 'Dashboard', roles: ['Administrador', 'Asistente', 'Profesora'] },
+        { path: '/levantamiento', label: 'Levantamientos', roles: ['Administrador', 'Asistente'] },
+        { path: '/inclusion', label: 'Inclusiones',  roles: ['Administrador', 'Asistente'] },
+        { path: '/anteproyectos', label: 'Anteproyectos', roles: ['Administrador', 'Profesora'] },
+        { path: '/cursos', label: 'Cursos',  roles: ['Administrador', 'Asistente'] },
+        { path: '/usuarios', label: 'Usuarios', roles: ['Administrador', 'Asistente'] },
+        { path: '/solicitudes/edit', label: 'Programación de solicitudes', roles: ['Administrador', 'Asistente'] },
+        { path: '/historial', label: 'Historial de solicitudes', roles: ['Administrador', 'Asistente'] },
+        { path: '/historialEstudiante', label: 'Historial de solicitudes', roles: ['Administrador', 'Estudiante'] },
+    ];
+
+    const isAuthorized = (allowedRoles) => allowedRoles.includes(role);
+
     return (
         <header className={`menu-container ${isOpen ? 'menu-open' : ''}`}>
             <nav className="menu-nav">
                 <ul className="menu-list">
-                    <li>
-                        <NavLink
-                            to="/inicio"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Dashboard
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/levantamiento"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Levantamientos
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/inclusion"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Inclusiones
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/anteproyectos"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Anteproyectos
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/cursos"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Cursos
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/usuarios"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Usuarios
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/solicitudes/edit"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Programación de solicitudes
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/historial"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Historial de solicitudes
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/historialEstudiante"
-                            className={({ isActive }) =>
-                                `menu-link ${isActive ? 'active' : ''}`
-                            }
-                            onClick={handleLinkClick}
-                        >
-                            Historial de solicitudes (Estudiante)
-                        </NavLink>
-                    </li>
+                    {menuItems
+                        .filter(item => isAuthorized(item.roles))
+                        .map(({ path, label }) => (
+                            <li key={path}>
+                                <NavLink
+                                    to={path}
+                                    className={({ isActive }) => `menu-link ${isActive ? 'active' : ''}`}
+                                    onClick={handleLinkClick}
+                                >
+                                    {label}
+                                </NavLink>
+                            </li>
+                        ))}
                 </ul>
             </nav>
         </header>
