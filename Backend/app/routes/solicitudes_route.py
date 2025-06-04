@@ -243,6 +243,7 @@ def aceptar_solicitud_inclusion():
     if result:
         return {'valor': True, 'mensaje': response}, 200
     else:
+        print(response)
         return {'valor': False, 'mensaje': response}, 400
 
 

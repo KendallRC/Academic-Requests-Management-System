@@ -88,8 +88,10 @@ class InclusionesService():
     
         grupo = solicitud.inclusiones[0].grupo
         if grupo:
+            
+            print("Los cupos son ", solicitud.id, " ", grupo.cupos)
             if grupo.cupos == 0:
-                return False, "El grupo ya está¡ lleno, no puede aceptarse la inclusion"
+                return False, "El grupo ya está lleno, no puede aceptarse la inclusion"
         
         else:
             return False, "El grupo no existe"
@@ -120,6 +122,8 @@ class InclusionesService():
         
         if grupo is None:
             return False, "El grupo no existe"
+        
+        estado_solicitud = solicitud.estado_rel.nombre
           
       
         result = InclusionesService._save_solicitud(solicitud.id, 
@@ -128,7 +132,7 @@ class InclusionesService():
         if result is False:
             return False, "No se pudo rechazar la solicitud"
         
-        if solicitud.estado_rel.nombre == "Rechazada":
+        if estado_solicitud == "Aprobada":
         
             result = GruposRepository.update_cupos(grupo.codigo_curso, 
                                                          grupo.numero, grupo.cupos + 1)

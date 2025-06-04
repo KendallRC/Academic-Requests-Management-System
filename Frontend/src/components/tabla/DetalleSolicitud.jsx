@@ -20,6 +20,7 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
     const [showRejectionReasonModal, setShowRejectionReasonModal] = useState(false);
     const [selectedPredefinedReason, setSelectedPredefinedReason] = useState('');
     const [customRejectionReason, setCustomRejectionReason] = useState('');
+    const [modalVisible, setModalVisible] = useState(false);
     const [modalMensaje, setModalMensaje] = useState('');
 
     useEffect(() => {
@@ -55,45 +56,40 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
         try {
             if (tipoSolicitud == "inclusion"){
 
-                await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
+                const response = await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
                     {
                         id: solicitud.id
-
-                    }, 
-                    {
-                        withCredentials: true
-                    }
-                )
-
-                setModalMensaje('Curso guardado exitosamente.');
-                setIsSaved(true);
-
-            }
-
-            else{
-
-                await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
-                    {
-                        id: solicitud.id
-                        
                     }, 
                     {
                         withCredentials: true
                     }
                 );
 
-                setModalMensaje('Curso guardado exitosamente.');
-                setIsSaved(true);
+            }
+
+            else{
+
+                const response = await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
+                    {
+                        id: solicitud.id
+                    }, 
+                    {
+                        withCredentials: true
+                    }
+                );
+
             }
 
 
         } catch (err) {
-            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+            const mensaje = err.response?.data?.mensaje || 'Error al guardar el curso.';
             setModalMensaje(mensaje);
+            setModalVisible(true);
+            return
         }
 
-        onChangeState(solicitud.id, "Aprobada", ''); 
-        setShowChangeStateOverlay(false);
+        onChangeState(solicitud.id, "Aprobada");
+        setShowRejectionReasonModal(false);
         
     };
 
@@ -106,53 +102,51 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                 setShowRejectionReasonModal(true); // Open reason modal
             } else {
 
-                console.log(solicitud.curso_matricular, solicitud.carne, solicitud.numero_grupo,
-                    solicitud.periodo, solicitud.anho)
-                
                 try {
 
                     if (tipoSolicitud == "inclusion"){
 
-                        await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
+                        const response = await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
                             {
                                 id: solicitud.id
-
-                            }, 
-                            {
-                                withCredentials: true
-                            }
-                        )
-
-                        setModalMensaje('Curso guardado exitosamente.');
-                        setIsSaved(true);
-
-                    }
-
-                    else{
-
-                        await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
-                            {
-                                id: solicitud.id
-                                
                             }, 
                             {
                                 withCredentials: true
                             }
                         );
 
-                        setModalMensaje('Curso guardado exitosamente.');
-                        setIsSaved(true);
+                        console.log("completa la inclusion")
+                        console.log(solicitud.id)
+
+                    }
+
+
+                    else{
+
+                        const response = await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
+                            {
+                                id: solicitud.id
+                            }, 
+                            {
+                                withCredentials: true
+                            }
+                        );
+
                     }
 
 
                 } catch (err) {
-                    const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+                    const mensaje = err.response?.data?.mensaje || 'Error al guardar el curso.';
                     setModalMensaje(mensaje);
+                    setModalVisible(true);
+                    return
                 }
 
-                onChangeState(solicitud.id, newSelectedState, ''); 
-                setShowChangeStateOverlay(false);
+                onChangeState(solicitud.id, "Aprobada");
+                setShowChangeStateOverlay(false)
+                
             }
+        
         } 
     };
 
@@ -183,9 +177,6 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                     }
                 )
 
-                setModalMensaje('Curso guardado exitosamente.');
-                setIsSaved(true);
-
             }
 
             else{
@@ -201,14 +192,14 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                     }
                 );
 
-                setModalMensaje('Curso guardado exitosamente.');
-                setIsSaved(true);
             }
 
 
         } catch (err) {
-            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+            const mensaje = err.response?.data?.mensaje || 'Error al guardar el curso.';
             setModalMensaje(mensaje);
+            setModalVisible(true);
+            return
         }
 
 
@@ -358,6 +349,14 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                             <button className="btn-rechazar" onClick={() => setShowRejectionReasonModal(false)}>Cancelar</button>
                             <button className="btn-aceptar" onClick={handleSubmitRejectionWithReason}>Confirmar Rechazo</button>
                         </div>
+                    </div>
+                </div>
+            )}
+            {modalVisible && (
+                <div className="overlay">
+                    <div className="overlay-content">
+                        <p>{modalMensaje}</p>
+                        <button className="btn-aceptar" onClick={() => setModalVisible(false)}>Cerrar</button>
                     </div>
                 </div>
             )}
