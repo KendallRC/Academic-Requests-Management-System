@@ -62,14 +62,14 @@ class UsuariosService:
     
     @staticmethod
     def update_nombre_apellido_password(carne, nombre, apellido, password):
-        
-        result, response = LoginService.validate_password(password)
-        
-        if result is False:
-            return False, response
-        
+        if (password != ''):
+            result, response = LoginService.validate_password(password)
+
+            if result is False:
+                return False, response
+
         result = UserRepository.update_nombre_apellido_password(carne, nombre, apellido, password)
-        
+
         if result is False:
             return False, "Error al actualizar los datos del usuario"
         
