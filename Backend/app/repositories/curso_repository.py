@@ -104,7 +104,7 @@ class CursoRepository:
 
     @staticmethod
     def get_by_codigo(codigo):
-        return Curso.query.filter_by(activo=True, codigo=codigo).all()
+        return Curso.query.filter_by(activo=True, codigo=codigo).first()
 
     @staticmethod
     def get_all_by_estado(estado):

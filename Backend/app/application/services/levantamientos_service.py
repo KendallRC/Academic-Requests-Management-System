@@ -185,6 +185,7 @@ class LevantamientosService:
                 for curso in cursos:
                     # Se guardan los cursos del estudiante en la base
                     if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
+                        print(curso["codigo"])
                         result = RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
                                                         curso["estado"])
                         if result is None:
