@@ -78,7 +78,7 @@ function App() {
       <Route
         path="/inicio"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente', 'Profesora']}>
             {renderWithHeader(Dashboard)}
           </PrivateRoute>
         }
@@ -86,7 +86,7 @@ function App() {
       <Route
         path="/levantamiento"
         element={
-          <PrivateRoute>
+          <PrivateRoute  allowedRoles={['Asistente']}>
             {renderWithHeader(Levantamiento)}
           </PrivateRoute>
         }
@@ -94,7 +94,7 @@ function App() {
       <Route
         path="/inclusion"
         element={
-          <PrivateRoute>
+          <PrivateRoute  allowedRoles={['Asistente']}>
             {renderWithHeader(Inclusion)}
           </PrivateRoute>
         }
@@ -102,7 +102,7 @@ function App() {
       <Route
         path="/anteproyectos"
         element={
-          <PrivateRoute>
+          <PrivateRoute  allowedRoles={['Profesora']}>
             {renderWithHeader(Anteproyecto)}
           </PrivateRoute>
         }
@@ -110,7 +110,7 @@ function App() {
       <Route
         path="/cursos"
         element={
-          <PrivateRoute>
+          <PrivateRoute  allowedRoles={['Asistente']}>
             {renderWithHeader(Cursos)}
           </PrivateRoute>
         }
@@ -118,7 +118,7 @@ function App() {
       <Route
         path="/cursos/add"
         element={
-          <PrivateRoute>
+          <PrivateRoute  allowedRoles={['Asistente']}>
             {renderWithHeader(AddCurso)}
           </PrivateRoute>
         }
@@ -126,7 +126,7 @@ function App() {
       <Route
         path="/cursos/edit"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(EditCurso)}
           </PrivateRoute>
         }
@@ -134,7 +134,7 @@ function App() {
       <Route
         path="/usuarios"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(Usuarios)}
           </PrivateRoute>
         }
@@ -142,7 +142,7 @@ function App() {
       <Route
         path="/usuarios/add"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(AddUsuarios)}
           </PrivateRoute>
         }
@@ -150,7 +150,7 @@ function App() {
       <Route
         path="/usuarios/edit"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(EditUsuarios)}
           </PrivateRoute>
         }
@@ -158,7 +158,7 @@ function App() {
       <Route
         path="/solicitudes/edit"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(Programacion)}
           </PrivateRoute>
         }
@@ -166,7 +166,7 @@ function App() {
       <Route
         path="/historial"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Asistente']}>
             {renderWithHeader(Historial)}
           </PrivateRoute>
         }
@@ -174,7 +174,7 @@ function App() {
       <Route
         path="/historialEstudiante"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Estudiante']}>
             {renderWithHeader(HistorialEstudiante)}
           </PrivateRoute>
         }
@@ -182,7 +182,7 @@ function App() {
       <Route
         path="/historialEstudiante/newLevantamiento"
         element={
-          <PrivateRoute>
+          <PrivateRoute allowedRoles={['Estudiante']}>
             {renderWithHeader(CrearLevantamientoForm)}
           </PrivateRoute>
         }
@@ -190,25 +190,25 @@ function App() {
       <Route
           path="/historialEstudiante/newInclusion"
           element={
-            // <PrivateRoute>
-              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
+            <PrivateRoute  allowedRoles={['Estudiante']}>
+              {renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
+            </PrivateRoute>
           }
         />
         <Route
           path="/historialEstudiante/editLevantamiento/:id"
           element={
-            // <PrivateRoute>
-              renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
+            <PrivateRoute allowedRoles={['Estudiante']}>
+              {renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
+            </PrivateRoute>
           }
         />
         <Route
           path="/historialEstudiante/editInclusion/:id"
           element={
-            // <PrivateRoute>
-              renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)
-            // </PrivateRoute>
+            <PrivateRoute allowedRoles={['Estudiante']}>
+              {renderWithHeader(CrearInclusionForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
+            </PrivateRoute>
           }
         />
     </Routes>
