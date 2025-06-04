@@ -3,12 +3,17 @@ import logo from '../assets/logoTEC.svg';
 import { useMediaQuery } from 'react-responsive';
 import { Link, useNavigate } from 'react-router-dom';
 import './ForgotPasswordPage.css';
+import ModalMessage from  '../pages/ModalMessage';
 
 const ForgotPasswordPage = () => {
     const API_URL = import.meta.env.VITE_API_URL;
+    const navigate = useNavigate();
 
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
 
     const doSendPasswordResetEmail = async (email) => {
         try {
@@ -19,17 +24,18 @@ const ForgotPasswordPage = () => {
                 body: JSON.stringify({ email})
             });
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                setMessage('Error intentando enviar correo con contraseña temporal, por favor intente de nuevo.');
-                throw new Error(errorData.error || 'Error intentando enviar correo con contraseña temporal');
-            }
-            setMessage(`Se ha enviado una contraseña temporal a la dirección ${email}. Por favor, revise su bandeja de entrada y, si no lo encuentra, verifique también la carpeta de spam o correo no deseado.`);
             const data = await response.json();
-            console.log(data);
-            return data;
+
+            if (!response.ok) {
+                const message = data?.Mensaje || 'Error intentando enviar correo con contraseña temporal';
+                setMessage(`${message}, por favor intente de nuevo.`);
+                throw new Error(message);
+            }
+
+            setModalTipo(1);
+            setModalMensaje (`Se ha enviado una contraseña temporal a la dirección ${email}.\nPor favor, revise su bandeja de entrada (si no lo encuentra verifique la carpeta de spam o correo no deseado).`);
         } catch (error) {
-            setMessage('Error intentando conectar con la base de datos, por favor intente de nuevo.');
+            setMessage(error.message + ', por favor intente de nuevo.');
             throw error;
         }
 
@@ -39,7 +45,7 @@ const ForgotPasswordPage = () => {
         e.preventDefault();
         if (email) {
             doSendPasswordResetEmail(email);
-            setMessage(`Se ha enviado una contraseña temporal a la dirección ${email}. Por favor, revisa tu bandeja de entrada.`);
+            setMessage('Enviando correo...');
         }
     };
 
@@ -91,6 +97,16 @@ const ForgotPasswordPage = () => {
                         {message}
                     </p>
                 )}
+
+                <ModalMessage
+                    tipo={modalTipo}
+                    mensaje={modalMensaje}
+                    style={{ whiteSpace: 'pre-line' }}
+                    onClose={() => {
+                        setModalMensaje('');
+                        navigate('/login');
+                    }}
+                />
             </div>
         </div>
     );
