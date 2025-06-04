@@ -88,6 +88,36 @@ def obtener_usuarios():
    
     return jsonify(UsuariosService.get_all()), 200
 
+# Ruta para obtener todos los usuarios.
+@usuario_bp.route('/update_perfil', methods=['PUT'])
+@role_required('Estudiante')
+def update_estudiante():
+    
+    verify_jwt_in_request(locations=["cookies"])
+    
+    print(get_jwt_identity()) # Gets the 'carne' stored in the JWT)
+  
+    current_user_carne = get_jwt_identity() # Gets the 'carne' stored in the JWT
+    
+    data = request.json
+    
+    nombre = data["nombre"]
+    apellido = data["apellido"]
+    password = data["password"]
+    
+    
+    
+    current_user_carne = "jsjs"
+    print(current_user_carne)
+    
+    result, response = UsuariosService.update_nombre_apellido_password(current_user_carne, nombre, apellido, password)
+   
+    if result:
+        return jsonify({'message': 'Perfil actualizado exitosamente'}), 200
+    else:
+        return jsonify({'message': response}), 404
+    
+
 @usuario_bp.route('/me', methods=['GET'])
 @role_required('Estudiante')
 def get_current_user_profile():

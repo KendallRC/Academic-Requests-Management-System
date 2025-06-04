@@ -99,14 +99,10 @@ class UserRepository:
         if not usuario:
             return None
 
-        print (datos_actualizados.get('rol'))
-
         usuario.nombre = datos_actualizados.get('nombre', usuario.nombre)
         usuario.apellido = datos_actualizados.get('apellido', usuario.apellido)
         usuario.email = datos_actualizados.get('email', usuario.email)
         usuario.rol = datos_actualizados.get('rol', usuario.rol)
-
-        print (usuario.rol)
 
         db.session.commit()
         return usuario
@@ -138,7 +134,7 @@ class UserRepository:
         return Usuario.query.filter_by(rol=rol, activo=True).first().carne
     
     @staticmethod
-    def set_password(email, password):
+    def set_passsword(email, password):
         
         user = UserRepository.get_user_filter_by_email(email=email)
         if user:
@@ -146,6 +142,25 @@ class UserRepository:
             db.session.commit()
             return True
         return False
+    
+    
+    def update_nombre_apellido_password(carne, nombre, apellido, password):
+        
+        usuario = UserRepository.get_user_by_carne(carne)
+
+        if usuario:
+            usuario.nombre = nombre
+            usuario.apellido = apellido
+            usuario.set_password(password)
+            
+            db.session.commit()
+            
+            return True
+        
+        return False
+        
+        
+    
             
     
 class RolRepository:

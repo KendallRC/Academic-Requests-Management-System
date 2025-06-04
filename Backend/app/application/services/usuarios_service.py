@@ -1,5 +1,6 @@
 
 from repositories.usuario_repository import UserRepository, RolRepository
+from application.services.login_service import LoginService
 from application.dtos.usuario_dto import UsuarioDTO
 import re
 import string 
@@ -57,3 +58,20 @@ class UsuariosService:
                 return False
             
         return True
+    
+    
+    @staticmethod
+    def update_nombre_apellido_password(carne, nombre, apellido, password):
+        
+        result, response = LoginService.validate_password(password)
+        
+        if result is False:
+            return False, response
+        
+        result = UserRepository.update_nombre_apellido_password(carne, nombre, apellido, password)
+        
+        if result is False:
+            return False, "Error al actualizar los datos del usuario"
+        
+        return True, "Datos del usuario actualizados con éxito"
+        
