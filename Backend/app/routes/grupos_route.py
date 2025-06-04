@@ -25,6 +25,16 @@ def obtener_grupos():
     grupos = GruposRepository.get_all()
     return jsonify(grupos), 200
 
+# Ruta para obtener todos los grupos
+@grupo_bp.route('/filter_by_codigo_curso', methods=['GET'])
+@role_required('Estudiante')
+def obtener_grupos_por_codigo_curso():
+    codigo_curso = request.args.get('codigo_curso')
+    grupos = GruposRepository.get_filter_by_codigo(codigo_curso)
+    if grupos:
+        return jsonify(grupos), 200
+    return jsonify({'error': 'No hay grupos con el código de curso especificado'}),
+
 # Ruta para actualizar un grupo por código de curso y número
 @role_required('Asistente')
 @grupo_bp.route('/modificar_grupo', methods=['POST'])
