@@ -10,8 +10,12 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
     const [dia1, setDia1] = useState('');
-    const [horaEntrada, setEntrada] = useState('');
-    const [horaSalida, setSalida] = useState('');
+    const [horaEntrada1, setEntrada1] = useState('');
+    const [horaSalida1, setSalida1] = useState('');
+
+    const [dia2, setDia2] = useState('');
+    const [horaEntrada2, setEntrada2] = useState('');
+    const [horaSalida2, setSalida2] = useState('');
 
     const currentDate = new Date();
 
@@ -44,8 +48,11 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
         return horas;
     };
     const horasEntrada = generarHoras();
-    const horasSalida = horasEntrada.filter(
-        (hora) => horaEntrada && hora.value > horaEntrada.value
+    const horasSalida1 = horasEntrada.filter(
+        (hora) => horaEntrada1 && hora.value > horaEntrada1.value
+    );
+    const horasSalida2 = horasEntrada.filter(
+        (hora) => horaEntrada2 && hora.value > horaEntrada2.value
     );
 
     // Helper function to check if a date has passed
@@ -106,7 +113,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
         >
-            <div className={`modal-contenido ${tipo}`}>
+            <div className={`modal-contenido tipo-${tipo}`}>
                 <div className="modal-header">
                     <p className="modal-titulo" style={{ whiteSpace: 'pre-line' }}>{mensaje}</p>
                     <IoCloseOutline className="modal-close-icon" onClick={onClose} />
@@ -134,27 +141,52 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                                 placeholder='Cantidad de cupos'
                                 onChange={(e) => setCupos(e.target.value)}/>
                             <p className="modal-texto">Seleccione el horario del grupo</p>
-                            <Select className='progra-select'
-                                placeholder="Dia"
-                                options={dias}
-                                closeMenuOnSelect={true}
-                                value={dia1}
-                                onChange={(selected)=>setDia1(selected)}
-                            />
-                            <Select className='progra-select'
-                                placeholder="Hora de entrada"
-                                options={horasEntrada}
-                                closeMenuOnSelect={true}
-                                value={horaEntrada}
-                                onChange={(selected)=>setEntrada(selected)}
-                            />
-                            <Select className='progra-select'
-                                placeholder="Hora de salida"
-                                options={horasSalida}
-                                closeMenuOnSelect={true}
-                                value={horaSalida}
-                                onChange={(selected)=>setSalida(selected)}
-                            />
+                            <div className='modal-horizontal'>
+                                <Select className='progra-select'
+                                    placeholder="Dia 1"
+                                    options={dias}
+                                    closeMenuOnSelect={true}
+                                    value={dia1}
+                                    onChange={(selected)=>setDia1(selected)}
+                                />
+                                <Select className='progra-select'
+                                    placeholder="Hora de entrada"
+                                    options={horasEntrada}
+                                    closeMenuOnSelect={true}
+                                    value={horaEntrada1}
+                                    onChange={(selected)=>setEntrada1(selected)}
+                                />
+                                <Select className='progra-select'
+                                    placeholder="Hora de salida"
+                                    options={horasSalida1}
+                                    closeMenuOnSelect={true}
+                                    value={horaSalida1}
+                                    onChange={(selected)=>setSalida1(selected)}
+                                />
+                            </div>
+                            <div className='modal-horizontal'>
+                                <Select className='progra-select'
+                                    placeholder="Dia 2"
+                                    options={dias}
+                                    closeMenuOnSelect={true}
+                                    value={dia2}
+                                    onChange={(selected)=>setDia2(selected)}
+                                />
+                                <Select className='progra-select'
+                                    placeholder="Hora de entrada"
+                                    options={horasEntrada}
+                                    closeMenuOnSelect={true}
+                                    value={horaEntrada2}
+                                    onChange={(selected)=>setEntrada2(selected)}
+                                />
+                                <Select className='progra-select'
+                                    placeholder="Hora de salida"
+                                    options={horasSalida2}
+                                    closeMenuOnSelect={true}
+                                    value={horaSalida2}
+                                    onChange={(selected)=>setSalida2(selected)}
+                                />
+                            </div>
                             <button className="modal-boton" onClick={() => onConfirm({ grupo: grupoCurso, cupos })}>Agregar</button>
                         </div>
                     )}
