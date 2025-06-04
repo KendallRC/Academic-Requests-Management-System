@@ -307,13 +307,13 @@ const Anteproyecto = () => {
                         />
                     </label>
                     <p className="anteproyecto-upload-text">Arrastre y suelte el archivo con los estudiantes que han presentado anteproyecto</p>
-                    <button className="anteproyecto-add-button" onClick={handleAddStudent}>Agregar estudiante</button>
+                    <button className="anteproyecto-add-button" onClick={handleAddStudent}>Agregar anteproyecto</button>
                 </div>
             </div>
             {showOverlay && (
                 <div className="overlay">
                     <div className="overlay-content">
-                        <h3>{isEditMode ? 'Editar Estudiante' : 'Agregar Estudiante'}</h3>
+                        <h3>{isEditMode ? 'Editar anteproyecto de estudiante' : 'Agregar anteproyecto de estudiante'}</h3>
                         
                         {/* Form fields - these should already exist in your component */}
                         <div className="form-group">
