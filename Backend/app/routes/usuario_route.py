@@ -8,8 +8,7 @@ from middleware.jwt_decorators import role_required
 
 usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
-
-# Ruta para registrar un usuario manualmente.
+# Ruta para registrar un usuario manualmente
 # Recibe un JSON con los datos del usuario (nombre, correo, contraseña, rol, etc.).
 @usuario_bp.route('/crear_usuario', methods=['POST'])
 #@role_required('Asistente')
@@ -68,7 +67,7 @@ def modificar_usuario(carne):
 # Ruta para eliminar un usuario existente identificado por su carne.
 # No recibe body. Elimina al usuario indicado si existe.
 @role_required('Asistente')
-@usuario_bp.route('', methods=['DELETE'])
+@usuario_bp.route('/', methods=['DELETE'])
 def borrar_usuario():
     
     data = request.json
@@ -84,7 +83,7 @@ def borrar_usuario():
 
 # Ruta para obtener todos los usuarios.
 #@role_required('Asistente')
-@usuario_bp.route('', methods=['GET'])
+@usuario_bp.route('/', methods=['GET'])
 def obtener_usuarios():
    
     return jsonify(UsuariosService.get_all()), 200
