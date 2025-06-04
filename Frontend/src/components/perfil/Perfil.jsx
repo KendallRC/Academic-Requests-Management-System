@@ -23,19 +23,19 @@ const Perfil = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
-            const response = await axios.get(`${API_URL}/login/me`, {
-                withCredentials: true
-            });
+                const response = await axios.get(`${API_URL}/login/me`, {
+                    withCredentials: true
+                });
 
-            const result = response.data;
-            setNombre (result.nombre);
-            setApellidos(result.apellido);
-            setCarnet(result.carne);
-            setCorreo(result.email);
-
-            console.log(result);
+                const result = response.data;
+                setNombre (result.nombre);
+                setApellidos(result.apellido);
+                setCarnet(result.carne);
+                setCorreo(result.email);
             } catch (error) {
-            console.error("Error al cargar la información del usuario:", error);
+                setModalTipo(1);
+                setModalMensaje("Error al cargar la información del usuario:", error,". Por favor intente de nuevo.")
+                console.error("Error al cargar la información del usuario:", error);
             }
         };
 

@@ -1,23 +1,46 @@
 import React, { useState } from 'react';
 import logo from '../assets/logoTEC.svg';
-// import { doSendPasswordResetEmail } from '../firebase/auth'; // Adjust the import path as necessary
 import { useMediaQuery } from 'react-responsive';
 import { Link, useNavigate } from 'react-router-dom';
 import './ForgotPasswordPage.css';
 
 const ForgotPasswordPage = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
-    const isTabletOrMobile = useMediaQuery({ query: '(max-width: 768px)' });
 
-    const doSendPasswordResetEmail = async (email) => {}// TODO
+    const doSendPasswordResetEmail = async (email) => {
+        try {
+            const response = await fetch(`${API_URL}/login/generar_contraseña_temporal`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'include',
+                body: JSON.stringify({ email})
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                setMessage('Error intentando enviar correo con contraseña temporal, por favor intente de nuevo.');
+                throw new Error(errorData.error || 'Error intentando enviar correo con contraseña temporal');
+            }
+            setMessage(`Se ha enviado una contraseña temporal a la dirección ${email}. Por favor, revise su bandeja de entrada y, si no lo encuentra, verifique también la carpeta de spam o correo no deseado.`);
+            const data = await response.json();
+            console.log(data);
+            return data;
+        } catch (error) {
+            setMessage('Error intentando conectar con la base de datos, por favor intente de nuevo.');
+            throw error;
+        }
+
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (email) {
             doSendPasswordResetEmail(email);
+            setMessage(`Se ha enviado una contraseña temporal a la dirección ${email}. Por favor, revisa tu bandeja de entrada.`);
         }
-        setMessage(`Se ha enviado un link para el restablecimiento de contraseña a la dirección ${email}. Por favor, revisa tu bandeja de entrada.`);
     };
 
     return (
