@@ -41,6 +41,11 @@ class GruposRepository:
     def get_all():
         return Grupo.query.all()
     
+    
+    @staticmethod
+    def get_filter_by_codigo(codigo):
+        return Grupo.query.filter_by(codigo_curso=codigo)
+    
 
     @staticmethod
     def get_grupo(codigo_curso, numero):
