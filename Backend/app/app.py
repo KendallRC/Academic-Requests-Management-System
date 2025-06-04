@@ -59,6 +59,9 @@ def create_app():
     from routes.reporte_route import reporte_bp
     app.register_blueprint(reporte_bp)
     
+    from routes.notificaciones_route import notificaciones_bp
+    app.register_blueprint(notificaciones_bp)
+    
     with app.app_context():
         db.create_all()
 

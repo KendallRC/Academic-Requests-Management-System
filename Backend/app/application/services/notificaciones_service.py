@@ -1,6 +1,7 @@
 from repositories.notificaciones_repository import NotificacionesRepository
 from repositories.solicitudes_repository import SolicitudesRepository, TipoSolicitudesRepository
 from repositories.usuario_repository import UserRepository
+from application.dtos.notificacion_dto import NotificacionDTO
 from datetime import datetime
 
 class NotificacionesService:
@@ -57,8 +58,13 @@ class NotificacionesService:
             return True
         return False
     
+    @staticmethod
+    def get_notificaciones_by_carne(carne):
+        notificaciones = NotificacionesRepository.get_filter_by_carne(carne)
+        
+        notificaciones = [NotificacionDTO(notificacion).to_dict() for notificacion in notificaciones]
+        return notificaciones
     
     @staticmethod
-    def delete_notificaciones():
-        
-        NotificacionesRepository.delete_notificaciones()
+    def delete_notificaciones(carne):
+        NotificacionesRepository.delete_by_carne(carne)

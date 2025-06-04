@@ -36,17 +36,20 @@ class NotificacionesRepository:
         
     @staticmethod
     def delete_by_carne(carne):
-        Notificacion.query.filter_by(carne=carne).delete()
         try:
+            notificaciones = Notificacion.query.filter_by(usuario=carne, activa=True).all()
+            if not notificaciones:
+                return True  # No hay notificaciones activas para desactivar
+            for notificacion in notificaciones:
+                notificacion.activa = False
             db.session.commit()
             return True
-        except:
+        except Exception as e:
             db.session.rollback()
             return False
-        
-    
+            
     
     @staticmethod
     def get_filter_by_carne(carne):
         
-        return Notificacion.query.filter_by(usuario=carne).first()
+        return Notificacion.query.filter_by(usuario=carne, activa=True).all()
