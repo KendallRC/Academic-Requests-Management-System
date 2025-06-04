@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useContext, useState } from 'react';
+import React, { useEffect, useContext, useState } from 'react';
 import axios from 'axios';
 import './dashboard.css';
 import { Pie, Bar } from 'react-chartjs-2';
@@ -27,6 +27,11 @@ const Dashboard = () => {
     const [levantamientosPorCurso, setLevantamientosPorCurso] = useState({
         labels: [],
         cantidades: [],
+    });
+    const [totalAnteproyectos, setTotalAnteproyectos] = useState ('');
+    const [porcentajeAnteproyectos, setPorcentajeAnteproyectos] = useState({
+        pendientes: 100,
+        revisados: 0,
     });
 
     const dataDistribucion = {
@@ -75,22 +80,15 @@ const Dashboard = () => {
         ],
     };
 
-
-    const dataRequirements = {
-        labels: ['Pendientes de levantamiento', 'Aprobadas', 'NA'],
+    const dataPercentageA = {
+        labels: ['Pendientes', 'Revisados'],
         datasets: [
             {
-                data: [20.7, 40.7, 33.3],
-                backgroundColor: ['#f0ad4e', '#337ab7', '#5bc0de'],
-                hoverBackgroundColor: ['#ec971f', '#286090', '#31b0d5'],
+                data: [porcentajeAnteproyectos.pendientes, porcentajeAnteproyectos.revisados],
+                backgroundColor: ['#d9534f', '#337ab7'],
+                hoverBackgroundColor: ['#c9302c', '#286090'],
             },
-        ],
-    };
-
-    // Referencias a los gráficos
-    const chartRefs = {
-        chartReviewed: useRef(null),
-        chartRequirements: useRef(null),
+            ],
     };
 
     const opcionesBarras = {
@@ -108,7 +106,6 @@ const Dashboard = () => {
         }
     };
 
-    // Redibujar los gráficos cuando la ventana cambie de tamaño
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
@@ -117,21 +114,17 @@ const Dashboard = () => {
 
                 let response;
                 let result;
-                if (userRole == 'Asistente' || userRole == 'Administrador'){
+                if (userRole == 'Asistente'|| userRole == 'Administrador'){
                     response = await axios.get(`${API_URL}/estadisticas/asistente`);
                     result = response.data;
                     setRecepcionInclusiones(result.dias_restantes_inclusiones);
                     setRecepcionLevantamientos(result.dias_restantes_levantamientos);
                     setDistribucionSolicitudes(result.distribucion);
                     setTotalSolicitudes(result.total_solicitudes);
-                    setPorcentajeSolicitudes(prev => ({
-                        ...prev,
-                        pendientess: result.porcentaje_pendientes
-                    }));
-                    setPorcentajeSolicitudes(prev => ({
-                        ...prev,
+                    setPorcentajeSolicitudes({
+                        pendientes: result.porcentaje_pendientes,
                         revisadas: result.porcentaje_revisadas
-                    }));
+                    });
 
                     const inclusiones = result.inclusiones_por_curso || [];
                     const levantamientos = result.levantamientos_por_curso || [];
@@ -147,8 +140,13 @@ const Dashboard = () => {
                     });
 
                 } else {
-                    response = await axios.get(`${API_URL}/estadisticas/profesora`);
+                    response = await axios.get(`${API_URL}/estadisticas/profesor`);
                     result = response.data;
+                    setTotalAnteproyectos(result.total_anteproyectos);
+                    setPorcentajeAnteproyectos({
+                        pendientes: result.porcentaje_pendientes,
+                        revisados: result.porcentaje_revisados
+                    });
                 }
                 console.log(result);
             } catch (error) {
@@ -207,24 +205,14 @@ const Dashboard = () => {
             <div className="dashboard-container">
                 <div className="dashboard-header">
                     <div className="dashboard-info">
-                        <h3>Periodo recepción de anteproyectos termina en:</h3>
-                        <p className="dashboard-number">10 días</p>
-                    </div>
-                    <div className="dashboard-info">
-                        <h3>Anteproyectos recibidos:</h3>
-                        <p className="dashboard-number">15</p>
+                        <h3>Total de anteproyectos recibidos:</h3>
+                        <p className="dashboard-number">{totalAnteproyectos}</p>
                     </div>
                 </div>
                 <div className="dashboard-charts">
-                    {dataDistribucion && (
-                        <div className="dashboard-chart">
-                            <h3>Porcentaje de anteproyectos revisados</h3>
-                            <Pie className="chart-canvas" data={dataDistribucion} />
-                        </div>
-                    )}
                     <div className="dashboard-chart">
-                        <h3>Anteproyectos que requieren de algún levantamiento de requisitos</h3>
-                        <Pie ref={chartRefs.chartRequirements} className="chart-canvas" data={dataRequirements} />
+                        <h3>Porcentaje de anteproyectos revisados</h3>
+                        <Pie className="chart-canvas" data={dataPercentageA} />
                     </div>
                 </div>
             </div>
