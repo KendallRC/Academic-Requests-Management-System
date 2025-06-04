@@ -30,7 +30,13 @@ const EditCurso = () => {
             });
 
             const cursos = response.data;
-            return cursos.map(curso => ({
+            // Filtro por nombre o código
+            const filtered = cursos.filter(curso =>
+                curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
+                curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            return filtered.map(curso => ({
                 value: curso.codigo,
                 label: `${curso.nombre} - ${curso.codigo}`
             }));

@@ -4,7 +4,7 @@ import axios from 'axios';
 import ModalMessage from '../../pages/ModalMessage';
 import { IoIosArrowBack } from "react-icons/io";
 import { Link, useNavigate } from 'react-router-dom';
-import Select from 'react-select'; // para cargarlos desde la bd hay que usar react-select/async
+import AsyncSelect from 'react-select/async';
 
 const AddCurso = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -42,10 +42,28 @@ const AddCurso = () => {
         fetchSolicitudes();
         }, []);
 
-    const options = originalOptions.map(opt => ({
-        value: opt.codigo,
-        label: opt.nombre + " - " + opt.codigo
-    }));
+    const loadCursos = async (inputValue) => {
+        try {
+            const response = await axios.get(`${API_URL}/curso/get_all`, {
+                withCredentials: true,
+            });
+
+            const cursos = response.data;
+            // Filtro por nombre o código
+            const filtered = cursos.filter(curso =>
+                curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
+                curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            return filtered.map(curso => ({
+                value: curso.codigo,
+                label: `${curso.nombre} - ${curso.codigo}`
+            }));
+        } catch (error) {
+            console.error('Error cargando cursos:', error);
+            return [];
+        }
+    };
 
     const save = async () => {
         // Validar que nombre y código no estén vacíos (ni solo espacios)
@@ -116,11 +134,11 @@ const AddCurso = () => {
                 <div className='add-curso-options'>
                     <div className='add-curso-option'>
                         <h3 className='add-curso-h3'>Curso indispensable</h3>
-                        <Select className='add-curso-select'
+                        <AsyncSelect className='add-curso-select'
                             placeholder="Buscar curso"
                             isMulti
-                            //loadOptions ={} AsyncSelect react-select/async
-                            options={options}
+                            loadOptions ={loadCursos}
+                            defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosIndispensables}
                             onChange={(selected)=>setCursosIndispensables(selected)}
@@ -128,10 +146,11 @@ const AddCurso = () => {
                     </div>
                     <div className='add-curso-option'>
                         <h3 className='add-curso-h3'>Posibilidad de levantamiento</h3>
-                        <Select className='add-curso-select'
+                        <AsyncSelect className='add-curso-select'
                             placeholder="Buscar curso"
                             isMulti
-                            options={options}
+                            loadOptions ={loadCursos}
+                            defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosLevantamiento}
                             onChange={(selected)=>setCursosLevantamiento(selected)}
