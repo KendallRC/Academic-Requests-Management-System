@@ -115,6 +115,10 @@
     margin-top: 10px;
 }
 
+.error-text {
+    color: rgb(180, 4, 4);
+}
+
 .anteproyecto-add-button {
     background-color: #0056b3;
     color: white;

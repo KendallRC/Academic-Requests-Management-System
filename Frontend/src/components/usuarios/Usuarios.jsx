@@ -19,12 +19,11 @@ const Usuarios = () => {
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [data, setData] = useState([]);
 
-    useEffect(() => {
-        const fetchSolicitudes = async () => {
-            try {
+    const fetchUsuarios = async () => {
+        try {
             const response = await axios.get(`${API_URL}/usuarios/`);
             const result = response.data;
-            // Mapeo de roles
+
             const roles = {
                 1: 'Administrador',
                 2: 'Estudiante',
@@ -41,14 +40,14 @@ const Usuarios = () => {
             }));
 
             setData(solicitudesFormateadas);
-            //setFilteredData(solicitudesFormateadas);
-            } catch (error) {
-            console.error("Error al cargar las solicitudes:", error);
-            }
-        };
+        } catch (error) {
+            console.error("Error al cargar los usuarios:", error);
+        }
+    };
 
-        fetchSolicitudes();
-        }, []);
+    useEffect(() => {
+        fetchUsuarios();
+    }, []);
 
 
     const headers = [
@@ -144,6 +143,16 @@ const Usuarios = () => {
         setModalMensaje('Agregar usuarios desde archivo excel');
     }
 
+    const handleFileUploadResult = ({ success, error }) => {
+        if (success) {
+            setModalTipo(1); // Modal tipo mensaje simple
+            setModalMensaje('Archivo subido correctamente.');
+        } else {
+            setModalTipo(1);
+            setModalMensaje(`Error al subir el archivo : ${error}, por favor intente de nuevo`);
+        }
+    };
+
     return (
         <div className="usuarios-container">
             <div className="usuarios-header">
@@ -179,7 +188,11 @@ const Usuarios = () => {
             <ModalMessage
                 tipo={modalTipo}
                 mensaje={modalMensaje}
-                onClose={() => setModalMensaje('')}
+                onClose={() => {
+                    setModalMensaje('');
+                    fetchUsuarios(); // Recarga la tabla al cerrar el modal
+                }}
+                onFileUploadResult={handleFileUploadResult}
                 onConfirm={async () => {await handleDelete();}}
             />
         </div>

@@ -3,8 +3,10 @@ import './ModalMessage.css';
 import { IoCloseOutline } from "react-icons/io5";
 import Select from 'react-select';
 import { FaDownload } from "react-icons/fa";
+import axios from 'axios';
 
-const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
+const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadResult  }) => {
+    const API_URL = import.meta.env.VITE_API_URL;
     if (!mensaje) return null;
 
     const [grupoCurso, setGrupo] = useState('');
@@ -69,6 +71,9 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
     const [previewData, setPreviewData] = useState([]);
     const [showOverlay, setShowOverlay] = useState(false);
 
+    const [mensajeDropFile, setMensajeDropFile] = useState ('Arrastre y suelte el archivo con la información de los estudiantes que desea agregar o eliminar')
+    const [isFileError, setIsFileError] = useState(false);
+
     const handleDrop = (event) => {
         event.preventDefault();
         setIsDragging(false); // Desactiva el oscurecimiento
@@ -97,12 +102,29 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
 
 
     const handleFileUpload = async (file) => {
+        const validTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+
+        if (!validTypes.includes(file.type)) {
+            setMensajeDropFile("El archivo debe estar en formato Excel (.xls o .xlsx)");
+            setIsFileError(true);
+            return;
+        }
         try {
             const formData = new FormData();
-            formData.append('archivo', file); 
+            formData.append('archivo', file);
+
+            await axios.post(`${API_URL}/usuarios/usuarios_excel`, formData, {
+                withCredentials: true,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                }
+            });
+            setIsFileError(false);
+            onFileUploadResult?.({ success: true });
 
         } catch (error) {
-            console.error("Error al enviar archivo:", error);
+            setMensajeDropFile("Error al procesar el archivo archivo:", error);
+            setIsFileError(true);
         }
     };
 
@@ -259,7 +281,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data }) => {
                                     style={{ display: 'none' }}
                                 />
                             </label>
-                            <p className="anteproyecto-upload-text">Arrastre y suelte el archivo con la información de los estudiantes que desea agregar o eliminar</p>
+                            <p className={`anteproyecto-upload-text ${isFileError ? 'error-text' : ''}`}>{mensajeDropFile}</p>
                         </div>
                     )}
                     {isDragging && (

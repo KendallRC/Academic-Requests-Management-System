@@ -148,7 +148,6 @@ const Dashboard = () => {
                         revisados: result.porcentaje_revisados
                     });
                 }
-                console.log(result);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
             }
