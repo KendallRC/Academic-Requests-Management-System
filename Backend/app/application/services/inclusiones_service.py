@@ -89,7 +89,6 @@ class InclusionesService():
         grupo = solicitud.inclusiones[0].grupo
         if grupo:
             
-            print("Los cupos son ", solicitud.id, " ", grupo.cupos)
             if grupo.cupos == 0:
                 return False, "El grupo ya está lleno, no puede aceptarse la inclusion"
         
@@ -159,12 +158,12 @@ class InclusionesService():
 
     @staticmethod
     def _validate_choque_horario(codigo_curso, numero_grupo, estudiante, periodo, anho):
-        
+       
         try:
         
             horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
                                                                                 periodo, anho).horarios
-        
+
             horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
             
             for horario_e in horario_estudiante:
@@ -174,7 +173,7 @@ class InclusionesService():
                 for horario_g in horario_grupo:
                     
                     horario_g = HorarioDTO(horario_g).to_dict()
-                
+                    
                     if(horario_e["dia"] == horario_g["dia"]
                     and horario_e["hora_entrada"] == horario_g["hora_entrada"]
                     and horario_e["hora_salida"] == horario_g["hora_salida"]):

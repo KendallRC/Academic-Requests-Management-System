@@ -12,32 +12,27 @@ class SolicitudesService:
     @staticmethod
     def aprobar_rechazar_solicitudes_inclusion():
         
-        solicitudes = SolicitudesRepository.get_all_order_by_tipo()
+        solicitudes_inclusion = SolicitudesInclusionRepository.get_last_solicitudes()
         estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Pendiente").id
         
-        for solicitud in solicitudes:
+        for solicitud in solicitudes_inclusion:
             
-            if(solicitud.tipo_rel.nombre == "Levantamiento" or 
-               solicitud.inclusiones[0].levantamiento == True):
-                if solicitud.levantamientos[0].estado == estado:
-                    LevantamientosService.aprobar_rechazar_solicitud(solicitud.id)
-                
-         
-            if solicitud.tipo_rel.nombre == "Inclusion":
-                InclusionesService.aprobar_rechazar_solicitud(solicitud.id)
-                
+            if solicitud.levantamiento == True:
+                LevantamientosService.aprobar_rechazar_solicitud(solicitud.solicitud_data.id)
+            
+            InclusionesService.aprobar_rechazar_solicitud(solicitud.solicitud_data.id)
                 
     @staticmethod
     def aprobar_rechazar_solicitudes_levantamiento():
         
-        tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Levantamiento").id
+        solicitudes_levantamiento = SolicitudesLevantamientoRepository.get_last_solicitudes()
+        estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre("Pendiente").id
         
-        solicitudes = SolicitudesRepository.get_filter_by_tipo(tipo)
-    
-        for solicitud in solicitudes:
+        for solicitud in solicitudes_levantamiento:
             
-            LevantamientosService.aprobar_rechazar_solicitud(solicitud.id)
-    
+                LevantamientosService.aprobar_rechazar_solicitud(solicitud.solicitud_data.id)
+           
+           
     @staticmethod
     def obtener_solicitudes_con_levantamiento():
         solicitudes = SolicitudesLevantamientoRepository.get_last_solicitudes()
