@@ -19,6 +19,10 @@
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
+.tipo-3 {
+    width: 600px;
+}
+
 .modal-header {
     display: flex;
     justify-content: space-between;
@@ -191,6 +195,13 @@
     font-size: 16px;
 }
 
+.modal-horizontal {
+    gap: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
 
 @media (max-width: 768px) {
     .modal-contenido {
@@ -226,4 +237,11 @@
         margin-left: 1rem;
     }
 
+    .modal-horizontal{
+        flex-direction: column;
+    }
+
+    .progra-select{
+        width: 100% !important;
+    }
 }
