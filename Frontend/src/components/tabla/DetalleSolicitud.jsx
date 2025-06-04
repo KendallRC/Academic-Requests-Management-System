@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './DetalleSolicitud.css';
+import axios from 'axios';
 import Tabla from './Tabla';
 
 const REJECTION_REASONS = [
@@ -12,15 +13,17 @@ const REJECTION_REASONS = [
 ];
 
 const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const [showChangeStateOverlay, setShowChangeStateOverlay] = useState(false);
     const [newSelectedState, setNewSelectedState] = useState('');
 
     const [showRejectionReasonModal, setShowRejectionReasonModal] = useState(false);
     const [selectedPredefinedReason, setSelectedPredefinedReason] = useState('');
     const [customRejectionReason, setCustomRejectionReason] = useState('');
-
+    const [modalMensaje, setModalMensaje] = useState('');
 
     useEffect(() => {
+
         if (solicitud) {
             setNewSelectedState(solicitud.estado);
         }
@@ -47,7 +50,54 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
         setShowChangeStateOverlay(false);
     };
 
-    const handleConfirmChangeState = () => {
+    const handleAcceptRequest = async () => {
+
+        try {
+            if (tipoSolicitud == "inclusion"){
+
+                await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
+                    {
+                        id: solicitud.id
+
+                    }, 
+                    {
+                        withCredentials: true
+                    }
+                )
+
+                setModalMensaje('Curso guardado exitosamente.');
+                setIsSaved(true);
+
+            }
+
+            else{
+
+                await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
+                    {
+                        id: solicitud.id
+                        
+                    }, 
+                    {
+                        withCredentials: true
+                    }
+                );
+
+                setModalMensaje('Curso guardado exitosamente.');
+                setIsSaved(true);
+            }
+
+
+        } catch (err) {
+            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+            setModalMensaje(mensaje);
+        }
+
+        onChangeState(solicitud.id, "Aprobada", ''); 
+        setShowChangeStateOverlay(false);
+        
+    };
+
+    const handleConfirmChangeState = async () => {
         if (newSelectedState && newSelectedState !== solicitud.estado) {
             if (newSelectedState === "Rechazada") {
                 setShowChangeStateOverlay(false); // Close current overlay
@@ -55,6 +105,51 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                 setCustomRejectionReason('');
                 setShowRejectionReasonModal(true); // Open reason modal
             } else {
+
+                console.log(solicitud.curso_matricular, solicitud.carne, solicitud.numero_grupo,
+                    solicitud.periodo, solicitud.anho)
+                
+                try {
+
+                    if (tipoSolicitud == "inclusion"){
+
+                        await axios.post(`${API_URL}/solicitudes/inclusion/aprobar`, 
+                            {
+                                id: solicitud.id
+
+                            }, 
+                            {
+                                withCredentials: true
+                            }
+                        )
+
+                        setModalMensaje('Curso guardado exitosamente.');
+                        setIsSaved(true);
+
+                    }
+
+                    else{
+
+                        await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 
+                            {
+                                id: solicitud.id
+                                
+                            }, 
+                            {
+                                withCredentials: true
+                            }
+                        );
+
+                        setModalMensaje('Curso guardado exitosamente.');
+                        setIsSaved(true);
+                    }
+
+
+                } catch (err) {
+                    const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+                    setModalMensaje(mensaje);
+                }
+
                 onChangeState(solicitud.id, newSelectedState, ''); 
                 setShowChangeStateOverlay(false);
             }
@@ -67,10 +162,53 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
         setShowRejectionReasonModal(true);
     };
 
-    const handleSubmitRejectionWithReason = () => {
+    const handleSubmitRejectionWithReason = async () => {
         let finalReason = selectedPredefinedReason;
         if (selectedPredefinedReason === "Otro (especificar)") {
             finalReason = customRejectionReason.trim() || "Otro";
+        }
+
+        try {
+
+            if (tipoSolicitud == "inclusion"){
+
+                await axios.post(`${API_URL}/solicitudes/inclusion/rechazar`, 
+                    {
+                        id: solicitud.id,
+                        retroalimentacion: finalReason
+
+                    }, 
+                    {
+                        withCredentials: true
+                    }
+                )
+
+                setModalMensaje('Curso guardado exitosamente.');
+                setIsSaved(true);
+
+            }
+
+            else{
+
+                await axios.post(`${API_URL}/solicitudes/levantamiento/rechazar`, 
+                    {
+                        id: solicitud.id,
+                        retroalimentacion: finalReason
+                        
+                    }, 
+                    {
+                        withCredentials: true
+                    }
+                );
+
+                setModalMensaje('Curso guardado exitosamente.');
+                setIsSaved(true);
+            }
+
+
+        } catch (err) {
+            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
+            setModalMensaje(mensaje);
         }
 
 
@@ -143,7 +281,7 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
             <div className="detail-actions">
                 {solicitud.estado === 'Pendiente' ? (
                     <>
-                        <button className="btn-aceptar" onClick={() => onChangeState(solicitud.id, "Aprobada", '')}>Aceptar</button>
+                        <button className="btn-aceptar" onClick={handleAcceptRequest}>Aceptar</button>
                         <button className="btn-rechazar" onClick={handleInitiateDirectRejection}>Rechazar</button>
                     </>
                 ) : (
@@ -173,7 +311,6 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                                 onChange={(e) => setNewSelectedState(e.target.value)}
                                 className="status-select-overlay"
                             >
-                                <option value="Pendiente">Pendiente</option>
                                 <option value="Aprobada">Aprobada</option>
                                 <option value="Rechazada">Rechazada</option>
                             </select>

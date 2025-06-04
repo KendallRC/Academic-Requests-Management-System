@@ -1,8 +1,9 @@
 
 class SolicitudLevantamientoDTO:
     def __init__(self, solicitud):
+        
         self.id = solicitud.solicitud_data.id
-        self.estado = solicitud.solicitud_data.estado_rel.nombre
+        self.estado = solicitud.estado_rel.nombre
         self.carne = solicitud.solicitud_data.carne_estudiante
         self.nombre_estudiante = solicitud.solicitud_data.estudiante.nombre
         self.curso_matricular = (solicitud.curso_matricular + " " + 
@@ -11,6 +12,9 @@ class SolicitudLevantamientoDTO:
             solicitud.curso_levantamiento.curso_levantar_data.nombre)
         self.situacion_especial = solicitud.solicitud_data.situacion_especial
         self.retroalimentacion = solicitud.solicitud_data.retroalimentacion
+        self.periodo = solicitud.solicitud_data.periodo
+        self.anho = solicitud.solicitud_data.anho
+
      
     def to_dict(self):
         return {
@@ -21,6 +25,8 @@ class SolicitudLevantamientoDTO:
             'curso_matricular': self.curso_matricular,
             'curso_levantar': self.curso_levantar,
             'situacion_especial': self.situacion_especial,
-            'retroalimentacion': self.retroalimentacion
+            'retroalimentacion': self.retroalimentacion,
+            'periodo': self.periodo,
+            'anho': self.anho
         }
         

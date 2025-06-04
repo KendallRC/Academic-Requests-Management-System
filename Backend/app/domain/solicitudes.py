@@ -40,7 +40,7 @@ class SolicitudesLevantamiento(db.Model):
     # Relación hacia solicitudes
     solicitud_data = db.relationship('Solicitudes', backref='levantamientos')
     
-    estado = db.Column(db.Integer, db.ForeignKey('estado_solicitudes.id'))
+    estado_rel = db.relationship('EstadoSolicitudes')
     
     
     

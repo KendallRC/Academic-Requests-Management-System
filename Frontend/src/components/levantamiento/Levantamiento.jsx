@@ -38,6 +38,8 @@ const Levantamiento = () => {
                 curso_levantar: s.curso_levantar,  // usar periodo directamente
                 retroalimentacion: s.retroalimentacion,        // usar año directamente
                 situacion_especial: s.situacion_especial,
+                periodo: s.periodo,
+                anho: s.anho,
                 sede: "Cartago"
             }));
 
@@ -172,19 +174,7 @@ const Levantamiento = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <select  
-                        className='periodo-select'
-                        onChange={(e) => {
-                            
-                        }}
-                    >
-                        <option value="Todas" >Periodo</option>
-                        {periodos.map((periodo) => (
-                            <option key={periodo.id} value={periodo.tipo}>
-                                {periodo.name} ({periodo.tipo.charAt(0).toUpperCase() + periodo.tipo.slice(1)})
-                            </option>
-                        ))}
-                    </select>
+            
                 </div>
 
                 <Tabla
