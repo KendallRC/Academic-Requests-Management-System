@@ -1,5 +1,6 @@
 from extensions import db
 from sqlalchemy import func, case
+from domain.recepcion_solicitudes import Periodo
 from domain.anteproyecto import Anteproyecto, EstadoAnteproyecto
 from domain.grupo import Grupo
 from domain.solicitudes import Solicitudes, EstadoSolicitudes, SolicitudesInclusion, SolicitudesLevantamiento
@@ -121,9 +122,34 @@ class EstadisticasRepository:
 
     @staticmethod
     def dias_restantes_levantamiento():
+        
+        # Paso 1: Obtener el último año registrado
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesLevantamiento.anho))
+            .scalar()
+        )
+        
+        # Paso 2: Prioridad de nombres de periodos
+        prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
+        
+        periodo_prioritario = (
+            db.session.query(Periodo)
+            .join(RecepcionSolicitudesLevantamiento, RecepcionSolicitudesLevantamiento.periodo == Periodo.id)
+            .filter(
+                RecepcionSolicitudesLevantamiento.anho == ultimo_anho,
+                Periodo.nombre.in_(prioridad_nombres)
+            )
+            .order_by(
+                db.func.field(Periodo.nombre, *prioridad_nombres)
+            )
+            .first()
+        )
+
         levantamiento = (db.session.query(RecepcionSolicitudesLevantamiento)
                         .filter(RecepcionSolicitudesLevantamiento.estado == 1)
                         .filter(RecepcionSolicitudesLevantamiento.fecha_final.isnot(None))
+                        .filter(RecepcionSolicitudesLevantamiento.anho == ultimo_anho)
+                        .filter(RecepcionSolicitudesLevantamiento.periodo == periodo_prioritario.id)
                         .order_by(RecepcionSolicitudesLevantamiento.fecha_final.asc())
                         .first())
 
@@ -137,9 +163,34 @@ class EstadisticasRepository:
 
     @staticmethod
     def dias_restantes_inclusion():
+        
+        # Paso 1: Obtener el último año registrado
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesInclusion.anho))
+            .scalar()
+        )
+        
+        # Paso 2: Prioridad de nombres de periodos
+        prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
+        
+        periodo_prioritario = (
+            db.session.query(Periodo)
+            .join(RecepcionSolicitudesInclusion, RecepcionSolicitudesInclusion.periodo == Periodo.id)
+            .filter(
+                RecepcionSolicitudesInclusion.anho == ultimo_anho,
+                Periodo.nombre.in_(prioridad_nombres)
+            )
+            .order_by(
+                db.func.field(Periodo.nombre, *prioridad_nombres)
+            )
+            .first()
+        )
+
         inclusion = (db.session.query(RecepcionSolicitudesInclusion)
                     .filter(RecepcionSolicitudesInclusion.estado == 1)
                     .filter(RecepcionSolicitudesInclusion.fecha_final.isnot(None))
+                    .filter(RecepcionSolicitudesInclusion.anho == ultimo_anho)
+                    .filter(RecepcionSolicitudesInclusion.periodo == periodo_prioritario.id)
                     .order_by(RecepcionSolicitudesInclusion.fecha_final.asc())
                     .first())
 
