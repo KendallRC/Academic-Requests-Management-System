@@ -36,6 +36,17 @@ class CursosLevantamientoRepository:
             return False
         
         
+    @staticmethod
+    def get_cursos_levantables_by_curso_matricular(codigo):
+        return db.session.query(Curso).join(
+                CursosLevantamiento,
+                Curso.codigo == CursosLevantamiento.curso_levantar
+            ).filter(
+                CursosLevantamiento.curso_matricular == codigo,
+                Curso.activo == True
+            ).all()
+            
+        
         
         
         
@@ -105,6 +116,7 @@ class CursoRepository:
     @staticmethod
     def get_by_codigo(codigo):
         return Curso.query.filter_by(activo=True, codigo=codigo).first()
+
 
     @staticmethod
     def get_all_by_estado(estado):

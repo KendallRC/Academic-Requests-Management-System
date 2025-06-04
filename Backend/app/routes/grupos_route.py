@@ -23,6 +23,8 @@ def crear_grupo():
 @role_required('Asistente', 'Estudiante')
 def obtener_grupos():
     grupos = GruposRepository.get_all()
+    
+    grupos = [GrupoDTO(grupo).to_dict() for grupo in grupos]
     return jsonify(grupos), 200
 
 # Ruta para obtener todos los grupos
@@ -32,7 +34,9 @@ def obtener_grupos_por_codigo_curso():
     codigo_curso = request.args.get('codigo_curso')
     grupos = GruposRepository.get_filter_by_codigo(codigo_curso)
     if grupos:
+        grupos = [GrupoDTO(grupo).to_dict() for grupo in grupos]
         return jsonify(grupos), 200
+       
     return jsonify({'error': 'No hay grupos con el código de curso especificado'}),
 
 # Ruta para actualizar un grupo por código de curso y número

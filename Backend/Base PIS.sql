@@ -11,7 +11,7 @@ CREATE TABLE usuarios (
     carne VARCHAR(20) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     apellido VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
     contrasena VARCHAR(255) NOT NULL,
     rol INT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1,
@@ -72,7 +72,7 @@ CREATE TABLE solicitudes (
 CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
-    estado BOOLEAN NOT NULL,
+    estado_inclusion BOOLEAN NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1
 );
 

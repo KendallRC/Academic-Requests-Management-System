@@ -134,6 +134,9 @@ def validar_informe_matricula():
     carne = request.form.get('carne')
     periodo = request.form.get('periodo')
     anho = request.form.get('anho')
+    
+    periodo = "2"
+    anho = "2022"
 
     # Validación básica del archivo
     if not archivo or archivo.filename == '' or not archivo.filename.lower().endswith('.pdf'):

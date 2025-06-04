@@ -11,3 +11,5 @@ class CursoDTO:
             'nombre': self.nombre,
             'estado': self.estado
         }
+
+

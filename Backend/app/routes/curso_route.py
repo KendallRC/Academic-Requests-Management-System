@@ -1,7 +1,8 @@
 from flask import Blueprint, jsonify, request
-from repositories.curso_repository import CursoRepository
+from repositories.curso_repository import CursoRepository, CursosLevantamientoRepository
 from middleware.jwt_decorators import role_required
 from application.services.cursos_service import CursosService
+from application.dtos.curso_dto import CursoDTO
 
 curso_bp = Blueprint('curso', __name__, url_prefix='/curso')
 
@@ -94,3 +95,15 @@ def eliminar_curso():
     
     return jsonify({'message': 'Cursos eliminados exitosamente'}), 200
 
+
+
+@curso_bp.route('/posibles_levantar', methods=['GET'])
+@role_required('Estudiante')
+def get_posibles_levantar():
+    codigo = request.args.get('codigo_curso_matricular')
+    
+    cursos = CursosLevantamientoRepository.get_cursos_levantables_by_curso_matricular(codigo)
+
+    cursos = [CursoDTO(curso).to_dict() for curso in cursos]
+    return jsonify(cursos), 200
+   
