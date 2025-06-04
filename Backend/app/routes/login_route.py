@@ -1,6 +1,8 @@
-from flask import Blueprint, jsonify, request, make_response
+from flask import Blueprint, jsonify, request, make_response, session
 from domain.usuario import Usuario  # o como tengas el modelo
 from application.services.login_service import LoginService
+from repositories.usuario_repository import UserRepository
+from application.dtos.usuario_dto import UsuarioDTO
 
 login_bp = Blueprint('login', __name__, url_prefix='/login')
 
@@ -30,11 +32,27 @@ def login():
             secure=False,  # Cambiar a True en producción con HTTPS
             max_age=21600  # 6 horas
         )
+        session['user_email'] = email
         return response
     else:
         return jsonify({'error': 'Invalid credentials'}), 401
 
-    
+
+@login_bp.route('/me', methods=['GET'])
+def get_current_user():
+    email = session.get('user_email')
+    if email:
+        user = UserRepository.get_user_by_email (email)
+        if not user:
+            return jsonify({"error": "User not found or not active"}), 404
+
+        user_data = UsuarioDTO.to_dict(user) # Assuming UsuarioDTO.to_dict can take a user model instance
+
+        return jsonify(user_data), 200
+    else:
+        return jsonify({'error': 'No autenticado'}), 401
+
+
 @login_bp.route('generar_contraseña_temporal', methods=['POST'])   
 def generar_contraseña_temporal():
     data = request.get_json()
@@ -76,6 +94,7 @@ def user_info():
 
 @login_bp.route('logout', methods=['POST'])
 def logout():
+    session.clear()
     response = make_response(jsonify({"message": "Logout exitoso"}), 200)
     response.set_cookie(
         "access_token", "",  # Valor vacío

@@ -1,4 +1,5 @@
 import React, { useState, useEffect  } from 'react';
+import axios from 'axios';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import { MdOutlineEdit } from "react-icons/md";
@@ -6,24 +7,40 @@ import './Perfil.css';
 import ModalMessage from '../../pages/ModalMessage';
 
 const Perfil = () => {
+    const API_URL = import.meta.env.VITE_API_URL;
+
     const [isEditing, setIsEditing] = useState(false);
-    const [nombre, setNombre] = useState('Joselyn');
-    const [apellidos, setApellidos] = useState('Montero Rodríguez');
+    const [nombre, setNombre] = useState('');
+    const [apellidos, setApellidos] = useState('');
+    const [carnet, setCarnet] = useState('');
+    const [correo, setCorreo] = useState('');
     const [contraseña, setContraseña] = useState('');
     const [confirmarContraseña, setConfirmarContraseña] = useState('');
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState(false);
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
-        if (contraseña && confirmarContraseña && contraseña !== confirmarContraseña) {
-            setError("Las contraseñas no coinciden.");
-        } else {
-            setError("");
-        }
-    }, [contraseña, confirmarContraseña]);
+        const fetchData = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/login/me`, {
+                withCredentials: true
+            });
+
+            const result = response.data;
+            setNombre (result.nombre);
+            setApellidos(result.apellido);
+            setCarnet(result.carne);
+            setCorreo(result.email);
+
+            console.log(result);
+            } catch (error) {
+            console.error("Error al cargar la información del usuario:", error);
+            }
+        };
+
+        fetchData();
+        }, []);
 
     const save = async () => {
         setModalTipo(2);
@@ -96,10 +113,10 @@ const Perfil = () => {
                 <div className="perfil-field">
                     <label className="perfil-label">Carnet</label>
                     <input className="perfil-input"
-                        type="number"
+                        type="text"
                         id="carnet"
                         name="carnet"
-                        value="2022136356"
+                        value={carnet}
                         disabled/>
                 </div>
                 <div className="perfil-field">
@@ -108,7 +125,7 @@ const Perfil = () => {
                         type="email"
                         id="email"
                         name="email"
-                        value="josmontero@estudiantec.cr"
+                        value={correo}
                         disabled/>
                 </div>
                 <div className="perfil-field-password ">

@@ -84,6 +84,14 @@ class UserRepository:
         return Usuario.query.filter_by(carne=carne, activo=True).first()
 
     @staticmethod
+    def get_user_by_email(email):
+        """
+        Retrieves a user by their email.
+        """
+        return Usuario.query.filter_by(email=email, activo=True).first()
+
+
+    @staticmethod
     def actualizar_usuario(carne, datos_actualizados):
         usuario = Usuario.query.filter_by(carne=carne, activo=True).first()
         if not usuario:
