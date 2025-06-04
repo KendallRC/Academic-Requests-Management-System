@@ -84,7 +84,7 @@ def borrar_usuario():
 
 # Ruta para obtener todos los usuarios.
 #@role_required('Asistente')
-@usuario_bp.route('/', methods=['GET'])
+@usuario_bp.route('', methods=['GET'])
 def obtener_usuarios():
    
     return jsonify(UsuariosService.get_all()), 200

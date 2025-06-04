@@ -40,7 +40,7 @@ def registrar_usuarios_excel():
 @anteproyecto_bp.route('/get_all', methods=['GET'])
 #@role_required('Profesora')
 def get_all():
-    return jsonify(AnteproyectosService.get_all()), 201
+    return jsonify(AnteproyectosService.get_all()), 200
 
 
 @anteproyecto_bp.route('/agregar_anteproyecto', methods=['POST'])

@@ -28,7 +28,7 @@ def login():
             httponly=True,
             samesite="Lax",
             secure=False,  # Cambiar a True en producción con HTTPS
-            max_age=10800
+            max_age=21600  # 6 horas
         )
         return response
     else:
