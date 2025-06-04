@@ -134,7 +134,7 @@ class UserRepository:
         return Usuario.query.filter_by(rol=rol, activo=True).first().carne
     
     @staticmethod
-    def set_passsword(email, password):
+    def set_password(email, password):
         
         user = UserRepository.get_user_filter_by_email(email=email)
         if user:
