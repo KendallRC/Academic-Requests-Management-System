@@ -1,0 +1,40 @@
+.historial-estudiante-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--azulTEC);
+}
+
+.historial-estudiante-title{
+    font-size: 1.8rem;
+    margin-top: 8px;
+    margin-bottom: 20px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.historial-estudiante-header-icons{
+    display: flex;
+    gap: 1rem;
+}
+
+.historial-estudiante-icon{
+    cursor: pointer;
+    font-size: 1.75rem;
+}
+
+.historial-estudiante-icon:hover{
+    color: #72adf0;
+}
+
+@media (max-width: 768px) {
+    .historial-estudiante-title,
+    .historial-estudiante-icon {
+        font-size: 1.25rem;
+    }
+
+    .historial-estudiante-header-icons{
+        gap: 0.5rem;
+    }
+}
+
