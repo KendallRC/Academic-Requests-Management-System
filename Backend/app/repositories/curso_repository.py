@@ -5,6 +5,12 @@ class CursosLevantamientoRepository:
 
     @staticmethod
     def create(curso_matricular, curso_levantar, tipo):
+        
+        existente = CursosLevantamientoRepository.get_tipo_curso_levantar(curso_matricular, curso_levantar)
+        
+        if existente:
+            return existente
+        
         nuevo = CursosLevantamiento(curso_matricular=curso_matricular, curso_levantar=curso_levantar, 
                                     tipo=tipo)
         db.session.add(nuevo)
@@ -70,7 +76,9 @@ class CursoRepository:
             db.session.commit()
             return True 
         else:
-            return False
+            curso_existe.activo = True
+            db.session.commit()
+            return True
         
 
     def edit(codigo, nombre, estado):
