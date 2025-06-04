@@ -23,8 +23,8 @@ def registrar_usuario():
 # Ruta para registrar múltiples usuarios desde un archivo Excel.
 # Recibe un form-data con: archivo (Excel con datos de usuarios).
 # Retorna los usuarios creados o un error si el archivo es inválido.
-@role_required('Asistente')
 @usuario_bp.route('/usuarios_excel', methods=['POST'])
+#@role_required('Asistente')
 def registrar_usuarios_excel():
     
     #Endpoint para registrar usuarios desde un archivo Excel.
@@ -54,8 +54,8 @@ def registrar_usuarios_excel():
 # Ruta para modificar un usuario existente identificado por su carne.
 # Recibe un JSON con los campos a actualizar.
 # Retorna el usuario actualizado o un error si no existe.
-@role_required('Asistente')
 @usuario_bp.route('/<carne>', methods=['PUT'])
+#@role_required('Asistente')
 def modificar_usuario(carne):
     datos = request.get_json()
     usuario = UserRepository.actualizar_usuario(carne, datos)
@@ -66,8 +66,8 @@ def modificar_usuario(carne):
 
 # Ruta para eliminar un usuario existente identificado por su carne.
 # No recibe body. Elimina al usuario indicado si existe.
-@role_required('Asistente')
 @usuario_bp.route('/', methods=['DELETE'])
+#@role_required('Asistente')
 def borrar_usuario():
     
     data = request.json
@@ -82,8 +82,8 @@ def borrar_usuario():
         return jsonify({'message': 'Hubo un error'}), 404
 
 # Ruta para obtener todos los usuarios.
-#@role_required('Asistente')
 @usuario_bp.route('/', methods=['GET'])
+#@role_required('Asistente')
 def obtener_usuarios():
    
     return jsonify(UsuariosService.get_all()), 200

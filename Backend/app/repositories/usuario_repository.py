@@ -38,6 +38,8 @@ class UserRepository:
         for data in lista_datos:
             usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
             if usuario_existente:
+                usuario_existente.activo = not usuario_existente.activo
+                db.session.commit()
                 # Si el carne ya existe, omitir este usuario
                 usuarios_omitidos.append({
                     'carne': data['carne'],
