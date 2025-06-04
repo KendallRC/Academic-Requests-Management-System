@@ -61,7 +61,7 @@ class LoginService:
         if result is False:
             return result, response
 
-        result = UserRepository.set_password(email, new_password)
+        result = UserRepository.set_passsword(email, new_password)
         
         if result is False:
             return result, "El usuario no está registrado"
