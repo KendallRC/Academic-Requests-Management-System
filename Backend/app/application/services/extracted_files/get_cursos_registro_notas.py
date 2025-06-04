@@ -29,14 +29,19 @@ def get_cursos_notas(pdf_file):
                         estado = parts[1]
                         nota = int(parts[2])  
                         curso = " ".join(parts[3:-3]) 
-                        codigo_curso = curso.split("-")[1]
+                        try:
+                            codigo_curso = curso.split("-")[1]
+                        except:
+                            continue
+                        
                         curso = curso.split("-")[0]
+                        
                         curso_dict = {
                             "estado": estado,
                             "nota": nota,
                             "codigo": codigo_curso
                         }
-
+                        
                         cursos.append(curso_dict)
                         
                     #######################  CASO 2 ########################
@@ -48,7 +53,10 @@ def get_cursos_notas(pdf_file):
                         estado = parts[0]
                         nota = int(parts[1])
                         curso = " ".join(parts[2:-3])
-                        codigo_curso = curso.split("-")[1]
+                        try:
+                            codigo_curso = curso.split("-")[1]
+                        except:
+                            continue
                         curso = curso.split("-")[0]
                         curso_dict = {
                             "estado": estado,
