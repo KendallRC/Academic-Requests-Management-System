@@ -20,6 +20,13 @@ const Perfil = () => {
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [showPassword, setShowPassword] = useState(false);
 
+    const [datosOriginales, setDatosOriginales] = useState({
+        nombre: '',
+        apellidos: '',
+        carnet: '',
+        correo: '',
+    });
+
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -32,6 +39,13 @@ const Perfil = () => {
                 setApellidos(result.apellido);
                 setCarnet(result.carne);
                 setCorreo(result.email);
+
+                setDatosOriginales({
+                    nombre: result.nombre,
+                    apellidos: result.apellido,
+                    carnet: result.carne,
+                    correo: result.email,
+                });
             } catch (error) {
                 setModalTipo(1);
                 setModalMensaje("Error al cargar la información del usuario:", error,". Por favor intente de nuevo.")
@@ -66,6 +80,42 @@ const Perfil = () => {
         }
     };
 
+    const hayCambios = () => {
+        return (
+            nombre !== datosOriginales.nombre ||
+            apellidos !== datosOriginales.apellidos ||
+            contraseña !== '' ||
+            confirmarContraseña !== ''
+        );
+    };
+
+    const confirmAction = async () => {
+        if (hayCambios()){
+            setModalTipo(2);
+            setModalMensaje('Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?');
+        } else{
+            setIsEditing(false);
+        }
+    }
+
+    const dontSave = async () => {
+        setNombre(datosOriginales.nombre);
+        setApellidos(datosOriginales.apellidos);
+        setCarnet(datosOriginales.carnet);
+        setCorreo(datosOriginales.correo);
+        setContraseña('');
+        setConfirmarContraseña('');
+        setIsEditing(false);
+    }
+
+    const handleModalConfirm = async () => {
+        if (modalMensaje == "Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?"){
+            await dontSave ();
+        } else {
+            await handleSave ();
+        }
+    }
+
     return (
         <div className="perfil-container">
             <div className="perfil-header">
@@ -73,7 +123,7 @@ const Perfil = () => {
                     {isEditing && (
                         <IoIosArrowBack
                             className="perfil-header-icon-back"
-                            onClick={() => setIsEditing(false)}
+                            onClick={confirmAction}
                             title="Cancelar edición"
                         />
                     )}
@@ -181,8 +231,15 @@ const Perfil = () => {
             <ModalMessage
                 tipo={modalTipo}
                 mensaje={modalMensaje}
-                onClose={() => setModalMensaje('')}
-                onConfirm={async () => {await handleSave();}}
+                onClose={async () => {
+                    setModalMensaje('');
+                    if (modalMensaje === "Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?") {
+                        await dontSave();
+                    }
+                }}
+                onConfirm={async () => {
+                    await handleModalConfirm();
+                }}
             />
         </div>
     );
