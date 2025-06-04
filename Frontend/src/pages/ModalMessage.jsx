@@ -123,7 +123,8 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadRes
             onFileUploadResult?.({ success: true });
 
         } catch (error) {
-            setMensajeDropFile("Error al procesar el archivo archivo:", error);
+            console.log(error);
+            setMensajeDropFile("Error al procesar el archivo archivo excel, debe contener las columnas: Carne, Nombre, Apellido y Email.");
             setIsFileError(true);
         }
     };
