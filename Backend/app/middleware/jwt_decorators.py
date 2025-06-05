@@ -19,9 +19,10 @@ def role_required(*roles):
             if user_role is None:
                 return jsonify(msg="Rol no especificado en el token"), 403
 
-            if user_role not in roles:
-                return jsonify(msg="No tienes permiso para acceder a esta ruta"), 403
+            # Permitir siempre si es Administrador
+            if user_role == 'Administrador' or user_role in roles:
+                return fn(*args, **kwargs)
 
-            return fn(*args, **kwargs)
+            return jsonify(msg="No tienes permiso para acceder a esta ruta"), 403
         return wrapper
     return decorator
