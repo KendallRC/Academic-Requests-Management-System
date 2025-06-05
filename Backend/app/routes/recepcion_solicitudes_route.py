@@ -16,7 +16,7 @@ recepcion_bp = Blueprint('recepcion_solicitudes', __name__, url_prefix='/recepci
 # Recibe un JSON con: periodo (str), anho (int).
 
 @recepcion_bp.route('/inclusion/cambiar_estado', methods=['PUT'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def toggle_estado_inclusion_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
@@ -42,7 +42,7 @@ def toggle_estado_inclusion_parametrizado():
 # Recibe un JSON con: periodo (str), anho (int).
 
 @recepcion_bp.route('/levantamiento/cambiar_estado', methods=['PUT'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def toggle_estado_levantamiento_parametrizado():
     data = request.get_json()
     periodo = data.get('periodo')
@@ -69,7 +69,7 @@ def toggle_estado_levantamiento_parametrizado():
 # Lanza un job que se ejecutará en ese rango de tiempo.
 
 @recepcion_bp.route('/inclusion/asignar_fechas', methods=['POST'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def asignar_fechas_inclusion():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
@@ -101,7 +101,7 @@ def asignar_fechas_inclusion():
 # Lanza un job que se ejecutará en ese rango de tiempo.
 
 @recepcion_bp.route('/levantamiento/asignar_fechas', methods=['POST'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def asignar_fechas_levantamiento():
     data = request.get_json()
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
@@ -125,7 +125,7 @@ def asignar_fechas_levantamiento():
 
 
 @recepcion_bp.route('/levantamiento/estado', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def getEstadoLevantamiento():
     
     periodo = request.args.get('periodo') 
@@ -144,7 +144,7 @@ def getEstadoLevantamiento():
     
     
 @recepcion_bp.route('/inclusion/estado', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente')
 def getEstadoInclusion():
     
     periodo = request.args.get('periodo') 

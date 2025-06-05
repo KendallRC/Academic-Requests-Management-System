@@ -40,8 +40,8 @@ def obtener_grupos_por_codigo_curso():
     return jsonify({'error': 'No hay grupos con el código de curso especificado'}),
 
 # Ruta para actualizar un grupo por código de curso y número
-@role_required('Asistente')
 @grupo_bp.route('/modificar_grupo', methods=['POST'])
+@role_required('Asistente')
 def modificar_grupo():
     datos = request.get_json()
     codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
@@ -52,8 +52,8 @@ def modificar_grupo():
 
 
 # Ruta para eliminar un grupo por código de curso y número
-@role_required('Asistente')
 @grupo_bp.route('/<codigo>/<int:numero>', methods=['DELETE'])
+@role_required('Asistente')
 def eliminar_grupo(codigo, numero):
     exito = GruposRepository.delete(codigo, numero)
     if exito:

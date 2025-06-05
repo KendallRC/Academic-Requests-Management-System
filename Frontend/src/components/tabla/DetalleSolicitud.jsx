@@ -116,13 +116,7 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                                 withCredentials: true
                             }
                         );
-
-                        console.log("completa la inclusion")
-                        console.log(solicitud.id)
-
                     }
-
-
                     else{
 
                         const response = await axios.post(`${API_URL}/solicitudes/levantamiento/aprobar`, 

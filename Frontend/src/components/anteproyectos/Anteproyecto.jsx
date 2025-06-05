@@ -192,18 +192,14 @@ const Anteproyecto = () => {
                 }
             );
 
-            setModalTipo(1);
-            setModalMensaje('Curso guardado exitosamente.');
-            setIsSaved(true);
-
+          
             // Si no:
             //setModalTipo(1);
             //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
 
         } catch (err) {
             const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
-            setModalTipo(1);
-            setModalMensaje(mensaje);
+            console.log(mensaje)
         }
 
         if (isEditMode && editingStudent) {

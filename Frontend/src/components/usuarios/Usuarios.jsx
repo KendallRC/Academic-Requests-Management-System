@@ -21,7 +21,9 @@ const Usuarios = () => {
 
     const fetchUsuarios = async () => {
         try {
-            const response = await axios.get(`${API_URL}/usuarios/`);
+            const response = await axios.get(`${API_URL}/usuarios/`, {
+                        withCredentials: true
+                    });
             const result = response.data;
 
             const roles = {

@@ -28,10 +28,6 @@ def create_app():
     scheduler.init_app(app)
     jwt.init_app(app) 
     
-    # 🔹 Registrar Blueprints
-    from routes.prueba_route import prueba_bp
-    app.register_blueprint(prueba_bp)
-
     from routes.usuario_route import usuario_bp
     app.register_blueprint(usuario_bp)
 

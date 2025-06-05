@@ -46,7 +46,6 @@ Aprobado
 Rechazado
 
 
-
 ## Endpoints
 
 ### Ruta para Login 

@@ -99,7 +99,7 @@ class ReporteService:
         ])
 
         inclusiones = SolicitudesService.obtener_solicitudes_con_inclusion()
-        
+     
         for solicitud, inclusion in inclusiones:
             ws.append([
                 solicitud.id,

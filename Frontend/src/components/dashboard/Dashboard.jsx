@@ -115,7 +115,10 @@ const Dashboard = () => {
                 let response;
                 let result;
                 if (userRole == 'Asistente'|| userRole == 'Administrador'){
-                    response = await axios.get(`${API_URL}/estadisticas/asistente`);
+                    response = await axios.get(`${API_URL}/estadisticas/asistente`, {
+                        withCredentials: true
+                    });
+
                     result = response.data;
                     setRecepcionInclusiones(result.dias_restantes_inclusiones);
                     setRecepcionLevantamientos(result.dias_restantes_levantamientos);
@@ -140,7 +143,9 @@ const Dashboard = () => {
                     });
 
                 } else {
-                    response = await axios.get(`${API_URL}/estadisticas/profesor`);
+                    response = await axios.get(`${API_URL}/estadisticas/profesor`, {
+                        withCredentials: true
+                    });
                     result = response.data;
                     setTotalAnteproyectos(result.total_anteproyectos);
                     setPorcentajeAnteproyectos({

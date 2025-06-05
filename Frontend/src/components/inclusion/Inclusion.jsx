@@ -94,6 +94,7 @@ const Inclusion = () => {
             } : s
         );
         setSolicitudes(newSolicitudes);
+        setStateChanged(true); // Mark that there are unsaved changes
 
         if (newSolicitudes.length === 0) {
             setSelectedSolicitud(null);
