@@ -310,6 +310,14 @@ def rechazar_solicitud_levantamiento():
 def get_all_solicitudes_inclusion():
     return jsonify(SolicitudesService.obtener_solicitudes_con_inclusion()), 201
 
+
+# Ruta para listar todas las solicitudes de inclusion
+@solicitud_bp.route('/inclusion/get_cupos', methods=['GET'])
+#@role_required('Asistente')
+def get_cupos_solicitud():
+    id = request.args.get('id')
+    return jsonify(SolicitudesService.get_cupos_solicitud(id)), 201
+
 # Ruta para listar todas las solicitudes de inclusion
 @solicitud_bp.route('/levantamiento/get_all', methods=['GET'])
 #@role_required('Asistente')

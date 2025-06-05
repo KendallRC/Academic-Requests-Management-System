@@ -55,6 +55,16 @@ class SolicitudesService:
         return solicitudes_dto
     
     @staticmethod
+    def get_cupos_solicitud(id):
+        
+        solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id)
+        
+        if solicitud is None:
+            return None
+       
+        return solicitud.grupo.cupos
+    
+    @staticmethod
     def set_solicitudesDTO(solicitudes):
         
         solicitudes_dto = []
@@ -141,6 +151,8 @@ class SolicitudesService:
         LevantamientosService.delete(solicitudes_levantamiento)
         
         return True, "Solicitudes eliminada con exito"
+    
+    
 
         
         

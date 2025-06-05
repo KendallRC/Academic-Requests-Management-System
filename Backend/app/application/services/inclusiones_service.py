@@ -103,7 +103,6 @@ class InclusionesService():
         if result is False:
             return False, "No se pudo aprobar la solicitud"
         
-        
         result = GruposRepository.update_cupos(grupo.codigo_curso, 
                                                          grupo.numero, grupo.cupos - 1)
         if result is False:

@@ -32,8 +32,8 @@ const Inclusion = () => {
                 tipo: s.tipo,
                 carne: s.carne_estudiante,
                 estado: s.estado,
-                estudiante: s.nombre_estudiante,
                 curso_matricular: s.curso_matricular,
+                estudiante: s.nombre_estudiante,
                 curso_levantar: s.curso_levantar,  // usar periodo directamente
                 retroalimentacion: s.retroalimentacion,        // usar año directamente
                 situacion_especial: s.situacion_especial,
@@ -54,7 +54,22 @@ const Inclusion = () => {
         fetchSolicitudes();
         }, []);
     
-    const handleSelectSolicitud = (solicitud) => {
+    const handleSelectSolicitud = async (solicitud) => {
+
+        try{
+            const response = await axios.get(`${API_URL}/solicitudes/inclusion/get_cupos`, {
+                params: {id: solicitud.id},
+                withCredentials: true,
+            });
+            const result = response.data;
+
+            solicitud.cupos = result;
+    
+        }
+        catch{
+            console.error("Error al cargar la solicitud:", error);
+        }
+
         setSelectedSolicitud(solicitud);
     };
 

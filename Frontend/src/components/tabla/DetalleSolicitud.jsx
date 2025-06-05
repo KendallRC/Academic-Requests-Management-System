@@ -65,6 +65,8 @@ const Detail = ({ solicitud, onChangeState, tipoSolicitud }) => {
                     }
                 );
 
+                solicitud.cupos 
+
             }
 
             else{
