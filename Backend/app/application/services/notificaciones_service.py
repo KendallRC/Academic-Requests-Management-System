@@ -12,18 +12,21 @@ class NotificacionesService:
         solicitudes = SolicitudesRepository.get_all_order_by_tipo()
         
         for solicitud in solicitudes:
-            print(solicitud.levantamientos)
             carne = solicitud.carne_estudiante
             tipo = solicitud.tipo_rel.nombre
             estado = solicitud.estado_rel.nombre
-        
             if tipo == "Levantamiento": 
-                curso = solicitud.levantamientos.curso_matricular
-                texto = "La solicitud de levantamiento, curso " + curso + ", ha sido " + estado
-             
+                if solicitud.levantamientos: # Check if the list is not empty
+                    levantamiento = solicitud.levantamientos[0]
+                    curso_levantar = (levantamiento.curso_levantar + " " +levantamiento.curso_levantamiento.curso_levantar_data.nombre)
+                    texto = "La solicitud de levantamiento, curso " + curso_levantar + ", ha sido " + estado
+                    print(texto)
             else:
-                curso = solicitud.inclusiones.curso
-                texto = "La solicitud de inclusión, curso " + curso + ", ha sido " + estado
+                if solicitud.inclusiones:
+                    inclusion = solicitud.inclusiones[0]
+                    curso_matricular = (inclusion.curso + " " + inclusion.curso_rel.nombre)
+                    texto = "La solicitud de inclusión, curso " + curso_matricular + ", ha sido " + estado
+                    print(texto)
 
             fecha_hora = datetime.now()  # Fecha y hora actual
             fecha_actual = fecha_hora.date()  # Solo la fecha
