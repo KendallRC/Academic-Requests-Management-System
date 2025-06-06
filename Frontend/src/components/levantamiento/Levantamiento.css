@@ -17,6 +17,12 @@
     flex-direction: column;
 }
 
+.levantamiento-title-container{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .levantamiento-title {
     text-align: left;
     font-size: 1.5em;
@@ -25,6 +31,15 @@
     margin-left: 10px;
     font-weight: 600;
     margin-top: 10px;
+}
+
+.levantamiento-notificar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 4px;
+    margin: 0px !important;
 }
 
 .search-container {
@@ -141,7 +156,6 @@
     align-items: center;
     margin-top: 20px;
 }
-
 
 .levantamiento-container .form-actions button{
     width: 100%;

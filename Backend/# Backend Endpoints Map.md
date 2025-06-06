@@ -12,16 +12,17 @@ This document outlines the API endpoints for the backend, detailing their purpos
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
 ## Solicitudes (Requests)
-- `GET /solicitudes/historial/estudiante` - Get student request history (Admin, Estudiante)
+- `GET /solicitudes/historial/estudiante` - Get current student's request history (Estudiante, Asistente, Admin)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
     - **Returns (200 OK):**
-        - Body (JSON): `[{"id": int, "tipo": "string", "estado": "string", "curso_levantar_matricular": "string", "periodo": "string", "anho": int, "situacion_especial": "string", "retroalimentacion": "string", ...}]`
+        - Body (JSON): `[{"id": int, "tipo": "string", "estado": "string", "curso_matricular": "string", "periodo": "string", "anho": int, "situacion_especial": "string", "retroalimentacion": "string", ...}]`
     - **Returns (401 Unauthorized / 403 Forbidden):**
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
-- `GET /solicitudes/historial` - List all requests (Public - *role commented in original, assuming Public or Asistente/Admin if auth enforced*)
-    - **Asks:** (Optional) JWT if role is enforced.
+- `GET /solicitudes/historial` - List all requests (Asistente)
+    - **Asks:**
+        - Headers: `Authorization: Bearer <jwt_token>`
     - **Returns (200 OK):**
         - Body (JSON): Array of all solicitations, similar structure to `/historial/estudiante`.
 
@@ -110,6 +111,14 @@ This document outlines the API endpoints for the backend, detailing their purpos
         - Body (JSON): `{"valor": true|false, "mensaje": "mensaje descriptivo"}`
 
 ## Usuarios (Users)
+- `GET /usuarios/me` - Get current user's details (Estudiante, Asistente, Profesora, Admin)
+    - **Asks:**
+        - Headers: `Authorization: Bearer <jwt_token>`
+    - **Returns (200 OK):**
+        - Body (JSON): `{"carne": "string", "nombre": "string", "apellido": "string", "email": "string", "rol": "string"}`
+    - **Returns (401 Unauthorized):**
+        - Body (JSON): `{"error": "Token inválido o expirado"}`
+
 - `POST /usuarios/crear_usuario` - Create user manually (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
@@ -151,9 +160,9 @@ This document outlines the API endpoints for the backend, detailing their purpos
 - `POST /curso/` - Create course (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"codigo": "string", "nombre": "string", "estado": boolean, "tipo": int}`
+        - Body (JSON): `{"codigo": "string", "nombre": "string", "estado": boolean (optional, default: true), "tipo": int (optional)}`
     - **Returns (201 Created):**
-        - Body (JSON): `{"mensaje": "Curso creado", "curso": {"codigo": "string", ...}}`
+        - Body (JSON): `{"mensaje": "Curso creado", "curso": {"codigo": "string", "nombre": "string", "estado": boolean, "tipo": int, ...}}`
     - **Returns (400 Bad Request):**
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
@@ -168,14 +177,14 @@ This document outlines the API endpoints for the backend, detailing their purpos
         - Headers: `Authorization: Bearer <jwt_token>`
         - URL Parameter: `codigo` (string)
     - **Returns (200 OK):**
-        - Body (JSON): `{"codigo": "string", "nombre": "string", ...}`
+        - Body (JSON): `{"codigo": "string", "nombre": "string", "estado": boolean, "tipo": int, "activo": boolean, ...}`
     - **Returns (404 Not Found):**
         - Body (JSON): `{"error": "Curso no encontrado"}`
 
 - `GET /curso/by_state` - Get courses by state (Asistente, Estudiante)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Query Parameter: `estado=true` or `estado=false`
+        - Query Parameter: `estado=true` or `estado=false` (or `estado=1` / `estado=0`)
     - **Returns (200 OK):**
         - Body (JSON): Array of courses filtered by `estado`.
 
@@ -183,7 +192,7 @@ This document outlines the API endpoints for the backend, detailing their purpos
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
         - URL Parameter: `codigo` (string)
-        - Body (JSON): `{"nombre": "string" (optional), "estado": boolean (optional), "tipo": int (optional), "activo": boolean (optional)}`
+        - Body (JSON): `{"nombre": "string" (optional), "estado": boolean (optional), "tipo": int (optional), "activo": boolean (optional), "nuevo_codigo": "string" (optional)}`
     - **Returns (200 OK):**
         - Body (JSON): `{"mensaje": "Curso actualizado", "curso": {"codigo": "string", ...}}`
     - **Returns (400 Bad Request / 404 Not Found):**
@@ -242,52 +251,51 @@ This document outlines the API endpoints for the backend, detailing their purpos
     - **Returns (400 Bad Request / 500 Internal Server Error):**
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
-- `GET /anteproyectos/get_all` - Get all pre-projects (Public - *role commented in original, assuming Public or Profesora/Asistente if auth enforced*)
-    - **Asks:** (Optional) JWT if role is enforced.
+- `GET /anteproyectos/get_all` - Get all pre-projects (Profesora, Asistente)
+    - **Asks:**
+        - Headers: `Authorization: Bearer <jwt_token>`
     - **Returns (200 OK):**
         - Body (JSON): `[{"carne": "string", "estado": int, "empresa": "string", "contexto": "string"}]`
 
 ## Recepción de Solicitudes (Request Reception)
-- `PUT /recepcion/levantamiento/toggle` - Toggle prerequisite waiver reception status (Asistente)
+- `PUT /recepcion/levantamiento/toggle` - Toggle prerequisite waiver reception status for current period (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}`
     - **Returns (200 OK):**
-        - Body (JSON): `{"mensaje": "Estado de recepción de levantamientos actualizado", "recepcion": {"periodo": int, "anho": int, "estado": boolean, ...}}`
-    - **Returns (400 Bad Request):**
-        - Body (JSON): `{"error": "mensaje descriptivo"}`
+        - Body (JSON): `{"mensaje": "Estado actualizado correctamente.", "nuevo_estado": true|false}`
+    - **Returns (404 Not Found):**
+        - Body (JSON): `{"error": "No se encontró un registro para el periodo y año actual."}`
 
-- `PUT /recepcion/inclusion/toggle` - Toggle inclusion reception status (Asistente)
+- `PUT /recepcion/inclusion/toggle` - Toggle inclusion reception status for current period (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}`
     - **Returns (200 OK):**
-        - Body (JSON): `{"mensaje": "Estado de recepción de inclusiones actualizado", "recepcion": {"periodo": int, "anho": int, "estado": boolean, ...}}`
-    - **Returns (400 Bad Request):**
-        - Body (JSON): `{"error": "mensaje descriptivo"}`
+        - Body (JSON): `{"mensaje": "Estado actualizado correctamente.", "nuevo_estado": true|false}`
+    - **Returns (404 Not Found):**
+        - Body (JSON): `{"error": "No se encontró un registro para el periodo y año actual."}`
 
 - `PUT /recepcion/inclusion/toggle_param` - Toggle inclusion reception with parameters (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}` (Same as `/toggle`, purpose of `_param` might be for specific internal logic or future use)
+        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}`
     - **Returns (200 OK):**
-        - Body (JSON): `{"mensaje": "Estado de recepción de inclusiones actualizado"}`
-    - **Returns (400 Bad Request):**
+        - Body (JSON): `{"mensaje": "Estado de recepción de inclusiones actualizado", "nuevo_estado": boolean, "periodo": int, "anho": int}`
+    - **Returns (400 Bad Request / 404 Not Found):**
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
 - `PUT /recepcion/levantamiento/toggle_param` - Toggle prerequisite waiver reception with parameters (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}` (Same as `/toggle`)
+        - Body (JSON): `{"periodo": int, "anho": int, "estado": boolean}`
     - **Returns (200 OK):**
-        - Body (JSON): `{"mensaje": "Estado de recepción de levantamientos actualizado"}`
-    - **Returns (400 Bad Request):**
+        - Body (JSON): `{"mensaje": "Estado de recepción de levantamientos actualizado", "nuevo_estado": boolean, "periodo": int, "anho": int}`
+    - **Returns (400 Bad Request / 404 Not Found):**
         - Body (JSON): `{"error": "mensaje descriptivo"}`
 
 - `POST /recepcion/inclusion/asignar_fechas` - Assign inclusion reception dates (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "fecha_inicial": "YYYY-MM-DD HH:MM:SS", "fecha_final": "YYYY-MM-DD HH:MM:SS", "estado": boolean}`
+        - Body (JSON): `{"periodo": int, "anho": int, "fecha_inicial": "YYYY-MM-DD HH:MM:SS" (string), "fecha_final": "YYYY-MM-DD HH:MM:SS" (string), "estado": boolean (optional)}`
     - **Returns (200 OK):**
         - Body (JSON): `{"mensaje": "Fechas de recepción de inclusiones asignadas", "recepcion": {"periodo": int, ...}}`
     - **Returns (400 Bad Request):**
@@ -296,7 +304,7 @@ This document outlines the API endpoints for the backend, detailing their purpos
 - `POST /recepcion/levantamiento/asignar_fechas` - Assign prerequisite waiver reception dates (Asistente)
     - **Asks:**
         - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"periodo": int, "anho": int, "fecha_inicial": "YYYY-MM-DD HH:MM:SS", "fecha_final": "YYYY-MM-DD HH:MM:SS", "estado": boolean}`
+        - Body (JSON): `{"periodo": int, "anho": int, "fecha_inicial": "YYYY-MM-DD HH:MM:SS" (string), "fecha_final": "YYYY-MM-DD HH:MM:SS" (string), "estado": boolean (optional)}`
     - **Returns (200 OK):**
         - Body (JSON): `{"mensaje": "Fechas de recepción de levantamientos asignadas", "recepcion": {"periodo": int, ...}}`
     - **Returns (400 Bad Request):**
@@ -368,29 +376,44 @@ This document outlines the API endpoints for the backend, detailing their purpos
 ## Role Permissions Summary
 
 ### Public (No authentication required)
-- Login
-- Some report endpoints
-- Some statistics endpoints
-- Some testing endpoints
+- Login (`POST /login`)
+- Report endpoints (`GET /reporte/*`)
+- Statistics endpoints (`GET /estadisticas/*`)
+- Testing endpoints (`GET /prueba/*`, `POST /prueba/email`)
 
 ### Estudiante
-- View own request history
-- Create/modify/delete own requests
-- Validate documents
-- View courses
-- View groups
+- View own request history (`GET /solicitudes/historial/estudiante`)
+- Create prerequisite waiver request (`POST /solicitudes/levantamiento/crear`)
+- Modify prerequisite waiver request (`POST /solicitudes/levantamiento/modificar`)
+- Delete prerequisite waiver request (`POST /solicitudes/levantamiento/eliminar`)
+- Validate grade report (`POST /solicitudes/levantamiento/validar_registro_notas`)
+- Create inclusion request (`POST /solicitudes/inclusion/crear`)
+- Edit inclusion request (`POST /solicitudes/inclusion/editar`)
+- Delete inclusion request (`POST /solicitudes/inclusion/eliminar`)
+- Validate enrollment report (`POST /solicitudes/inclusion/validar_informe_matricula`)
+- View courses (`GET /curso/get_all`, `GET /curso/by_state`)
+- View current user details (`GET /usuarios/me`)
+- (View groups - if specific endpoint exists, otherwise implicitly via course details)
 
-### Asistente  
-- All student permissions
-- Approve/reject requests
-- Manage users (CRUD)
-- Manage courses (CRUD)
-- Manage groups (CRUD)
-- Manage request reception settings
-- View all requests and statistics
+### Asistente
+- All Estudiante permissions
+- List all requests (`GET /solicitudes/historial`)
+- Approve prerequisite waiver request (`POST /solicitudes/levantamiento/aprobar`)
+- Reject prerequisite waiver request (`POST /solicitudes/levantamiento/rechazar`)
+- Approve inclusion request (`POST /solicitudes/inclusion/aprobar`)
+- Reject inclusion request (`POST /solicitudes/inclusion/rechazar`)
+- Manage users (CRUD: `POST /usuarios/crear_usuario`, `POST /usuarios/usuarios_excel`, `PUT /usuarios/<carne>`, `DELETE /usuarios/<carne>`)
+- Manage courses (CRUD: `POST /curso/`, `GET /curso/codigo/<codigo>`, `PUT /curso/editar/<codigo>`, `DELETE /curso/eliminar/<codigo>`)
+- Manage groups (CRUD: `POST /grupos/crear_grupo`, `GET /grupos/`, `POST /grupos/modificar_grupo`, `DELETE /grupos/<codigo_curso>/<int:numero_grupo>`)
+- Manage request reception settings (`PUT /recepcion/*`, `POST /recepcion/*/asignar_fechas`)
+- Get all pre-projects (`GET /anteproyectos/get_all`)
 
 ### Profesora
-- Manage pre-projects from Excel
+- Manage pre-projects from Excel (`POST /anteproyectos/anteproyectos_excel`)
+- View current user details (`GET /usuarios/me`)
+- Get all pre-projects (`GET /anteproyectos/get_all`)
+
 
 ### Admin
-- View student request history
+- View student request history (`GET /solicitudes/historial/estudiante`) - (Can be expanded based on actual admin capabilities)
+- View current user details (`GET /usuarios/me`)

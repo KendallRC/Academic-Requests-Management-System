@@ -5,11 +5,6 @@ import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
 import Detail from '../tabla/DetalleSolicitud';
 
-const periodos = [
-    { id: 1, name: 'Semestre 1-2025', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
-    { id: 2, name: 'Semestre 2-2025', tipo: "levantamiento", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
-];
-
 const Levantamiento = () => {
     const API_URL = import.meta.env.VITE_API_URL;
     
@@ -52,6 +47,23 @@ const Levantamiento = () => {
 
         fetchSolicitudes();
         }, []);
+
+    const handleNotificarResultados = async () => {
+        try {
+            const response = await axios.post(`${API_URL}/notificaciones/notificar_resultados`, {}, {
+                withCredentials: true,
+            });
+            if (response.status === 200 && response.data.message) {
+                alert(response.data.message);
+            } else {
+                alert('Respuesta inesperada del servidor al notificar resultados.');
+            }
+        } catch (error) {
+            console.error("Error al notificar resultados:", error);
+            const errorMessage = error.response?.data?.message || error.message || 'Error desconocido al notificar resultados.';
+            alert(`Error al notificar resultados: ${errorMessage}`);
+        }
+    };
 
     const handleSelectSolicitud = (solicitud) => {
         setSelectedSolicitud(solicitud);
@@ -163,9 +175,17 @@ const Levantamiento = () => {
     return (
         <div className="levantamiento-container">
             <div className="levantamiento-list-section">
-                <h2 className="levantamiento-title">
-                    Levantamientos de requisitos
-                </h2>
+                <div className="levantamiento-title-container">
+                    <h2 className="levantamiento-title ">
+                        Levantamientos de requisitos
+                    </h2>
+                    <button
+                        className="levantamiento-notificar progra-save-btn"
+                        onClick={handleNotificarResultados}
+                    >
+                        Notificar resultados 
+                    </button>
+                </div>
                 <div className="search-container">
                     <FaSearch className="levantamiento-search-icon" />
                     <input

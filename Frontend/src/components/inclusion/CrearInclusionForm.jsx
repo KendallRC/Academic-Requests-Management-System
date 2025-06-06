@@ -2,19 +2,17 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
 import axios from 'axios';
-import { AuthContext } from '../../contexts/authcontext/Index';
 import './CrearInclusionForm.css';
 
 const CrearInclusionForm = () => {
     const API_URL = import.meta.env.VITE_API_URL;
-    const { user } = useContext(AuthContext);
     const navigate = useNavigate();
     const location = useLocation();
     const solicitudToEdit = location.state?.solicitudToEdit;
     const isEditMode = !!solicitudToEdit;
 
     const [cursoIncluir, setCursoIncluir] = useState('');
-    const [necesitaLevantar, setNecesitaLevantar] = useState('no');
+    const [necesitaLevantar, setNecesitaLevantar] = useState(false);
     const [requisitoALevantar, setRequisitoALevantar] = useState('');
     const [situacionEspecial, setSituacionEspecial] = useState('');
     const [historialFile, setHistorialFile] = useState(null);
@@ -28,6 +26,16 @@ const CrearInclusionForm = () => {
     const [currentUserCarnet, setCurrentUserCarnet] = useState(null);
     const [isLoadingCursos, setIsLoadingCursos] = useState(false);
     const [errorCursos, setErrorCursos] = useState(null);
+
+    // State for fetched groups based on selected course
+    const [gruposOptions, setGruposOptions] = useState([]);
+    const [isLoadingGrupos, setIsLoadingGrupos] = useState(false);
+    const [errorGrupos, setErrorGrupos] = useState(null);
+
+    // State for fetched "cursos levantables" based on "cursoIncluir"
+    const [cursosLevantablesOptions, setCursosLevantablesOptions] = useState([]);
+    const [isLoadingCursosLevantables, setIsLoadingCursosLevantables] = useState(false);
+    const [errorCursosLevantables, setErrorCursosLevantables] = useState(null);
 
     useEffect(() => {
         const fetchCurrentUser = async () => {
@@ -49,11 +57,9 @@ const CrearInclusionForm = () => {
     useEffect(() => {
         const fetchActiveCursos = async () => {
             try {
-                const response = await axios.get(`${API_URL}/curso/get_all`, { // Changed to /get_all as per your selection
+                const response = await axios.get(`${API_URL}/curso/get_all`, { 
                     withCredentials: true,
                 });
-                // Filter for active courses if /get_all returns all courses
-                // Assuming response.data is an array of courses and each course has an 'estado' (boolean) or 'activo' (boolean) field
                 const activeCursos = response.data.filter(curso => curso.estado === true || curso.activo === true);
                 setCursosActivosOptions(activeCursos || []);
 
@@ -73,21 +79,152 @@ const CrearInclusionForm = () => {
         fetchActiveCursos();
     }, [API_URL]);
 
+    // useEffect to fetch groups when cursoIncluir changes
+    useEffect(() => {
+        if (cursoIncluir) {
+            const fetchGruposByCurso = async () => {
+                setIsLoadingGrupos(true);
+                setErrorGrupos(null);
+                setGruposOptions([]); // Reset previous options
+                // Reset selected group when course changes. Effect 3 will handle pre-selection for edit mode.
+                setGrupo(''); 
+                try {
+                    console.log("Fetching groups for course:", cursoIncluir); // cursoIncluir is now just the code
+                    const response = await axios.get(`${API_URL}/grupos/filter_by_codigo_curso`, {
+                        params: { codigo_curso: cursoIncluir },
+                        withCredentials: true,
+                    });
+                    if (response.data && response.data.length > 0) {
+                        setGruposOptions(response.data); // This will trigger Effect 3
+                    } else {
+                        setGruposOptions([]);
+                        setErrorGrupos("No hay grupos disponibles para este curso o el curso no existe.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching groups for course:", cursoIncluir, error);
+                    setErrorGrupos(`No se pudieron cargar los grupos: ${error.response?.data?.error || error.message}`);
+                    setGruposOptions([]);
+                } finally {
+                    setIsLoadingGrupos(false);
+                }
+            };
+            fetchGruposByCurso();
+        } else {
+            setGruposOptions([]); // Clear groups if no course is selected
+            setGrupo(''); // Clear selected group
+        }
+    }, [cursoIncluir, API_URL]);
+
+    // useEffect to fetch "cursos levantables" when cursoIncluir or necesitaLevantar changes
+    useEffect(() => {
+        if (necesitaLevantar === true && cursoIncluir) {
+            const fetchCursosLevantables = async () => {
+                setIsLoadingCursosLevantables(true);
+                setErrorCursosLevantables(null);
+                setCursosLevantablesOptions([]); // Reset previous options
+                setRequisitoALevantar(''); // Reset selected requisito
+                try {
+                    const response = await axios.get(`${API_URL}/curso/posibles_levantar`, {
+                        params: { codigo_curso_matricular: cursoIncluir },
+                        withCredentials: true,
+                    });
+                    if (response.data && response.data.length > 0) {
+                        setCursosLevantablesOptions(response.data);
+                    } else {
+                        setCursosLevantablesOptions([]);
+                        setErrorCursosLevantables("No hay requisitos levantables para este curso o el curso no existe.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching cursos levantables for course:", cursoIncluir, error);
+                    setErrorCursosLevantables(`No se pudieron cargar los requisitos levantables: ${error.response?.data?.error || error.message}`);
+                    setCursosLevantablesOptions([]);
+                } finally {
+                    setIsLoadingCursosLevantables(false);
+                }
+            };
+            fetchCursosLevantables();
+        } else {
+            setCursosLevantablesOptions([]); // Clear options if not applicable
+            setRequisitoALevantar(''); // Clear selected requisito
+        }
+    }, [cursoIncluir, necesitaLevantar, API_URL]);
+
+
+    // Effect 1: Initialize basic form fields from solicitudToEdit (except grupo initially)
     useEffect(() => {
         if (isEditMode && solicitudToEdit) {
-            setCursoIncluir(solicitudToEdit.curso || ''); 
-            setNecesitaLevantar(solicitudToEdit.necesitaLevantar || 'no');
-            setRequisitoALevantar(solicitudToEdit.requisitoALevantar || '');
-            setSituacionEspecial(solicitudToEdit.situacionEspecial || '');
+            const cursoCodeToSet = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : '';
+            setCursoIncluir(cursoCodeToSet); // This will trigger Effect 2 (group loading)
+
+            setNecesitaLevantar(solicitudToEdit.necesitaLevantar || false);
+            const requisitoCodeToSet = solicitudToEdit.requisitoALevantar ? solicitudToEdit.requisitoALevantar.split(' ')[0] : '';
+            setRequisitoALevantar(requisitoCodeToSet);
+            setSituacionEspecial(solicitudToEdit.situacion_especial || '');
             setFileName(solicitudToEdit.nombreArchivoHistorial || 'Archivo cargado previamente');
             setPeriodo(solicitudToEdit.periodo || '');
-            setAnho(solicitudToEdit.anho || new Date().getFullYear().toString());
-            setGrupo(solicitudToEdit.grupo || '');
+            setAnho(solicitudToEdit.anho ? solicitudToEdit.anho.toString() : new Date().getFullYear().toString());
+            // Grupo will be set by Effect 3 after groups are loaded
         }   else if (!isEditMode && location.state?.anho && location.state?.periodo) {
+            // For create mode, prefill anho and periodo if passed in state
             setAnho(location.state.anho.toString());
             setPeriodo(location.state.periodo.toString());
         }
-    }, [isEditMode, solicitudToEdit,  location.state ]);
+    }, [isEditMode, solicitudToEdit, location.state]);
+
+    // Effect 2: Fetch groups when cursoIncluir changes, and reset grupo selection
+    useEffect(() => {
+        if (cursoIncluir) {
+            const fetchGruposByCurso = async () => {
+                setIsLoadingGrupos(true);
+                setErrorGrupos(null);
+                setGruposOptions([]);
+                setGrupo(''); // Reset group when course changes; Effect 3 will set it if in edit mode for the initial course
+                try {
+                    const response = await axios.get(`${API_URL}/grupos/filter_by_codigo_curso`, {
+                        params: { codigo_curso: cursoIncluir },
+                        withCredentials: true,
+                    });
+                    if (response.data && response.data.length > 0) {
+                        setGruposOptions(response.data); // This will trigger Effect 3
+                    } else {
+                        setGruposOptions([]);
+                        setErrorGrupos("No hay grupos disponibles para este curso o el curso no existe.");
+                    }
+                } catch (error) {
+                    console.error("Error fetching groups for course:", cursoIncluir, error);
+                    setErrorGrupos(`No se pudieron cargar los grupos: ${error.response?.data?.error || error.message}`);
+                    setGruposOptions([]);
+                } finally {
+                    setIsLoadingGrupos(false);
+                }
+            };
+            fetchGruposByCurso();
+        } else {
+            setGruposOptions([]);
+            setGrupo('');
+        }
+    }, [cursoIncluir, API_URL]); // Depends only on cursoIncluir and API_URL
+
+    // Effect 3: Set the grupo from solicitudToEdit if in edit mode and groups for that course are loaded
+    useEffect(() => {
+        if (isEditMode && solicitudToEdit && cursoIncluir && gruposOptions.length > 0) {
+            const initialCursoCodeInEdit = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : null;
+            // Only set if the current cursoIncluir (which triggered group loading) is the one from solicitudToEdit
+            if (cursoIncluir === initialCursoCodeInEdit) {
+                const targetGrupo = solicitudToEdit.grupo !== null && solicitudToEdit.grupo !== undefined
+                    ? solicitudToEdit.grupo.toString() // Ensure it's a string for comparison
+                    : '';
+                // Check if this targetGrupo exists in the newly loaded gruposOptions
+                if (gruposOptions.some(opt => opt.numero.toString() === targetGrupo)) {
+                    setGrupo(targetGrupo);
+                } else if (targetGrupo) { 
+                    // If solicitudToEdit had a group, but it's not in the options for the current course
+                    console.warn(`El grupo '${targetGrupo}' de la solicitud a editar (curso '${initialCursoCodeInEdit}') no se encontró en las opciones de grupo cargadas. El grupo no será preseleccionado.`);
+                    // setGrupo(''); // Effect 2 already cleared it, or it remains empty if no match.
+                }
+            }
+        }
+    }, [isEditMode, solicitudToEdit, cursoIncluir, gruposOptions]); // This effect depends on gruposOptions
 
     const handleFileChange = (event) => {
         const file = event.target.files[0];
@@ -105,7 +242,7 @@ const CrearInclusionForm = () => {
         event.preventDefault();
         
         if (!cursoIncluir || 
-            (necesitaLevantar === 'si' && !requisitoALevantar) || 
+            (necesitaLevantar === true && !requisitoALevantar) || 
             (!isEditMode && !historialFile) || // PDF is mandatory for new submissions
             (!periodo || !anho || !grupo) // Periodo, año, and grupo are mandatory for new submissions
            ) {
@@ -175,7 +312,7 @@ const CrearInclusionForm = () => {
                         ...solicitudToEdit,
                         curso: cursoIncluir,
                         necesitaLevantar: necesitaLevantar,
-                        requisitoALevantar: necesitaLevantar === 'si' ? requisitoALevantar : '',
+                        requisitoALevantar: necesitaLevantar === true ? requisitoALevantar : '',
                         situacionEspecial: situacionEspecial,
                         nombreArchivoHistorial: fileName, // Keep existing or new filename for display
                         periodo: solicitudToEdit.periodo, // Periodo and Anho are not part of edit payload
@@ -191,22 +328,18 @@ const CrearInclusionForm = () => {
                 alert(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
             }
         } else { // Create mode (now proceeds after successful PDF validation)
-            if (!currentUserCarnet) { 
-                // This check is technically redundant if the PDF validation block ran,
-                // but kept for safety in case the flow changes or PDF is not always required.
+            if (!currentUserCarnet) {
                 alert("No se pudo obtener el carnet del usuario. Por favor, inicie sesión nuevamente.");
                 return;
             }
             const payload = {
                 carne: currentUserCarnet,
-                periodo: parseInt(periodo), // Backend for /crear expects int
+                periodo: parseInt(periodo), 
                 anho: parseInt(anho),       // Backend for /crear expects int
                 curso_matricular: cursoIncluir,
                 grupo: grupo,
-                curso_levantar: necesitaLevantar === 'si' ? requisitoALevantar : null,
+                curso_levantar: necesitaLevantar === true ? requisitoALevantar : null,
                 situacion_especial: situacionEspecial,
-                // The actual file (historialFile) is not sent to /inclusion/crear
-                // Only its validation status is confirmed by the previous step.
             };
 
             try {
@@ -219,7 +352,7 @@ const CrearInclusionForm = () => {
                         tipo: "Inclusión",
                         curso: cursoIncluir,
                         necesitaLevantar: necesitaLevantar,
-                        requisitoALevantar: necesitaLevantar === 'si' ? requisitoALevantar : '',
+                        requisitoALevantar: necesitaLevantar === true ? requisitoALevantar : '',
                         situacionEspecial: situacionEspecial,
                         nombreArchivoHistorial: fileName, // Store the name of the validated file
                         estado: 'Pendiente', 
@@ -259,28 +392,38 @@ const CrearInclusionForm = () => {
                         value={cursoIncluir}
                         onChange={(e) => setCursoIncluir(e.target.value)}
                         required
-                        disabled={(isEditMode && !!solicitudToEdit?.curso) || isLoadingCursos}
+                        disabled={ isLoadingCursos}
                     >
                         <option value="" disabled>{isLoadingCursos ? "Cargando cursos..." : "Curso para inclusión"}</option>
                         {cursosActivosOptions.map(curso => (
-                            // Assuming backend returns 'codigo' as unique ID and 'nombre' for display
-                            <option key={curso.codigo} value={curso.codigo}>{curso.nombre} ({curso.codigo})</option>
+                            <option 
+                                key={curso.codigo} 
+                                value={curso.codigo}
+                            >{curso.codigo} {curso.nombre} 
+                            </option>
                         ))}
                     </select>
                     {errorCursos && <p className="error-message">{errorCursos}</p>}
                 </div>
 
-                {/* Grupo, Periodo, Año fields ... */}
                 <div className="form-group">
                     <label htmlFor="grupo">Grupo:</label>
-                    <input
-                        type="text"
+                    <select
                         id="grupo"
                         value={grupo}
                         onChange={(e) => setGrupo(e.target.value)}
                         required
-                        placeholder="Ej: 10 o A"
-                    />
+                        disabled={!cursoIncluir || isLoadingGrupos || gruposOptions.length === 0}
+                    >
+                        <option value="" disabled>
+                            {isLoadingGrupos ? "Cargando grupos..." : (cursoIncluir ? (gruposOptions.length === 0 ? "No hay grupos" : "Seleccione un grupo") : "Seleccione un curso primero")}
+                        </option>
+                        {gruposOptions.map(g => (
+                            // Assuming backend returns 'numero' for group number
+                            <option key={g.id || g.numero} value={g.numero.toString()}>{`Grupo ${g.numero}`}</option> 
+                        ))}
+                    </select>
+                    {errorGrupos && <p className="error-message">{errorGrupos}</p>}
                 </div>
 
                 <div className="form-group">
@@ -288,30 +431,36 @@ const CrearInclusionForm = () => {
                     <select
                         id="necesitaLevantar"
                         value={necesitaLevantar}
-                        onChange={(e) => setNecesitaLevantar(e.target.value)}
+                        onChange={(e) => setNecesitaLevantar(e.target.value === 'true')}
+                        required
+                        disabled={isEditMode}
                     >
-                        <option value="no">No</option>
-                        <option value="si">Sí</option>
+                        <option value={false}>No</option>
+                        <option value={true}>Sí</option>
                     </select>
                 </div>
 
-                {necesitaLevantar === 'si' && (
+                {necesitaLevantar === true && (
                     <div className="form-group">
                         <label htmlFor="requisitoALevantar">¿Cuál requisito desea levantar?</label>
                         <select
                             id="requisitoALevantar"
                             value={requisitoALevantar}
                             onChange={(e) => setRequisitoALevantar(e.target.value)}
-                            required={necesitaLevantar === 'si'}
-                            disabled={isLoadingCursos}
+                            required={necesitaLevantar === true}
+                            disabled={isLoadingCursosLevantables || !cursoIncluir || cursosLevantablesOptions.length === 0}
                         >
-                            <option value="" disabled>{isLoadingCursos ? "Cargando cursos..." : "Seleccione el requisito"}</option>
-                            {cursosActivosOptions.map(curso => (
-                                // Assuming backend returns 'codigo' as unique ID and 'nombre' for display
+                            <option value="" disabled>
+                                {isLoadingCursosLevantables ? "Cargando requisitos..." : 
+                                 !cursoIncluir ? "Seleccione primero el curso a incluir" :
+                                 cursosLevantablesOptions.length === 0 ? "No hay requisitos levantables" : 
+                                 "Seleccione el requisito"}
+                            </option>
+                            {cursosLevantablesOptions.map(curso => (
                                 <option key={curso.codigo} value={curso.codigo}>{curso.nombre} ({curso.codigo})</option>
                             ))}
                         </select>
-                        {errorCursos && <p className="error-message">{errorCursos}</p>}
+                        {errorCursosLevantables && <p className="error-message">{errorCursosLevantables}</p>}
                     </div>
                 )}
 
@@ -343,6 +492,7 @@ const CrearInclusionForm = () => {
                                 accept=".pdf"
                                 onChange={handleFileChange}
                                 style={{ display: 'none' }}
+                                disabled={isEditMode} // Disable if editing and file already exists
                             />
                         </label>
                         <p className="file-upload-caption">

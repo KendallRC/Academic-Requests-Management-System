@@ -116,9 +116,10 @@ def editar_solicitud_inclusion():
     grupo = data.get('grupo')
     situacion_especial = data.get('situacion_especial')
     requiere_levantamiento = data.get('requiere_levantamiento')
+    curso_levantar = data.get('curso_levantar')
 
     result, response = InclusionesService.update_solicitud_inclusion(
-        id_solicitud, curso, grupo, situacion_especial, requiere_levantamiento
+        id_solicitud, curso, grupo, situacion_especial, requiere_levantamiento, curso_levantar
     )
     
     if result:
