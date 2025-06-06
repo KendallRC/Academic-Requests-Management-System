@@ -78,8 +78,13 @@ const EditCurso = () => {
             setModalTipo(1);
             setModalMensaje('Error cargando la información del curso.');
         }
-        loadGrupos();
     }, [curso]);
+
+    useEffect(() => {
+        if (codigo) {
+            loadGrupos();
+        }
+    }, [codigo]);
 
     const [isSaved, setIsSaved] = useState(false);
 
@@ -135,21 +140,27 @@ const EditCurso = () => {
 
     const handleDeleteGroup = async() => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
             const selectedDelete = selectedRows.map(index => data[index].grupo);
+            await Promise.all(
+                selectedDelete.map(numero =>
+                    axios.delete(`${API_URL}/grupos/${codigo}/${numero}`, {
+                        withCredentials: true,
+                    })
+                )
+            );
+
             const newData = data.filter(item => !selectedDelete.includes(item.grupo));
             setData(newData);
             setSelectedRows([]);
             setModalTipo(1);
-            if (selectedDelete.length > 1) setModalMensaje('Los grupos fueron eliminados exitosamente.');
-            else setModalMensaje(`El grupo ${selectedDelete[0]} fue eliminado exitosamente.`);
 
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al eliminar los grupos, por favor intente de nuevo.');
-
+            if (selectedDelete.length > 1) {
+                setModalMensaje('Los grupos fueron eliminados exitosamente.');
+            } else {
+                setModalMensaje(`El grupo ${selectedDelete[0]} fue eliminado exitosamente.`);
+            }
         } catch (err) {
+            console.error(err);
             setModalTipo(1);
             setModalMensaje('Error al eliminar los grupos.');
         }
