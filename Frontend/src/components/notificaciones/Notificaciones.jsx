@@ -4,54 +4,57 @@ import { PiTrashSimpleBold } from "react-icons/pi";
 import { IoCloseOutline } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
 import ModalMessage from '../../pages/ModalMessage';
+import axios from 'axios';
 
-const Notificaciones = ({ onClose }) => {
+const Notificaciones = ({ onClose, notificationIconRef }) => {
+    const API_URL = import.meta.env.VITE_API_URL;
     const containerRef = useRef(null);
     const navigate = useNavigate();
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
 
+    const [notificaciones, setNotificaciones] = useState([]);
+    const [eliminadas, setEliminadas] = useState([]);
+
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (containerRef.current && !containerRef.current.contains(event.target)) {
-                onClose(); // Cierra si se da clic afuera
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target) &&
+                (!notificationIconRef || !notificationIconRef.current.contains(event.target)) // Excluir el icono de notificaciones
+            ) {
+                onClose();
             }
         };
 
         document.addEventListener('mousedown', handleClickOutside);
 
+        const fetchNotificaciones = async () => {
+            try {
+                const response = await axios.get(`${API_URL}/notificaciones/`, {
+                    withCredentials: true,
+                });
+                const formattedNotificaciones = response.data.map((notif) => ({
+                    id: notif.id,
+                    texto: notif.texto,
+                    fecha: `${notif.fecha} ${notif.hora}`, // Combinar fecha y hora
+                }));
+
+                console.log("Notificaciones cargadas:", formattedNotificaciones);
+                setNotificaciones(formattedNotificaciones);
+            } catch (error) {
+                console.error("Error al cargar las notificaciones:", error);
+            }
+        };
+
+        fetchNotificaciones();
+
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [onClose]);
+    }, [onClose, notificationIconRef]);
 
-    const [notificaciones, setNotificaciones] = useState([
-        { id: 1, tipo: 'inclusion', texto: 'Solicitud de inclusión, curso PI3206', fecha: '22-04-2024 07:33AM' },
-        { id: 2, tipo: 'levantamiento', texto: 'Levantamiento de datos, proyecto XYZ', fecha: '20-04-2024 10:00AM' },
-        { id: 3, tipo: 'anteproyecto', texto: 'Anteproyecto aprobado', fecha: '18-04-2024 09:15AM' },
-        { id: 4, tipo: 'anteproyecto', texto: 'Anteproyecto aprobado', fecha: '18-04-2024 09:15AM' }
-    ]);
-
-    const handleClickNotification = (tipo) => {
-        switch(tipo) {
-            case 'inclusion':
-                navigate('/inclusion');
-                break;
-            case 'levantamiento':
-                navigate('/levantamiento');
-                break;
-            case 'anteproyecto':
-                navigate('/anteproyectos');
-                break;
-            default:
-                break;
-        }
-        onClose();
-    };
-    const [eliminadas, setEliminadas] = useState([]);
-
-    // Eliminar una notificación por id
     const eliminarNotificacion = (id, e) => {
         e.stopPropagation();
         setEliminadas(prev => [...prev, id]);
@@ -62,7 +65,6 @@ const Notificaciones = ({ onClose }) => {
         }, 1000);
     };
 
-    // Eliminar todas las notificaciones
     const eliminarTodas = async () => {
         setModalTipo(1);
         setModalMensaje('Todas las notificaciones fueron eliminadas.');
@@ -70,7 +72,7 @@ const Notificaciones = ({ onClose }) => {
     };
 
     const eliminarTodasClick = async () => {
-        if (notificaciones.length>0){
+        if (notificaciones.length > 0) {
             setModalTipo(2);
             setModalMensaje('¿Está seguro de que desea eliminar todas las notificaciones?');
         } else {
@@ -78,7 +80,6 @@ const Notificaciones = ({ onClose }) => {
             setModalMensaje('No hay notificaciones para eliminar.');
         }
     };
-
 
     return (
         <div className='notificaciones-container' ref={containerRef}>
@@ -98,11 +99,9 @@ const Notificaciones = ({ onClose }) => {
                             No hay notificaciones.
                         </li>
                     ) : (
-                        notificaciones.map(({ id, tipo, texto, fecha }) => (
+                        notificaciones.map(({ id, texto, fecha }) => (
                             <li
                                 key={id}
-                                onClick={() => handleClickNotification(tipo)}
-                                style={{ cursor: 'pointer' }}
                             >
                                 {eliminadas.includes(id) ? (
                                     <div className="empty-notification">
@@ -132,7 +131,7 @@ const Notificaciones = ({ onClose }) => {
                 tipo={modalTipo}
                 mensaje={modalMensaje}
                 onClose={() => setModalMensaje('')}
-                onConfirm={async () => {await eliminarTodas();}}
+                onConfirm={async () => { await eliminarTodas(); }}
                 customClass="modal-notificaciones"
             />
         </div>
