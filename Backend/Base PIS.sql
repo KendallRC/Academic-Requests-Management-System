@@ -106,6 +106,7 @@ CREATE TABLE grupos (
     codigo_curso VARCHAR(255) NOT NULL,
     numero INT NOT NULL,
     cupos INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
     PRIMARY KEY (codigo_curso, numero),
     FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo)
 );

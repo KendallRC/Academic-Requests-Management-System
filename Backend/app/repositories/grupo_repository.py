@@ -37,7 +37,7 @@ class GruposRepository:
     
     @staticmethod
     def get_filter_by_codigo(codigo):
-        return Grupo.query.filter_by(codigo_curso=codigo).all()
+        return Grupo.query.filter_by(codigo_curso=codigo, activo=True).all()
     
 
     @staticmethod
@@ -69,7 +69,7 @@ class GruposRepository:
         grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero_grupo).first()
         if grupo:
             try:
-                db.session.delete(grupo)
+                grupo.activo = False
                 db.session.commit()
                 return True
             except Exception:

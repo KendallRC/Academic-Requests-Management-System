@@ -8,6 +8,7 @@ class Grupo(db.Model):
     codigo_curso = db.Column(db.String(255), db.ForeignKey('cursos.codigo'), primary_key=True)
     numero = db.Column(db.Integer, primary_key=True)
     cupos = db.Column(db.Integer)
+    activo = db.Column(db.Boolean, default=True)
     horarios = db.relationship('Horario', secondary='horarios_grupos',
         foreign_keys=[HorariosGrupo.codigo_curso, HorariosGrupo.numero_grupo],  # Especificar las claves foráneas
         primaryjoin=(codigo_curso == HorariosGrupo.codigo_curso) & (numero == HorariosGrupo.numero_grupo),
