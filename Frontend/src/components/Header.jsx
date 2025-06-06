@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './Header.css';
+import axios from 'axios';
 import { MdOutlineNotifications } from "react-icons/md";
 import { PiUserCircle } from "react-icons/pi";
 import { LuLogOut } from "react-icons/lu";
@@ -11,6 +12,7 @@ import Notificaciones from '../components/notificaciones/Notificaciones';
 const Header = (onMenuToggle, isMobileMenuOpen ) => {
     const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
+    const [hasNotifications, setHasNotifications] = useState(false);
 
     const [showNotifications, setShowNotifications] = useState(false);
 
@@ -36,6 +38,22 @@ const Header = (onMenuToggle, isMobileMenuOpen ) => {
         }
     };
 
+    useEffect(() => {
+        const fetchNotificaciones = async () => {
+            try {
+            const response = await axios.get(`${API_URL}/notificaciones/existen_nuevas_notificaciones`, {
+                withCredentials: true,
+            });
+
+            setHasNotifications (response.data);
+            } catch (error) {
+            console.error("Error al verificar si hay notificaciones:", error);
+            }
+        };
+
+        fetchNotificaciones ();
+        }, []);
+
 
     return (
         <header className="header-container">
@@ -47,11 +65,11 @@ const Header = (onMenuToggle, isMobileMenuOpen ) => {
                 <img src={logo} alt="Logo del Tecnológico de Costa Rica" className="header-logo" />
             </div>
             <div className="header-right">
-                <MdOutlineNotifications
-                    className="header-icon"
-                    onClick={toggleNotifications}
-                    style={{ cursor: 'pointer' }}
-                />
+                <div className="notification-wrapper" onClick={toggleNotifications}>
+                    <MdOutlineNotifications className="header-icon" style={{ cursor: 'pointer' }}/>
+                    {hasNotifications && <span className="notification-badge"></span>}
+                </div>
+
                 <Link to={'/perfil'} className="header-icon-link">
                     <PiUserCircle className="header-icon" />
                 </Link>

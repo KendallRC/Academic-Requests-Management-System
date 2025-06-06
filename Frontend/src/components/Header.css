@@ -57,6 +57,25 @@
     color: #72adf0;
 }
 
+.notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%; /* Asegura que se centre verticalmente */
+}
+
+.notification-badge {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    width: 9px;
+    height: 9px;
+    background-color: red;
+    border-radius: 50%;
+    border: 1.8px solid white;
+    z-index: 1;
+}
 @media (max-width: 768px) {
     .header-container {
         padding: 1rem 2rem;
@@ -73,5 +92,12 @@
 
     .header-icon {
         font-size: 1.25rem;
+    }
+
+    .notification-badge {
+        top: 0px;
+        width: 6px;
+        height: 6px;
+        border: 1.5px solid white;
     }
 }
