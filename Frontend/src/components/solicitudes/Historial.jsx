@@ -7,11 +7,6 @@ import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
-const periodos = [  
-    { id: 1, name: 'Semestre 1', tipo: "levantamiento", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
-    { id: 2, name: 'Semestre 2', tipo: "inclusion", periodo: '2025-2', inicio: '2025-08-01', fin: '2025-12-15' }
-];
-
 const Historial = () => {
 
     const { user } = useContext(AuthContext); // Get user from AuthContext
@@ -48,7 +43,7 @@ const Historial = () => {
                 carne: s.carne_estudiante,
                 estado: s.estado,
                 estudiante: s.nombre_estudiante,
-                curso: s.curso_levantar_matricular,
+                curso: s.curso_matricular,
                 periodo: s.periodo,  // usar periodo directamente
                 año: s.anho          // usar año directamente
             }));
@@ -81,7 +76,6 @@ const Historial = () => {
             for (let year = fallbackStartYear; year <= endYear; year++) {
                 options.push(year);
             }
-    
             return options.sort((a, b) => b - a); // Show most recent years first
         }, [user]);
     

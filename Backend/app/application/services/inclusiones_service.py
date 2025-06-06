@@ -188,7 +188,8 @@ class InclusionesService():
         
         try:
         
-            informe_matricula = get_horario(file)
+            informe_matricula = get_horario(file) 
+        
         
             carne_informe = informe_matricula["carne"]
             periodo_informe = informe_matricula["periodo"]
@@ -205,7 +206,7 @@ class InclusionesService():
                 or periodo_informe != periodo 
                 or anho_informe != anho ):
         
-                return False, "El archivo no corresponde con el estudiante"
+                return False, ("El archivo no corresponde con el estudiante"+carne_informe+"|"+carne+"-"+periodo_informe+"|"+periodo+"-" +str(anho_informe)+"|" +str(anho))
             
             return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
         except:
@@ -285,7 +286,7 @@ class InclusionesService():
         return True, "La solicitud se ha guardado correctamente"
                          
     @staticmethod
-    def update_solicitud_inclusion(id_solicitud, curso, grupo, situacion_especial=None, requiere_levantamiento=False):
+    def update_solicitud_inclusion(id_solicitud, curso, grupo, situacion_especial=None, requiere_levantamiento=False, curso_levantar=None):
         solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
         if not solicitud:
             return False, "No se encontra la solicitud"

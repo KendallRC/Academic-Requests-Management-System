@@ -12,13 +12,13 @@ class NotificacionesService:
         solicitudes = SolicitudesRepository.get_all_order_by_tipo()
         
         for solicitud in solicitudes:
-            
-            carne = solicitud.carne
+            print(solicitud.levantamientos)
+            carne = solicitud.carne_estudiante
             tipo = solicitud.tipo_rel.nombre
             estado = solicitud.estado_rel.nombre
         
             if tipo == "Levantamiento": 
-                curso = solicitud.levantamientos.curso_levantar
+                curso = solicitud.levantamientos.curso_matricular
                 texto = "La solicitud de levantamiento, curso " + curso + ", ha sido " + estado
              
             else:

@@ -45,18 +45,20 @@ const HistorialEstudiante = () => {
                     withCredentials: true
                 });
                 const result = response.data;
-
                 const solicitudesFormateadas = result.map(s => ({
                     id: s.id,
                     tipo: s.tipo,
                     estado: s.estado,
-                    curso: s.curso_levantar_matricular,
+                    grupo: s.grupo,
+                    curso: s.curso_matricular,
+                    requisito_levantar: s.requisito_levantar,
                     periodo: s.periodo,
-                    año: s.anho
+                    año: s.anho,
+                    situacion_especial: s.situacion_especial,
+                    retroalimentacion: s.retroalimentacion,
                 }));
-
                 setData(solicitudesFormateadas);
-                console.log("Solicitudes cargadas:", solicitudesFormateadas);
+                console.log("Solicitudes cargadas:", result);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
             }
@@ -143,7 +145,7 @@ const HistorialEstudiante = () => {
     const handleEdit = (solicitud) => {
         if (solicitud.tipo === "Levantamiento") {
             navigate(`/historialEstudiante/editLevantamiento/${solicitud.id}`, { state: { solicitudToEdit: solicitud } });
-        } else if (solicitud.tipo === "Inclusión") {
+        } else if (solicitud.tipo === "Inclusion") {
             navigate(`/historialEstudiante/editInclusion/${solicitud.id}`, { state: { solicitudToEdit: solicitud } });
         }
     };

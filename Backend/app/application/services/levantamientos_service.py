@@ -194,9 +194,9 @@ class LevantamientosService:
                 return True, "Registro guardado correctamente"
             
             # El informe no pertenece al estudiante
-            return False, "El informe no es valido, no coincide con los datos del estudiante"
-        except:
-            return False, "Error al leer el archivo"
+            return False, (carne + " no es el carné del estudiante " + str(carne_estudiante))
+        except Exception as e:
+            return False, ("Error al leer el archivo: " + str(e))
     
     
     @staticmethod
