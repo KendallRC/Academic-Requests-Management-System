@@ -55,20 +55,46 @@ const Notificaciones = ({ onClose, notificationIconRef }) => {
         };
     }, [onClose, notificationIconRef]);
 
-    const eliminarNotificacion = (id, e) => {
+    const eliminarNotificacion = async (id, e) => {
         e.stopPropagation();
         setEliminadas(prev => [...prev, id]);
 
-        setTimeout(() => {
-            setNotificaciones(prev => prev.filter(notif => notif.id !== id));
-            setEliminadas(prev => prev.filter(elimId => elimId !== id));
-        }, 1000);
+        try {
+            const response = await axios.get(`${API_URL}/notificaciones/delete/${id}`, {
+                withCredentials: true,
+            });
+
+            if (response.status === 200) {
+                setTimeout(() => {
+                    setNotificaciones(prev => prev.filter(notif => notif.id !== id));
+                    setEliminadas(prev => prev.filter(elimId => elimId !== id));
+                }, 1000);
+            }
+        } catch (error) {
+            console.error("Error al eliminar la notificación:", error);
+            setEliminadas(prev => prev.filter(elimId => elimId !== id)); // Revertir la eliminación visual
+            setModalTipo(1);
+            setModalMensaje('Error al eliminar la notificación.');
+        }
     };
 
     const eliminarTodas = async () => {
-        setModalTipo(1);
-        setModalMensaje('Todas las notificaciones fueron eliminadas.');
-        setNotificaciones([]);
+        try {
+            const response = await axios.get(`${API_URL}/notificaciones/delete`, {
+                withCredentials: true,
+            });
+
+            if (response.status === 200) {
+                setModalTipo(1);
+                setModalMensaje('Todas las notificaciones fueron eliminadas.');
+                setNotificaciones([]);
+                setEliminadas([]);
+            }
+        } catch (error) {
+            console.error("Error al eliminar todas las notificaciones:", error);
+            setModalTipo(1);
+            setModalMensaje('Error al eliminar todas las notificaciones.');
+        }
     };
 
     const eliminarTodasClick = async () => {
