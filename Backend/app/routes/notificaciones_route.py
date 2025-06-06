@@ -50,5 +50,18 @@ def eliminar_notificaciones():
     NotificacionesService.delete_notificaciones(carne)
     
     return jsonify("Se eliminaron correctamente"), 200
+
+
+@notificaciones_bp.route('/delete/<int:id>', methods=['GET'])
+def eliminar_notificacion(id):
+    verify_jwt_in_request(locations=["cookies"])
+    carne = get_jwt_identity()
+    
+    result = NotificacionesService.delete_notificacion(carne, id)
+    
+    if result:
+        return jsonify("Se eliminó correctamente"), 200
+    else:
+        return jsonify("No se pudo eliminar"), 400
     
     

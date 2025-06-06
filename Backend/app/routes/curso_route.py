@@ -67,13 +67,12 @@ def editar_curso(codigo):
     data = request.json
     nombre = data.get('nombre')
     estado = data.get('estado')
-    nuevo_codigo = data.get('nuevo_codigo')
     cursos_indispensables = data.get('cursos_indispensables')
     cursos_levantables = data.get('cursos_levantables')
     grupos = data.get('grupos')
     
+    curso = CursosService.update(codigo, nombre, estado, cursos_indispensables, cursos_levantables, grupos)
     
-    curso = CursoRepository.edit(codigo, nombre, estado)
     if curso:
         return jsonify({'message': 'Curso actualizado exitosamente'}), 200
     return jsonify({'message': 'Curso no encontrado'}), 404

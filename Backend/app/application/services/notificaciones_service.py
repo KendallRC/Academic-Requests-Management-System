@@ -68,3 +68,8 @@ class NotificacionesService:
     @staticmethod
     def delete_notificaciones(carne):
         NotificacionesRepository.delete_by_carne(carne)
+        
+        
+    @staticmethod
+    def delete_notificacion(carne, id):
+        return NotificacionesRepository.delete(carne, id)

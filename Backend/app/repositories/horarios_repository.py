@@ -1,10 +1,17 @@
 from domain.horario import Horario
+from domain.horarios_grupo import HorariosGrupo
 from extensions import db
 
 class HorarioRepository:
     
     @staticmethod
     def create(dia, hora_entrada, hora_salida):
+        
+        horario_existente = HorarioRepository.get_horario(dia, hora_entrada, hora_salida)
+        
+        if horario_existente:
+            return horario_existente
+        
         nuevo = Horario(
             dia=dia,
             hora_entrada=hora_entrada,
@@ -21,3 +28,19 @@ class HorarioRepository:
     @staticmethod
     def get_all():
         return Horario.query.all()
+
+
+class HorarioGrupoRepository:
+    
+    @staticmethod
+    def create(id_horario, codigo_curso, numero_grupo):
+        nuevo = HorariosGrupo(codigo_curso=codigo_curso, numero_grupo=numero_grupo, 
+                              id_horario=id_horario)
+        
+        try:
+            db.session.add(nuevo)
+            db.session.commit()
+            return nuevo
+        except Exception as e:
+            db.session.rollback()
+            return None

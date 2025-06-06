@@ -21,12 +21,14 @@ class NotificacionesRepository:
         
         
     @staticmethod
-    def delete(usuario, texto, fecha, hora):
+    def delete(usuario, id):
         
-        solicitud = Notificacion.query.filter_by(usuario=usuario, texto=texto, 
-                                                 fecha=fecha, hora=hora).first()
-        solicitud.activa = False
+        notificacion = Notificacion.query.filter_by(usuario=usuario, id=id).first()
         
+        if notificacion:
+            notificacion.activa = False
+        else:
+            return None
         try:
             db.session.commit()
             return True

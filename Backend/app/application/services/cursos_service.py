@@ -1,6 +1,8 @@
 
 from repositories.curso_repository import CursoRepository, TipoCursosRepository, CursosLevantamientoRepository
 from application.dtos.curso_dto import CursoDTO
+from repositories.grupo_repository import GruposRepository
+from repositories.horarios_repository import HorarioRepository, HorarioGrupoRepository
 
 class CursosService:
     
@@ -33,20 +35,35 @@ class CursosService:
     
 
     @staticmethod
-    def update(codigo, nombre, estado, nuevo_codigo, cursos_indispensables, cursos_levantables, grupos):
+    def update(codigo, nombre, estado, cursos_indispensables, cursos_levantables, grupos):
         
-        if CursoRepository.update(codigo, nombre, estado, nuevo_codigo) is False:
+        if CursoRepository.update(codigo, nombre, estado) is False:
             return False
         
-        if CursosLevantamientoRepository.update(codigo, nuevo_codigo) is False:
-            return False
+        CursosService.set_tipo_cursos(codigo, cursos_indispensables, cursos_levantables)
         
-        CursosService.set_tipo_cursos(nuevo_codigo, cursos_indispensables, cursos_levantables)
-        
-        
+        for grupo in grupos:
+            
+            CursosService.crear_grupo(grupo)
+            
+        return True
+            
+            
     @staticmethod
-    def set_grupos(grupos):
-        return
+    def crear_grupo(grupo):
+        
+        grupo = GruposRepository.crear_grupo(grupo["codigo_curso"], grupo["numero"], grupo["cupos"])
+        
+        if grupo is None:
+            return None
+        
+        for horario in grupo["horarios"]:
+            horario = (HorarioRepository.create(horario["dia"], horario["hora_entrada"], 
+                                                horario["hora_salida"])
+                   )
+            HorarioGrupoRepository.create(horario.id, grupo["codigo_curso"], grupo["numero"])
+        
+        return True
                 
             
         

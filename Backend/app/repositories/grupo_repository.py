@@ -1,20 +1,19 @@
 from domain.grupo import Grupo
 from domain.horario import Horario
+from repositories.horarios_repository import HorarioRepository
 from extensions import db
 
 class GruposRepository:
 
     @staticmethod # sus
-    def create(codigo, numero, cupos, hora_inicio, hora_salida):
-        nuevo = Grupo(codigo_curso=codigo, numero=numero, 
-                                    cupos=cupos, hora_inicio=hora_inicio, 
-                                    hora_salida=hora_salida)
+    def create(codigo, numero, cupos):
+        nuevo = Grupo(codigo_curso=codigo, numero=numero, cupos=cupos)
         db.session.add(nuevo)
         db.session.commit()
         return nuevo
 
     @staticmethod
-    def crear_grupo(codigo_curso, numero, cupos, horarios):
+    def crear_grupo(codigo_curso, numero, cupos):
     
         nuevo = Grupo(
             codigo_curso=codigo_curso,
@@ -22,12 +21,6 @@ class GruposRepository:
             cupos=cupos
         )
         
-        # Asociar los horarios al grupo
-        for id_horario in horarios:
-            horario = Horario.query.get(id_horario)  # Buscar el horario por su ID
-            if horario:
-                nuevo.horarios.append(horario)  # Asociar el horario al grupo
-
         try:
             db.session.add(nuevo)
             db.session.commit()
@@ -102,3 +95,5 @@ class GruposRepository:
             except Exception:
                 db.session.rollback()
         return None
+
+

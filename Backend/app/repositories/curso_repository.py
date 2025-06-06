@@ -99,14 +99,13 @@ class CursoRepository:
         return False
     
     
-    def update(codigo, nombre, estado, nuevo_codigo):
+    def update(codigo, nombre, estado):
         
         curso = Curso.query.get(codigo)
         
         curso.nombre = nombre
         curso.estado = estado
-        curso.codigo = nuevo_codigo
-        
+       
         try:
             db.session.commit()
             return True
