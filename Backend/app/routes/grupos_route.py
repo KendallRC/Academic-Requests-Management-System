@@ -37,7 +37,7 @@ def obtener_grupos_por_codigo_curso():
         grupos = [GrupoDTO(grupo).to_dict() for grupo in grupos]
         return jsonify(grupos), 200
        
-    return jsonify({'error': 'No hay grupos con el código de curso especificado'}),
+    return jsonify({'error': 'No hay grupos con el código de curso especificado'}), 400
 
 # Ruta para actualizar un grupo por código de curso y número
 @grupo_bp.route('/modificar_grupo', methods=['POST'])

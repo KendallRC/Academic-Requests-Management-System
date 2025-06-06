@@ -46,6 +46,28 @@ const EditCurso = () => {
         }
     };
 
+    const [data, setData] = useState([]);
+    const loadGrupos = async () => {
+        try {
+            const response = await axios.get(`${API_URL}/grupos/filter_by_codigo_curso`, {
+                params: { codigo_curso: codigo },
+                withCredentials: true,
+            });
+
+            const grupos = response.data;
+            console.log(grupos);
+            const gruposFormateados = grupos.map(grupo => ({
+                grupo: grupo.numero,
+                cupos: grupo.cupos
+            }));
+
+            setData(gruposFormateados);
+        } catch (error) {
+            console.error('Error cargando grupos:', error);
+            return [];
+        }
+    };
+
     useEffect(() => {
         if (curso) {
             setNombre(curso.nombre || '');
@@ -55,6 +77,7 @@ const EditCurso = () => {
             setModalTipo(1);
             setModalMensaje('Error cargando la información del curso.');
         }
+        loadGrupos();
     }, [curso]);
 
     const [isSaved, setIsSaved] = useState(false);
@@ -92,12 +115,6 @@ const EditCurso = () => {
         { name: 'Grupo', key: 'grupo' },
         { name: 'Cantidad de cupos', key: 'cupos' }
     ];
-
-    const [data, setData] = useState([
-        { grupo: 'G01', cupos: '12'},
-        { grupo: 'G02', cupos: '3'},
-        { grupo: 'G03', cupos: '4'}
-    ]);
 
     const [selectedRows, setSelectedRows] = useState([]);
 
