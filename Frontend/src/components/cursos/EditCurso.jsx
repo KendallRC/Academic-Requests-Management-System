@@ -25,6 +25,7 @@ const EditCurso = () => {
 
     const loadCursos = async (inputValue) => {
         try {
+          
             const response = await axios.get(`${API_URL}/curso/get_all`, {
                 withCredentials: true,
             });

@@ -29,7 +29,7 @@ def obtener_grupos():
 
 # Ruta para obtener todos los grupos
 @grupo_bp.route('/filter_by_codigo_curso', methods=['GET'])
-@role_required('Estudiante')
+@role_required('Estudiante', 'Asistente')
 def obtener_grupos_por_codigo_curso():
     codigo_curso = request.args.get('codigo_curso')
     grupos = GruposRepository.get_filter_by_codigo(codigo_curso)
