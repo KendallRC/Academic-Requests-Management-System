@@ -155,15 +155,13 @@ def crear_solicitud_inclusion():
     data = request.get_json()
     
     carne = data.get('carne')
-    periodo = data.get('periodo')
-    anho = data.get('anho')
     curso_matricular = data.get('curso_matricular')
     grupo = data.get('grupo')
     curso_levantar = data.get('curso_levantar')
     situacion_especial = data.get('situacion_especial')
 
     result, response = InclusionesService.create_solicitud(
-        carne, periodo, anho, curso_matricular, grupo, curso_levantar, situacion_especial
+        carne, curso_matricular, grupo, curso_levantar, situacion_especial
     )
     
     if result:
@@ -194,14 +192,12 @@ def crear_solicitud_levantamiento():
     data = request.get_json()
 
     carne = data.get('carne')
-    periodo = data.get('periodo')
-    anho = data.get('anho')
     curso_matricular = data.get('curso_matricular')
     curso_levantar = data.get('curso_levantar')
     situacion_especial = data.get('situacion_especial')
 
     result, response = LevantamientosService.create_solicitud(
-        None, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial
+        None, carne, None, None, curso_matricular, curso_levantar, situacion_especial
     )
     
     if result:

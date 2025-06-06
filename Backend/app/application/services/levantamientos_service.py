@@ -6,7 +6,7 @@ from repositories.solicitudes_repository import (SolicitudesLevantamientoReposit
 from repositories.estudiante_repository import RegistroCursosRepository
 from repositories.curso_repository import CursoRepository
 from repositories.anteproyectos_repository import AnteproyectosRepository
-from repositories.recepcion_repository import RecepcionSolicitudesInclusionRepository
+from repositories.recepcion_repository import RecepcionSolicitudesLevantamientoRepository
 from application.services.notificaciones_service import NotificacionesService
 import re
 class LevantamientosService:
@@ -200,7 +200,19 @@ class LevantamientosService:
     
     
     @staticmethod
-    def create_solicitud(solicitud, carne, periodo, anho, curso_matricular, curso_levantar, situacion_especial):
+    def create_solicitud(solicitud, carne, periodo, anho, 
+                        curso_matricular, curso_levantar, situacion_especial):
+        
+        if periodo is None or anho is None:
+        
+            recepcion_solicitudes = RecepcionSolicitudesLevantamientoRepository.get_last_one()
+            
+            if recepcion_solicitudes is None:
+                return False, "No se encontraron periodos de recepción"
+            
+            periodo = recepcion_solicitudes.periodo
+            
+            anho = recepcion_solicitudes.anho
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
         

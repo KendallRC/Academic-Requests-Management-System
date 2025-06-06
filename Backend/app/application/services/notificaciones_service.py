@@ -37,10 +37,10 @@ class NotificacionesService:
     def send_notificacion_asistente_nueva_solicitud(carne, tipo):
      
         if tipo == "Levantamiento": 
-            texto = "Nueva solicitud de levantamiento, carne " + carne
+            texto = "Nueva solicitud de levantamiento, carné " + carne
             
         else:
-            texto = "Nueva solicitud de inclusion, carne " + carne
+            texto = "Nueva solicitud de inclusion, carné " + carne
 
         fecha_hora = datetime.now()  # Fecha y hora actual
         fecha_actual = fecha_hora.date()  # Solo la fecha

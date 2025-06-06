@@ -244,13 +244,23 @@ class InclusionesService():
         return True, "El informe se ha guardado correctamente"
     
     @staticmethod
-    def create_solicitud(carne, periodo, anho, curso_matricular, grupo, curso_levantar, situacion_especial):
+    def create_solicitud(carne, curso_matricular, grupo, curso_levantar, situacion_especial):
+        
+        recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last_one()
+        
+        if recepcion_solicitudes is None:
+            return False, "No se encontraron periodos de recepción"
+        
+        periodo = recepcion_solicitudes.periodo
+        
+        anho = recepcion_solicitudes.anho
       
         id_tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Inclusion").id
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
 
-        solicitud = SolicitudesRepository.save_to_db(id_tipo, str(carne), id_estado, anho, periodo, "ff")
+        solicitud = SolicitudesRepository.save_to_db(id_tipo, str(carne), id_estado, anho,
+                                                     periodo, situacion_especial)
         
         if solicitud is None:
             return False, "No se pudo guardar la solicitud"

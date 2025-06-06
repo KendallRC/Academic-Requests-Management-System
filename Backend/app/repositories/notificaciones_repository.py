@@ -9,7 +9,8 @@ class NotificacionesRepository:
             usuario=usuario,
             texto=texto,
             fecha=fecha,
-            hora=hora
+            hora=hora,
+            activa=True
         )
         try:
             db.session.add(nueva)
