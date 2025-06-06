@@ -37,8 +37,9 @@ def listar_solicitudes():
     return jsonify(solicitudes), 200
 
 
+# Ruta para que la asistente elimine las solicitudes
 @solicitud_bp.route('/asistente/eliminar', methods=['DELETE'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def asistente_eliminar_solicitudes():
     
     data = request.json
@@ -52,9 +53,11 @@ def asistente_eliminar_solicitudes():
     else:
         return {'valor': False, 'mensaje': response}, 400
     
-    
+
+# Ruta para que el estudiante elimine sus solicitudes, solo el estudiante tiene acceso
+# Se verifica el carné en la cookie
 @solicitud_bp.route('/estudiante/eliminar', methods=['DELETE'])
-@role_required('Administrador','Asistente')
+@role_required('Estudiante')
 def estudiante_eliminar_solicitudes():
     
     data = request.json

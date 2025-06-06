@@ -85,9 +85,7 @@ def editar_curso(codigo):
 #@role_required('Asistente')
 def eliminar_curso():
     data = request.json
-    
-    print(data)
-    
+   
     codigos_cursos = data["codigos_cursos"]
     
     CursosService.delete(codigos_cursos)
