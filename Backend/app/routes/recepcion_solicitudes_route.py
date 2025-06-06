@@ -162,3 +162,41 @@ def getEstadoInclusion():
         return jsonify({"estado": False})
     
     
+
+@recepcion_bp.route('/inclusion/periodo_recepcion', methods=['GET'])
+@role_required('Asistente')
+def getPeriodoRecepcionInclusion():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+   
+    result = RecepcionSolicitudesInclusionService.get_periodo_recepcion(periodo)
+    
+    if result:
+        return jsonify(result)
+    
+    else:
+        return jsonify(False)
+    
+    
+    
+@recepcion_bp.route('/levantamiento/periodo_recepcion', methods=['GET'])
+@role_required('Asistente')
+def getPeriodoRecepcionLevantamiento():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+   
+    result = RecepcionSolicitudesLevantamientoService.get_periodo_recepcion(periodo)
+    
+    if result:
+        return jsonify(result)
+    
+    else:
+        return jsonify(False)
+    
+
+    
+    

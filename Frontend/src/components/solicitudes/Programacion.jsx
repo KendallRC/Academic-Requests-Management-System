@@ -39,13 +39,16 @@ const Programacion = () => {
         if (periodoReq && periodoReq.value) {
 
         // Realizar consulta a la base de datos (vía backend)
-        axios.get(`${API_URL}/recepcion/levantamiento/estado`, {
+        axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
                 params: { periodo: periodoReq?.value },
                 withCredentials: true,
             })
             .then((res) => {
                 setMarcadoReq(res.data.estado); // asumimos que la API devuelve "estado"
                 setMarcadoReqInicial(res.data.estado)
+                setDateFromReq(new Date(res.data.fecha_inicial));
+                setDateUntilReq(new Date(res.data.fecha_final));
+
             })
             .catch((err) => {
             console.error('Error al obtener datos:', err);
@@ -57,13 +60,15 @@ const Programacion = () => {
         if (periodoInc && periodoInc.value) {
 
         // Realizar consulta a la base de datos (vía backend)
-        axios.get(`${API_URL}/recepcion/inclusion/estado`, {
+        axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
                 params: { periodo: periodoInc?.value },
                 withCredentials: true,
             })
             .then((res) => {
                 setMarcadoInc(res.data.estado); // asumimos que la API devuelve "estado"
                 setMarcadoIncInicial(res.data.estado); // asumimos que la API devuelve "estado"
+                setDateFromInc(new Date(res.data.fecha_inicial));
+                setDateUntilInc(new Date(res.data.fecha_final));
             })
             .catch((err) => {
             console.error('Error al obtener datos:', err);

@@ -204,7 +204,7 @@ INSERT INTO roles (descripcion) VALUES
 
 -- Usuarios
 INSERT INTO usuarios (carne, nombre, apellido, email, contrasena, rol) VALUES 
-('20220', 'Ana', 'Pérez', 'ana.perez@example.com', '1234', 2),
+('2022049438', 'Kendall', 'Rodriguez', 'kenrodriguez@estudiantec.cr', '1234', 1),
 ('20220002', 'Luis', 'Gómez', 'luis.gomez@example.com', 'abcd', 2),
 ('admin1', 'Carlos', 'Ramírez', 'carlos.ramirez@example.com', 'adminpass', 1);
 
@@ -279,11 +279,11 @@ INSERT INTO horarios_grupos (codigo_curso, numero_grupo, id_horario) VALUES
 -- Inserción de solicitudes
 -- Solicitudes (tipo: 1=Levantamiento, 2=Inclusion)
 INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho, periodo, situacion_especial, retroalimentacion) VALUES 
-(1, 1, '20220', 2022, 1, '', ''),    -- id 1, Inclusion
+(1, 1, '2022049438', 2022, 1, '', ''),    -- id 1, Inclusion
 (2, 1, '20220002', 2022, 2, '', ''), -- id 2, Inclusion
 (2, 1, '20220002', 2022, 2, '', ''), -- id 3, Inclusion
 (1, 1, '20220002', 2022, 1, '', ''), -- id 4, Levantamiento
-(1, 1, '20220', 2022, 1, '', '');    -- id 5, Levantamiento
+(1, 1, '2022049438', 2022, 1, '', '');    -- id 5, Levantamiento
 
 -- Solicitudes Inclusion
 INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
@@ -309,11 +309,11 @@ INSERT INTO estado_anteproyectos (descripcion) VALUES
 INSERT INTO anteproyectos (carne, estado, empresa, contexto) VALUES 
 ('admin1', 2, 'Microsoft', 'Proyecto de Prueba'),
 ('20220002', 1, 'Google', 'Proyecto de investigación'),
-('20220', 3, 'Amazon', 'Proyecto final de curso');
+('2022049438', 3, 'Amazon', 'Proyecto final de curso');
 
 -- Informe matrícula estudiante
 INSERT INTO informe_matricula_estudiante (estudiante, periodo, anho) VALUES
-('20220', 1, 2025),
+('2022049438', 1, 2025),
 ('20220002', 2, 2025);
 
 -- Horarios estudiante
@@ -324,15 +324,15 @@ INSERT INTO horarios_estudiante (id_informe, id_horario) VALUES
 
 -- Registro cursos estudiante
 INSERT INTO registro_cursos_estudiante (estudiante, curso, nota, estado) VALUES
-('20220', 'IC2101', 85.5, 'CUR'),
-('20220', 'IC3101', 90.0, 'CUR'),
+('2022049438', 'IC2101', 85.5, 'CUR'),
+('2022049438', 'IC3101', 90.0, 'CUR'),
 ('20220002', 'IC2101', 78.0, 'EC'),
 ('20220002', 'IC2001', 88.0, 'CUR'),
 ('admin1', 'IC3101', 95.0, 'CUR');
 
 -- Notificaciones
 INSERT INTO notificaciones (usuario, texto, fecha, hora, activa) VALUES
-('20220', 'Recuerda entregar el anteproyecto el próximo viernes', '2025-06-01', '10:00:00', TRUE),
+('2022049438', 'Recuerda entregar el anteproyecto el próximo viernes', '2025-06-01', '10:00:00', TRUE),
 ('20220002', 'Tu solicitud de inclusión fue aprobada', '2025-05-28', '14:30:00', TRUE),
 ('admin1', 'Se ha generado un nuevo reporte de matrículas', '2025-06-02', '08:15:00', FALSE),
-('20220', 'Recordatorio: Fecha límite para levantamientos', '2025-06-05', '09:00:00', TRUE);
+('2022049438', 'Recordatorio: Fecha límite para levantamientos', '2025-06-05', '09:00:00', TRUE);

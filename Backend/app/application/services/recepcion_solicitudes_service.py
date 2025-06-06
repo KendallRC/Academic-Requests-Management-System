@@ -5,6 +5,9 @@ from datetime import datetime
 
 from application.services.solicitudes_service import SolicitudesService
 from application.services.cursos_service import CursosService
+from application.dtos.recepcion_solicitudes_dto import (RecepcionSolicitudesInclusionDTO,
+                                                        RecepcionSolicitudesLevantamientoDTO)
+
 
 class RecepcionSolicitudesInclusionService:
     
@@ -92,6 +95,30 @@ class RecepcionSolicitudesInclusionService:
             CursosService.deshabilitar_cursos()
         
         return nuevo_estado, anho
+    
+    
+    @staticmethod
+    def get_periodo_recepcion(periodo):
+        
+        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
+        
+        if not periodo:
+            return None
+        
+        periodo = periodo.id
+        
+        anho = datetime.now().year
+       
+        recepcion = RecepcionSolicitudesInclusionRepository.get_filter_by_periodo_anho(periodo, anho)
+        
+        if recepcion:
+            return RecepcionSolicitudesInclusionDTO(recepcion).to_dict()
+        
+        return None
+        
+        
+        
+        
 
 class RecepcionSolicitudesLevantamientoService:
     
@@ -175,3 +202,23 @@ class RecepcionSolicitudesLevantamientoService:
             SolicitudesService.aprobar_rechazar_solicitudes_levantamiento()
         
         return nuevo_estado, anho
+    
+    
+    @staticmethod
+    def get_periodo_recepcion(periodo):
+        
+        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
+        
+        if not periodo:
+            return None
+        
+        periodo = periodo.id
+      
+        anho = datetime.now().year
+        
+        recepcion = RecepcionSolicitudesLevantamientoRepository.get_filter_by_periodo_anho(periodo, anho)
+        
+        if recepcion:
+            return RecepcionSolicitudesLevantamientoDTO(recepcion).to_dict()
+        
+        return None
