@@ -72,7 +72,7 @@ CREATE TABLE solicitudes (
 CREATE TABLE cursos (
     codigo VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
-    estado_inclusion BOOLEAN NOT NULL,
+    estado BOOLEAN NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1
 );
 
@@ -98,8 +98,7 @@ CREATE TABLE solicitudes_levantamiento (
     estado INT NOT NULL NOT NULL,
 	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
-    FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar),
-    PRIMARY KEY (solicitud)
+    FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar)
 );
 
 CREATE TABLE grupos (
@@ -288,17 +287,15 @@ INSERT INTO solicitudes (tipo, estado, carne_estudiante, anho, periodo, situacio
 
 -- Solicitudes Inclusion
 INSERT INTO solicitudes_inclusion (solicitud, curso, numero_grupo, levantamiento) VALUES 
-(8, 'IC3101', 1, TRUE),
 (2, 'IC000', 1, FALSE),
 (3, 'IC2101', 1, TRUE);
 
 -- Solicitudes Levantamiento
 INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levantar, estado) VALUES 
-(11, 'IC3101', 'IC3101', 1),
-(12, 'IC3101', 'IC3101', 1),
-(13, 'IC3101', 'IC3101', 1),
-(14, 'IC3101', 'IC3101', 1),
-(3, 'IC2101', 'IC3101', 1);
+(1, 'IC3101', 'IC3101', 1),
+(2, 'IC3101', 'IC3101', 1),
+(4, 'IC3101', 'IC3101', 1),
+(5, 'IC2101', 'IC3101', 1);
 
 
 
