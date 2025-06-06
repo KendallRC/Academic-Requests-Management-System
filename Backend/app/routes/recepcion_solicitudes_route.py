@@ -124,44 +124,6 @@ def asignar_fechas_levantamiento():
     return jsonify({"message": "Evento creado y job programado correctamente."})
 
 
-@recepcion_bp.route('/levantamiento/estado', methods=['GET'])
-@role_required('Asistente')
-def getEstadoLevantamiento():
-    
-    periodo = request.args.get('periodo') 
-    if not periodo:
-        return {"msg": "Periodo no proporcionado"}, 400
-    
-    anho = datetime.now().year
-    
-    result = RecepcionSolicitudesLevantamientoService.get_estado(periodo, anho)
-    
-    if result:
-        return jsonify({"estado": result})
-    
-    else:
-        return jsonify({"estado": False})
-    
-    
-@recepcion_bp.route('/inclusion/estado', methods=['GET'])
-@role_required('Asistente')
-def getEstadoInclusion():
-    
-    periodo = request.args.get('periodo') 
-    if not periodo:
-        return {"msg": "Periodo no proporcionado"}, 400
-    
-    anho = datetime.now().year
-    
-    result = RecepcionSolicitudesInclusionService.get_estado(periodo, anho)
-    
-    if result:
-        return jsonify({"estado": result})
-    
-    else:
-        return jsonify({"estado": False})
-    
-    
 
 @recepcion_bp.route('/inclusion/periodo_recepcion', methods=['GET'])
 @role_required('Asistente')
@@ -174,10 +136,10 @@ def getPeriodoRecepcionInclusion():
     result = RecepcionSolicitudesInclusionService.get_periodo_recepcion(periodo)
     
     if result:
-        return jsonify(result)
+        return jsonify(result), 200
     
     else:
-        return jsonify(False)
+        return jsonify(False), 404
     
     
     
@@ -192,10 +154,10 @@ def getPeriodoRecepcionLevantamiento():
     result = RecepcionSolicitudesLevantamientoService.get_periodo_recepcion(periodo)
     
     if result:
-        return jsonify(result)
+        return jsonify(result), 200
     
     else:
-        return jsonify(False)
+        return jsonify(False), 404
     
 
     

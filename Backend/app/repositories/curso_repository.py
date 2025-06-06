@@ -44,12 +44,33 @@ class CursosLevantamientoRepository:
         
     @staticmethod
     def get_cursos_levantables_by_curso_matricular(codigo):
+        
+        tipo = TipoCursosRepository.get_filter_by_tipo("Levantable")
+        if not tipo:
+            return []
+        tipo = tipo.id
         return db.session.query(Curso).join(
                 CursosLevantamiento,
                 Curso.codigo == CursosLevantamiento.curso_levantar
             ).filter(
                 CursosLevantamiento.curso_matricular == codigo,
-                Curso.activo == True
+                Curso.activo == True,
+                CursosLevantamiento.tipo == tipo
+            ).all()
+            
+    @staticmethod
+    def get_cursos_indispensables_by_curso_matricular(codigo):
+        tipo = TipoCursosRepository.get_filter_by_tipo("Indispenable")
+        if not tipo:
+            return []
+        tipo = tipo.id
+        return db.session.query(Curso).join(
+                CursosLevantamiento,
+                Curso.codigo == CursosLevantamiento.curso_levantar
+            ).filter(
+                CursosLevantamiento.curso_matricular == codigo,
+                Curso.activo == True,
+                CursosLevantamiento.tipo == tipo
             ).all()
             
         

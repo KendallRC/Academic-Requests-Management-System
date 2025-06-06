@@ -51,6 +51,10 @@ const Programacion = () => {
 
             })
             .catch((err) => {
+            setMarcadoReq(false); // asumimos que la API devuelve "estado"
+            setMarcadoReqInicial(false); // asumimos que la API devuelve "estado"
+            setDateFromReq(null);
+            setDateUntilReq(null);
             console.error('Error al obtener datos:', err);
             });
         }
@@ -71,6 +75,10 @@ const Programacion = () => {
                 setDateUntilInc(new Date(res.data.fecha_final));
             })
             .catch((err) => {
+            setMarcadoInc(false); // asumimos que la API devuelve "estado"
+            setMarcadoIncInicial(false); // asumimos que la API devuelve "estado"
+            setDateFromInc(null);
+            setDateUntilInc(null);
             console.error('Error al obtener datos:', err);
             });
         }
@@ -95,8 +103,27 @@ const Programacion = () => {
             const periodoReqModificado = marcadoReqInicial !== marcadoReq;
 
             const periodoIncModificado = marcadoIncInicial !== marcadoInc;
-            
-            if (!fechasReqVacias && periodoReq.value) {
+
+            if(periodoReqModificado && periodoReq.value){
+
+                // Realizar consulta a la base de datos (vía backend)
+                axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
+                    {
+                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
+                    },
+                    {
+                        withCredentials: true        // Esto va como tercera opción (config)
+                    }
+                )
+                .then((res) => {
+                    console.log("Estado cambiado con exito:", res.data);
+                })
+                .catch((err) => {
+                    console.error("Error al cambiar el estado:", err);
+                });
+            }
+
+            else if (!fechasReqVacias && periodoReq.value) {
                 
                 // Realizar consulta a la base de datos (vía backend)
                 axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
@@ -118,12 +145,13 @@ const Programacion = () => {
 
             }
 
-            else if(periodoReqModificado && periodoReq.value){
+            
+            if(periodoIncModificado && periodoInc.value){
 
                 // Realizar consulta a la base de datos (vía backend)
-                axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
+                axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
                     {
-                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
+                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
                     },
                     {
                         withCredentials: true        // Esto va como tercera opción (config)
@@ -137,7 +165,7 @@ const Programacion = () => {
                 });
             }
 
-            if (!fechasIncVacias && periodoInc.value) {
+            else if (!fechasIncVacias && periodoInc.value) {
 
                 // Realizar consulta a la base de datos (vía backend)
                 axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
@@ -155,25 +183,6 @@ const Programacion = () => {
                 })
                 .catch((err) => {
                     console.error("Error al asignar fechas:", err);
-                });
-            }
-
-            else if(periodoIncModificado && periodoInc.value){
-
-                // Realizar consulta a la base de datos (vía backend)
-                axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
-                    {
-                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
-                    },
-                    {
-                        withCredentials: true        // Esto va como tercera opción (config)
-                    }
-                )
-                .then((res) => {
-                    console.log("Estado cambiado con exito:", res.data);
-                })
-                .catch((err) => {
-                    console.error("Error al cambiar el estado:", err);
                 });
             }
 

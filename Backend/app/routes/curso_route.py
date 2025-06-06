@@ -97,7 +97,7 @@ def eliminar_curso():
 
 
 @curso_bp.route('/posibles_levantar', methods=['GET'])
-@role_required('Estudiante')
+@role_required('Estudiante', 'Asistente')
 def get_posibles_levantar():
     codigo = request.args.get('codigo_curso_matricular')
     
@@ -105,4 +105,16 @@ def get_posibles_levantar():
 
     cursos = [CursoDTO(curso).to_dict() for curso in cursos]
     return jsonify(cursos), 200
+
+
+@curso_bp.route('/indispensables', methods=['GET'])
+@role_required('Estudiante', 'Asistente')
+def get_indispensables():
+    codigo = request.args.get('codigo_curso_matricular')
+    
+    cursos = CursosLevantamientoRepository.get_cursos_indispensables_by_curso_matricular(codigo)
+
+    cursos = [CursoDTO(curso).to_dict() for curso in cursos]
+    return jsonify(cursos), 200
+   
    

@@ -54,26 +54,7 @@ class RecepcionSolicitudesInclusionService:
             CursosService.deshabilitar_cursos()
             
             return result
-        
-    
-    @staticmethod
-    def get_estado(periodo, anho):
-        
-        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
-        
-        if periodo:
-            periodo = periodo.id
-        
-        else:
-            return None
-        
-        estado = RecepcionSolicitudesInclusionRepository.get_filter_by_periodo_anho(periodo, anho)
-        
-        if estado:
-            return estado.estado
-        else:
-            return None
-        
+          
         
     @staticmethod
     def cambiar_estado(periodo):
@@ -163,25 +144,6 @@ class RecepcionSolicitudesLevantamientoService:
             SolicitudesService.aprobar_rechazar_solicitudes_levantamiento()
             return result
         
-    
-    @staticmethod
-    def get_estado(periodo, anho):
-        
-        periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
-        
-        if periodo:
-            periodo = periodo.id
-        
-        else:
-            return None
-        
-        estado = RecepcionSolicitudesLevantamientoRepository.get_filter_by_periodo_anho(periodo, anho)
-        
-        if estado:
-            return estado.estado
-        else:
-            return None
-
 
     @staticmethod
     def cambiar_estado(periodo):
