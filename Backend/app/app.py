@@ -11,6 +11,12 @@ load_dotenv()
 def create_app():
     app = Flask(__name__)
     app.config.from_object('config.Config')
+    
+    app.config.update(
+        SESSION_COOKIE_SAMESITE="None",
+        SESSION_COOKIE_SECURE=True
+    )
+
 
     # 🔹 Configuración del JWT
     app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=60)  # Ejemplo: 30 minutos
@@ -22,7 +28,8 @@ def create_app():
     # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React
     #CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
     #CORS(app)
-    CORS(app, origins=["https://icy-dune-015a34b10.6.azurestaticapps.net"])
+    CORS(app, supports_credentials=True, origins=["https://icy-dune-015a34b10.6.azurestaticapps.net",
+                                                   "http://localhost:5173"])
 
     # 🔹 Inicializar extensiones
     db.init_app(app)

@@ -15,24 +15,28 @@ login_bp = Blueprint('login', __name__, url_prefix='/login')
 
 @login_bp.route('', methods=['POST'])
 def login():
+
     data = request.get_json()
     email = data.get('email')
     password = data.get('password')
-
+   
     user = LoginService.authenticate(email, password)
 
     if user:
         access_token = LoginService.generate_token(user)
-        
+      
         response = make_response(jsonify({"message": "Login exitoso"}), 200)
+     
         response.set_cookie(
             "access_token", access_token,
             httponly=True,
-            samesite="Lax",
-            secure=False,  # Cambiar a True en producción con HTTPS
+            samesite="None",
+            secure=True,  # Cambiar a True en producción con HTTPS
             max_age=21600  # 6 horas
         )
+      
         session['user_email'] = email
+    
         return response
     else:
         return jsonify({'error': 'Invalid credentials'}), 401
@@ -84,6 +88,7 @@ def restablecer_contraseña():
 @login_bp.route("role", methods=["GET"])
 def user_info():
     token = request.cookies.get("access_token")
+    
     result, response = LoginService.get_user_rol(token)
 
     if result:
@@ -99,8 +104,8 @@ def logout():
     response.set_cookie(
         "access_token", "",  # Valor vacío
         httponly=True,
-        samesite="Lax",
-        secure=False,  # True en producción con HTTPS
+        samesite="None",
+        secure=True,  # True en producción con HTTPS
         max_age=0      # Expira inmediatamente
     )
     return response
