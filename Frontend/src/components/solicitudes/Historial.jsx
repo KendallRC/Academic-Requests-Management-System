@@ -22,6 +22,7 @@ const Historial = () => {
     const [data, setData] = useState([]);
     const [selectedYear, setSelectedYear] = useState(''); // State for selected year
     const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
+    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -33,6 +34,7 @@ const Historial = () => {
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoading(true); // Set loading to true before fetching
             try {
             const response = await axios.get(`${API_URL}/solicitudes/historial`, {
                 withCredentials: true,
@@ -54,13 +56,15 @@ const Historial = () => {
           
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
+            setData([]); // Clear data on error
+            } finally {
+                setIsLoading(false); // Set loading to false after fetching or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array
     
-
     const headers = [
         { name:'Tipo', key: 'tipo' },
         { name: 'Estudiante', key: 'estudiante' },
@@ -215,6 +219,7 @@ const Historial = () => {
                 onRequestSort={requestSort}
                 selectable={true}
                 onSelectionChange={handleSelectionChange}
+                isLoading={isLoading} // Pass isLoading prop
             />
             <ModalMessage
                 tipo={modalTipo}

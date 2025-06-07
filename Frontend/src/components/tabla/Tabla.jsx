@@ -3,7 +3,7 @@ import './Tabla.css';
 import { IoFilter } from "react-icons/io5";
 import { sortTableData } from '../../utils'; // Assuming utils.js is in the same folder or adjust path
 
-const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRequestSort, onSelectionChange, selectable }) => {
+const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRequestSort, onSelectionChange, selectable, isLoading }) => {
     const [selectedRows, setSelectedRows] = useState([]);
     const handleRowClick = (index) => {
         if (!selectable) return;
@@ -53,15 +53,15 @@ const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRe
                                 return (
                                     <th
                                         key={displayLabel || index}
-                                        onClick={() => onRequestSort(sortKeyForRequest)}
-                                        className={getSortIndicatorClass(sortKeyForRequest)}
+                                        onClick={() => headerItem.sortable !== false && onRequestSort(sortKeyForRequest)} // Check if sortable
+                                        className={`${getSortIndicatorClass(sortKeyForRequest)} ${headerItem.sortable === false ? 'no-sort' : ''}`}
                                     >
                                         {displayLabel}
                                         {(sortConfig && (sortConfig.key === currentDataAccessKey)) ? (
                                             <span className="sort-arrow">
                                                 {sortConfig.direction === 'ascending' ? ' ▲' : ' ▼'}
                                             </span>
-                                        ) : (withFilter && <IoFilter className="filter-icon-table" />)}
+                                        ) : (withFilter && headerItem.sortable !== false && <IoFilter className="filter-icon-table" />)}
                                     </th>
                                 );
                             }else{                                
@@ -76,15 +76,29 @@ const Tabla = ({ headers, data, setData, renderRow, withFilter, sortConfig, onRe
                     </tr>
                 </thead>
                 <tbody>
-                    {data.map((row, index) => {
-                        const isSelected = selectable && selectedRows.includes(index);
-                        const rowProps = {
-                            key: index,
-                            onClick: () => handleRowClick(index),
-                            className: isSelected ? 'selected-row' : ''
-                        };
-                        return renderRow(row, index, rowProps);
-                    })}
+                    {isLoading ? (
+                        <tr>
+                            <td colSpan={headers.length} className="table-loading-message">
+                                <div className="loading-spinner"></div>
+                            </td>
+                        </tr>
+                    ) : data.length === 0 ? (
+                        <tr>
+                            <td colSpan={headers.length} className="table-no-data-message">
+                                No hay datos para mostrar.
+                            </td>
+                        </tr>
+                    ) : (
+                        data.map((row, index) => {
+                            const isSelected = selectable && selectedRows.includes(index);
+                            const rowProps = {
+                                key: row.id || index, // Prefer a unique ID from the row data if available
+                                onClick: () => handleRowClick(index),
+                                className: isSelected ? 'selected-row' : ''
+                            };
+                            return renderRow(row, index, rowProps);
+                        })
+                    )}
                 </tbody>
             </table>
         </div>

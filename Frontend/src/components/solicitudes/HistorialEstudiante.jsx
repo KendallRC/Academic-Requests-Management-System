@@ -33,6 +33,7 @@ const HistorialEstudiante = () => {
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
     const [selectedYear, setSelectedYear] = useState(''); // State for selected year
     const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
+    const [isLoadingTable, setIsLoadingTable] = useState(true); // Renamed to avoid conflict with modal's isLoading
 
     const [fetchedPeriodos, setFetchedPeriodos] = useState({ levantamiento: null, inclusion: null });
     const [isLoadingPeriodos, setIsLoadingPeriodos] = useState(true);
@@ -47,6 +48,7 @@ const HistorialEstudiante = () => {
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoadingTable(true); // Set loading to true before fetching
             try {
                 const response = await axios.get(`${API_URL}/solicitudes/historial/estudiante`, {
                     withCredentials: true
@@ -68,11 +70,14 @@ const HistorialEstudiante = () => {
                 console.log("Solicitudes cargadas:", solicitudesFormateadas);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
+                setData([]); // Clear data on error
+            } finally {
+                setIsLoadingTable(false); // Set loading to false after fetching or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array
 
     useEffect(() => {
         const fetchActivePeriodos = async () => {
@@ -351,6 +356,7 @@ const HistorialEstudiante = () => {
                 onRequestSort={requestSort}
                 selectable={true}
                 onSelectionChange={handleSelectionChange}
+                isLoading={isLoadingTable} // Pass isLoadingTable prop
             />
             <ModalMessage
                 tipo={modalTipo}

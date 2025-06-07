@@ -12,9 +12,11 @@ const Cursos = () => {
     const navigate = useNavigate();
 
     const [data, setData] = useState([]);
+    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoading(true); // Set loading to true before fetching
             try {
             const response = await axios.get(`${API_URL}/curso/get_all`, {
                 withCredentials: true,
@@ -31,11 +33,14 @@ const Cursos = () => {
             //setFilteredData(solicitudesFormateadas);
             } catch (error) {
             console.error("Error al cargar los cursos:", error);
+            setData([]); // Clear data on error
+            } finally {
+                setIsLoading(false); // Set loading to false after fetching or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array
 
     const headers = [
         { name: 'Nombre', key: 'nombre' },
@@ -180,6 +185,7 @@ const Cursos = () => {
                     onRequestSort={requestSort}
                     selectable={true}
                     onSelectionChange={handleSelectionChange}
+                    isLoading={isLoading} // Pass isLoading prop
                 />
             </div>
             <ModalMessage

@@ -8,12 +8,14 @@ import Detail from '../tabla/DetalleSolicitud';
 const Levantamiento = () => {
     const API_URL = import.meta.env.VITE_API_URL;
     const [solicitudes, setSolicitudes] = useState([]);
-    const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
+    const [selectedSolicitud, setSelectedSolicitud] = useState(null); // Initialize to null
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
+    const [isLoading, setIsLoading] = useState(true); // New loading state
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoading(true); // Start loading
             try {
             const response = await axios.get(`${API_URL}/solicitudes/levantamiento/get_all`, {
                 withCredentials: true,
@@ -35,14 +37,23 @@ const Levantamiento = () => {
             }));
 
             setSolicitudes(solicitudesFormateadas);
+            if (solicitudesFormateadas.length > 0) {
+                setSelectedSolicitud(solicitudesFormateadas[0]); // Select first item after fetch
+            } else {
+                setSelectedSolicitud(null);
+            }
           
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
+            setSolicitudes([]); // Clear solicitudes on error
+            setSelectedSolicitud(null);
+            } finally {
+                setIsLoading(false); // Stop loading regardless of success or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array as it's used in effect
 
     const handleNotificarResultados = async () => {
         try {
@@ -139,7 +150,7 @@ const Levantamiento = () => {
             onClick={() => handleSelectSolicitud(solicitud)}
         >
             <td className="levantamiento-item-carne">{solicitud.carne}</td>
-            <td className="levantamiento-item-curso">{solicitud.curso_levantar}</td>
+            <td className="levantamiento-item-curso">{solicitud.curso_levantar}</td> {/* Changed to curso_levantar based on headers */}
             <td className="levantamiento-item-estado">
                 <span
                     className={`status-badge ${solicitud.estado === "Rechazada" ?  "rejected" : `${solicitud.estado === "Aprobada" ? "approved" : "pending"}`}`}>
@@ -178,11 +189,12 @@ const Levantamiento = () => {
                 <Tabla
                     headers={tableHeaders}
                     data={filteredSolicitudes} // Pass only filtered data
-                    renderRow={renderlevantamientoRow}
                     setData={setSolicitudes} // Assuming you want to set data in the parent component
                     withFilter={true} // Assuming you want the filter icon placeholder
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
+                    isLoading={isLoading} // Pass isLoading state
+                    renderRow={renderlevantamientoRow} // Use the render function for rows
                 />
             </div>
                 <Detail

@@ -17,6 +17,7 @@ const Anteproyecto = () => {
     const [estado, setEstado] = useState('');
     const [data, setData] = useState([]);
     const [filteredData, setFilteredData] = useState(data);
+    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
 
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [newProject, setNewProject] = useState('');
@@ -27,6 +28,7 @@ const Anteproyecto = () => {
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoading(true); // Set loading to true before fetching
             try {
             const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
                 withCredentials: true,
@@ -46,11 +48,15 @@ const Anteproyecto = () => {
           
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
+            setData([]); // Clear data on error
+            setFilteredData([]);
+            } finally {
+                setIsLoading(false); // Set loading to false after fetching or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array
 
     const headers = ['Carné', 'Empresa', 'Contexto del proyecto', 'Estado'];
 
@@ -284,6 +290,7 @@ const Anteproyecto = () => {
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
                     withFilter={true}
+                    isLoading={isLoading} // Pass isLoading prop
                 />
                 <div className="anteproyecto-upload-section">
                     <label htmlFor="file-upload" className="anteproyecto-upload-button">

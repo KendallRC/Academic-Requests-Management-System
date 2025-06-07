@@ -164,3 +164,47 @@
         overflow: visible;
     }
 }
+
+.table-loading-message {
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+    color: #777;
+    /* Ensure the td has enough height if needed, or manage via spinner size */
+}
+
+.loading-spinner {
+    display: inline-block; /* Or block, depending on layout preference */
+    width: 40px; /* Adjust size as needed */
+    height: 40px; /* Adjust size as needed */
+    border: 5px solid rgba(0, 0, 0, 0.1); /* Light grey border */
+    border-radius: 50%;
+    border-top-color: #002855; /* Spinner color - blue */
+    animation: spin 1s ease-in-out infinite;
+    -webkit-animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+@-webkit-keyframes spin {
+    to {
+        -webkit-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+.table-no-data-message {
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+    color: #777;
+}
+
+.no-sort {
+    cursor: default; /* Indicate non-sortable columns */
+}

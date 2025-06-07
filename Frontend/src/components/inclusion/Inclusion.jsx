@@ -14,13 +14,15 @@ const Inclusion = () => {
     const API_URL = import.meta.env.VITE_API_URL;
 
     const [solicitudes, setSolicitudes] = useState([]);
-    const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
+    const [selectedSolicitud, setSelectedSolicitud] = useState(null); // Initialize to null
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
+    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
   
     
     useEffect(() => {
         const fetchSolicitudes = async () => {
+            setIsLoading(true); // Set loading to true before fetching
             try {
             const response = await axios.get(`${API_URL}/solicitudes/inclusion/get_all`, {
                 withCredentials: true,
@@ -44,14 +46,23 @@ const Inclusion = () => {
             }));
 
             setSolicitudes(solicitudesFormateadas);
+            if (solicitudesFormateadas.length > 0) {
+                setSelectedSolicitud(solicitudesFormateadas[0]);
+            } else {
+                setSelectedSolicitud(null);
+            }
           
             } catch (error) {
             console.error("Error al cargar las solicitudes:", error);
+            setSolicitudes([]); // Clear data on error
+            setSelectedSolicitud(null);
+            } finally {
+                setIsLoading(false); // Set loading to false after fetching or error
             }
         };
 
         fetchSolicitudes();
-        }, []);
+        }, [API_URL]); // Added API_URL to dependency array
     
     const handleSelectSolicitud = async (solicitud) => {
 
@@ -203,6 +214,7 @@ const Inclusion = () => {
                     setData={setSolicitudes}
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
+                    isLoading={isLoading} // Pass isLoading prop
                 />
               
             </div>

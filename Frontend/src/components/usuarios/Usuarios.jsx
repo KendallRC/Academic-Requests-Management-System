@@ -12,6 +12,7 @@ const Usuarios = () => {
     const API_URL = import.meta.env.VITE_API_URL;
     const navigate = useNavigate();
 
+    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null); // { key: 'dataKey', direction: 'ascending' | 'descending' }
     const [selectedUsuarios, setSelectedUsuarios] = useState([]); // Estado para las filas seleccionadas
@@ -21,6 +22,7 @@ const Usuarios = () => {
 
     const fetchUsuarios = async () => {
         try {
+            setIsLoading(true); // Set loading to true before fetching
             const response = await axios.get(`${API_URL}/usuarios/`, {
                         withCredentials: true
                     });
@@ -44,12 +46,15 @@ const Usuarios = () => {
             setData(solicitudesFormateadas);
         } catch (error) {
             console.error("Error al cargar los usuarios:", error);
+            setData([]); // Clear data on error
+        } finally {
+            setIsLoading(false); // Set loading to false after fetching or error
         }
     };
 
     useEffect(() => {
         fetchUsuarios();
-    }, []);
+    }, [API_URL]);
 
 
     const headers = [
@@ -185,6 +190,7 @@ const Usuarios = () => {
                     onRequestSort={requestSort}
                     selectable={true}
                     onSelectionChange={handleSelectionChange}
+                    isLoading={isLoading}
                 />
             </div>
             <ModalMessage
@@ -192,7 +198,7 @@ const Usuarios = () => {
                 mensaje={modalMensaje}
                 onClose={() => {
                     setModalMensaje('');
-                    fetchUsuarios(); // Recarga la tabla al cerrar el modal
+                    fetchUsuarios();
                 }}
                 onFileUploadResult={handleFileUploadResult}
                 onConfirm={async () => {await handleDelete();}}
