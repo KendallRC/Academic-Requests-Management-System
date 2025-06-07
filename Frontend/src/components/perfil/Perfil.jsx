@@ -3,7 +3,7 @@ import axios from 'axios';
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import { MdOutlineEdit } from "react-icons/md";
-import './Perfil.css';
+import './perfil.css';
 import ModalMessage from '../../pages/ModalMessage';
 
 const Perfil = () => {
