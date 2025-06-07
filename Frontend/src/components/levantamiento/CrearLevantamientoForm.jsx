@@ -3,6 +3,7 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
 import axios from 'axios'; 
 import './CrearLevantamientoForm.css'; 
+import ModalMessage from '../../pages/ModalMessage'; 
 
 const CrearLevantamientoForm = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -34,6 +35,10 @@ const CrearLevantamientoForm = () => {
     const [currentUserCarnet, setCurrentUserCarnet] = useState(null);
     const [isLoadingUser, setIsLoadingUser] = useState(false);
     const [errorUser, setErrorUser] = useState(null);
+
+    // State for help modal
+    const [showHelpModal, setShowHelpModal] = useState(false);
+    const [helpModalMessage, setHelpModalMessage] = useState('');
 
     // Fetch current user details (including carnet)
     useEffect(() => {
@@ -167,6 +172,16 @@ const CrearLevantamientoForm = () => {
             setFileName('');
             alert("Por favor, cargue un archivo PDF.");
         }
+    };
+
+    const handleShowHelpModal = () => {
+        setHelpModalMessage("¿Cómo descargo mi registro de notas?");
+        setShowHelpModal(true);
+    };
+
+    const handleCloseHelpModal = () => {
+        setShowHelpModal(false);
+        setHelpModalMessage('');
     };
 
     const handleSubmit = async (event) => {
@@ -344,7 +359,7 @@ const CrearLevantamientoForm = () => {
                 <div className="form-group file-upload-group">
                     <div className="file-upload-info">
                         <label>Registro de notas</label>
-                        <div className="ayuda-text">
+                        <div className="ayuda-text" onClick={handleShowHelpModal} style={{ cursor: 'pointer' }}>
                             <FaQuestionCircle className="ayuda-icon" />
                             <span>¿Necesita ayuda? Presione aquí</span>
                         </div>
@@ -377,6 +392,13 @@ const CrearLevantamientoForm = () => {
                     </button>
                 </div>
             </form>
+            {showHelpModal && (
+                <ModalMessage
+                    tipo={6} // New type for image display
+                    mensaje={helpModalMessage}
+                    onClose={handleCloseHelpModal}
+                />
+            )}
         </div>
     );
 };

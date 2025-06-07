@@ -4,10 +4,22 @@ import { IoCloseOutline } from "react-icons/io5";
 import Select from 'react-select';
 import { FaDownload } from "react-icons/fa";
 import axios from 'axios';
+import image3 from './../assets/image_3.png';
+import image4 from '../assets/image_4.png';
+import image5 from '../assets/image_5.png';
+import image6 from '../assets/image_6.png';
+import image7 from '../assets/image_7.png';
+import inclusion_img1 from '../assets/inclusion_ayuda_1.png';
+import inclusion_img2 from '../assets/inclusion_ayuda_2.png';
+import inclusion_img3 from '../assets/inclusion_ayuda_3.png';
+import inclusion_img4 from '../assets/inclusion_ayuda_4.png';
+import inclusion_img5 from '../assets/inclusion_ayuda_5.png';
+import inclusion_img6 from '../assets/inclusion_ayuda_6.png';
 
-const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadResult  }) => {
+
+const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadResult }) => {
     const API_URL = import.meta.env.VITE_API_URL;
-    if (!mensaje) return null;
+    if (!mensaje && tipo !== 6) return null; // Allow modal type 6 to show even if message is initially empty if imageUrl is present
 
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
@@ -68,8 +80,6 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadRes
     const isInclusionDisabled = data?.inclusion?.fin ? hasDatePassed(data.inclusion.fin) : true;
 
     const [isDragging, setIsDragging] = useState(false);
-    const [previewData, setPreviewData] = useState([]);
-    const [showOverlay, setShowOverlay] = useState(false);
 
     const [mensajeDropFile, setMensajeDropFile] = useState ('Arrastre y suelte el archivo con la información de los estudiantes que desea agregar o eliminar')
     const [isFileError, setIsFileError] = useState(false);
@@ -283,6 +293,61 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadRes
                                 />
                             </label>
                             <p className={`anteproyecto-upload-text ${isFileError ? 'error-text' : ''}`}>{mensajeDropFile}</p>
+                        </div>
+                    )}
+                    {tipo === 6 && (
+                        <div className="modal-ayuda">
+                            <div className="modal-ayuda-paso-horizontal">
+                                <div className="modal-ayuda-paso">
+                                    <p className="modal-texto">1. Ingrese al TEC Digital</p>
+                                    <img src={image3} alt="Ayuda Visual" classname='modal-paso-ayuda-image' />
+                                </div>
+                                <div className="modal-ayuda-paso">
+                                    <p className="modal-texto">2. Seleccione Expediente Estudiantil</p>
+                                    <img src={image4} alt="Ayuda Visual" classname='modal-paso-ayuda-image' />
+                                </div>
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">3. Seleccione Historial Académico</p>
+                                <img src={image5} alt="Ayuda Visual" classname='modal-paso-ayuda-image' />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">4. Seleccione Registro de Notas</p>
+                                <img src={image6} alt="Ayuda Visual" classname='modal-paso-ayuda-image' />
+                            </div>
+                            <div className="modal-ayuda-paso-horizontal">
+                                <p className="modal-texto">5. Seleccione Descargar PDF en la esquina inferior derecho</p>
+                                <img src={image7} alt="Ayuda Visual" classname='modal-paso-ayuda-image' />
+                            </div>
+                        </div>
+                    )}
+                    {tipo === 7 && (
+                        <div className="modal-ayuda">
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">1. En el sistema de matricula del TEC, seleccione el último periodo de matricula semestral.  </p>
+                                <img src={inclusion_img1} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">2. Seleccione la opción de “Mi informe”</p>
+                                <img src={inclusion_img2} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">3. Una vez que tenga el informe de matricula en pantalla, presione el boton de “Enviar.</p>
+                                <img src={inclusion_img3} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">4. Va llegar un correo electrónico a su cuenta @estudiantec con el informe de matricula, para obtener el informe de matricula se puede imprimir presionando los tres punto en la esquina superior derecha. </p>
+                                <img src={inclusion_img4} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <img src={inclusion_img5} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <img src={inclusion_img6} alt="Ayuda Visual" />
+                            </div>
+                            <div className="modal-ayuda-paso">
+                                <p className="modal-texto">5. Una vez que se descargue el archivo, vuelva a la pagina con el formulario con su inclusión y cargue el archivo descargado. </p>
+                            </div>
                         </div>
                     )}
                     {isDragging && (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
+import ModalMessage from '../../pages/ModalMessage';
 import axios from 'axios';
 import './CrearInclusionForm.css';
 
@@ -20,12 +21,13 @@ const CrearInclusionForm = () => {
     const [periodo, setPeriodo] = useState('');
     const [anho, setAnho] = useState(new Date().getFullYear().toString());
     const [grupo, setGrupo] = useState('');
-
+    const [showHelpModal, setShowHelpModal] = useState(false);
     // State for fetched courses
     const [cursosActivosOptions, setCursosActivosOptions] = useState([]);
     const [currentUserCarnet, setCurrentUserCarnet] = useState(null);
     const [isLoadingCursos, setIsLoadingCursos] = useState(false);
     const [errorCursos, setErrorCursos] = useState(null);
+    const [helpModalMessage, setHelpModalMessage] = useState('');
 
     // State for fetched groups based on selected course
     const [gruposOptions, setGruposOptions] = useState([]);
@@ -412,6 +414,16 @@ const CrearInclusionForm = () => {
     const handleCancel = () => {
         navigate('/historialEstudiante');
     };
+    
+    const handleShowHelpModal = () => {
+        setHelpModalMessage("¿Cómo descargo mi informe de matricula?");
+        setShowHelpModal(true);
+    };
+
+    const handleCloseHelpModal = () => {
+        setShowHelpModal(false);
+        setHelpModalMessage('');
+    };
 
     return (
         <div className="crear-inclusion-container">
@@ -512,9 +524,9 @@ const CrearInclusionForm = () => {
                 </div>
 
                 <div className="form-group file-upload-group">
-                    <div className="file-upload-info">
-                        <label>Historial académico {isEditMode ? '(opcional si no desea cambiarlo)' : ''}</label>
-                        <div className="ayuda-text">
+                    <div className="file-upload-info" style={{ cursor: 'pointer' }}>
+                        <label>Informe de matrícula</label>
+                        <div className="ayuda-text" onClick={handleShowHelpModal} >
                             <FaQuestionCircle className="ayuda-icon" />
                             <span>¿Necesita ayuda? Presione aquí</span>
                         </div>
@@ -547,6 +559,13 @@ const CrearInclusionForm = () => {
                     </button>
                 </div>
             </form>
+            {showHelpModal && (
+                <ModalMessage
+                    tipo={7} // New type for image display
+                    mensaje={helpModalMessage}
+                    onClose={handleCloseHelpModal}
+                />
+            )}
         </div>
     );
 };

@@ -17,10 +17,29 @@
     border-radius: 8px;
     width: 350px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    max-height: 90vh; /* Add max-height */
+    display: flex; /* Add display flex */
+    flex-direction: column; /* Add flex-direction */
 }
 
 .tipo-3 {
     width: 600px;
+}
+
+.tipo-6 { /* Style for the help modal */
+    width: 600px; /* Adjust width as needed for the content */
+}
+
+.tipo-7 {
+    width: 700px; /* Adjust width as needed for the content */
+    height: 80%;
+}
+
+.tipo-6 .modal-titulo, .tipo-7 .modal-titulo{
+    margin-top: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #000000;
 }
 
 .modal-header {
@@ -40,6 +59,7 @@
 .modal-texto{
     text-align: left;
     margin-bottom: 0px;
+    margin-top: 0px;
 }
 
 .modal-close-icon {
@@ -184,6 +204,8 @@
 
 .modal-body{
     position: relative;
+    overflow-y: auto; /* Add overflow-y auto for scrolling if content exceeds max-height */
+    flex-grow: 1; /* Allow body to grow and fill available space */
 }
 
 .drag-overlay {
@@ -200,6 +222,48 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+/* Styles for Tipo 6 - Ayuda Modal */
+.modal-ayuda {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem; 
+    padding: 1rem;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.modal-ayuda-paso {
+    width: 100%;
+    margin-bottom: 0.5rem; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap:10px
+}
+
+.modal-ayuda-paso img {
+    width: 100%;
+    margin-right: 0.5rem; 
+}
+
+.modal-ayuda-paso-horizontal {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem; 
+}
+
+.modal-ayuda-paso-horizontal .modal-ayuda-paso{
+    height: 100%;
+
+}
+
+.modal-ayuda-paso-horizontal p{
+    margin:0;
 }
 
 
@@ -243,5 +307,14 @@
 
     .progra-select{
         width: 100% !important;
+    }
+
+    .tipo-6 { /* Adjust width for smaller screens */
+        width: 90%;
+        padding: 1rem;
+    }
+
+    .modal-paso-ayuda-text {
+        font-size: 0.9rem;
     }
 }
