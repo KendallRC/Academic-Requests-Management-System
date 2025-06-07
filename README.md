@@ -4,6 +4,11 @@ Proyecto de Levantamiento de Requisitos e Inclusiones para la escuela de Ingenie
 
 NOTAS:
 
+Ruta react en azure
+
+https://icy-dune-015a34b10.6.azurestaticapps.net/
+
+
 Para produccion en la ruta de login
 
 response.set_cookie(
