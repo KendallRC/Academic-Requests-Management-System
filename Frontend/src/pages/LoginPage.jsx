@@ -20,7 +20,9 @@ const LoginPage = () => {
     const { updateRole } = useContext(AuthContext);
 
     const doSignInWithEmailAndPassword = async (email, password) => {
+
         try {
+            console.log("La URL ES ", API_URL);
             const response = await fetch(`${API_URL}/login`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},

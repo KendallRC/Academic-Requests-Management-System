@@ -20,8 +20,9 @@ def create_app():
     app.secret_key = os.getenv("FLASK_SECRET_KEY", "clave-flask-secreta")
 
     # 🔹 Habilitar CORS para permitir peticiones desde el frontend en React
-    CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
+    #CORS(app, resources={r"/*": {"origins": ["http://localhost:5173"]}}, supports_credentials=True)
     #CORS(app)
+    CORS(app, origins=["https://icy-dune-015a34b10.6.azurestaticapps.net"])
 
     # 🔹 Inicializar extensiones
     db.init_app(app)
