@@ -36,7 +36,7 @@ def login():
       
         session['user_email'] = email
         
-        print("El usuario se logueó ", response)
+        print("[PRUEBA REALIZADA NUMERO 2, El usuario se logueó  ", response)
     
         return response
     else:
