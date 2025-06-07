@@ -295,7 +295,8 @@ INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levant
 (1, 'IC3101', 'IC3101', 1),
 (2, 'IC3101', 'IC3101', 1),
 (4, 'IC3101', 'IC3101', 1),
-(5, 'IC2101', 'IC3101', 1);
+(5, 'IC2101', 'IC3101', 1)
+(3, 'IC2101', 'IC3101', 1);
 
 
 
