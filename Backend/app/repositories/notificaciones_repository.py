@@ -5,6 +5,11 @@ class NotificacionesRepository:
     
     @staticmethod
     def create(usuario, texto, fecha, hora):
+        
+        existente = Notificacion.query.filter_by(usuario=usuario, texto=texto).first()
+        if existente:
+            return existente
+        
         nueva = Notificacion(
             usuario=usuario,
             texto=texto,
