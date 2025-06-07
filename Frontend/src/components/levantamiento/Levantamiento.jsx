@@ -7,12 +7,8 @@ import Detail from '../tabla/DetalleSolicitud';
 
 const Levantamiento = () => {
     const API_URL = import.meta.env.VITE_API_URL;
-    
     const [solicitudes, setSolicitudes] = useState([]);
-  
-    const [originalSolicitudes, setOriginalSolicitudes] = useState(null); 
     const [selectedSolicitud, setSelectedSolicitud] = useState(solicitudes.length > 0 ? solicitudes[0] : null);
-    const [stateChanged, setStateChanged] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
 
@@ -91,10 +87,6 @@ const Levantamiento = () => {
 
     
     const handleChangeState = (solicitudId, newState, reason = '') => {
-        if (!stateChanged) { // If this is the first change in an "editing session"
-            // Store a deep copy of the current solicitudes state
-            setOriginalSolicitudes(JSON.parse(JSON.stringify(solicitudes)));
-        }
 
         const newSolicitudes = solicitudes.map(s =>
             s.id === solicitudId ? { 
@@ -104,7 +96,6 @@ const Levantamiento = () => {
             } : s
         );
         setSolicitudes(newSolicitudes);
-        setStateChanged(true); // Mark that there are unsaved changes
 
         if (newSolicitudes.length === 0) {
             setSelectedSolicitud(null);
@@ -123,27 +114,6 @@ const Levantamiento = () => {
         }
     };
 
-    const handleCancelChanges = () => {
-        if (originalSolicitudes) {
-            setSolicitudes(originalSolicitudes); // Revert to the original list
-
-            // Attempt to re-select the previously selected item by its ID in the reverted list
-            const previouslySelectedId = selectedSolicitud ? selectedSolicitud.id : null;
-            let reselectedItem = null;
-            if (previouslySelectedId) {
-                reselectedItem = originalSolicitudes.find(s => s.id === previouslySelectedId);
-            }
-            
-            setSelectedSolicitud(reselectedItem || (originalSolicitudes.length > 0 ? originalSolicitudes[0] : null));
-            setOriginalSolicitudes(null); // Clear the backup
-        }
-        setStateChanged(false); // No more unsaved changes
-    };
-
-    const handleSaveChanges = () => {
-        setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
-        setStateChanged(false); // No more unsaved changes
-    };
 
     const filteredSolicitudes = useMemo(() => {
         return solicitudes.filter(s => {
@@ -214,24 +184,6 @@ const Levantamiento = () => {
                     sortConfig={sortConfig}
                     onRequestSort={requestSort}
                 />
-                { stateChanged && (
-                    <div className="form-actions">
-                        <button 
-                            type="button"
-                            className="submit-button cancel-button"
-                            onClick={handleCancelChanges}
-                        >
-                            Cancelar
-                        </button>
-                        <button 
-                            type="button" 
-                            className="submit-button"
-                            onClick={handleSaveChanges}
-                            >
-                            Guardar Cambios
-                        </button>
-                    </div>
-                )}
             </div>
                 <Detail
                     solicitud={selectedSolicitud}
