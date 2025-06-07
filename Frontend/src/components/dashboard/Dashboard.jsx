@@ -1,6 +1,6 @@
 import React, { useEffect, useContext, useState } from 'react';
 import axios from 'axios';
-import './dashboard.css';
+import './Dashboard.css';
 import { Pie, Bar } from 'react-chartjs-2';
 import 'chart.js/auto';
 import { AuthContext } from '../../contexts/authcontext/Index';
