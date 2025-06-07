@@ -50,11 +50,18 @@ const Levantamiento = () => {
 
     const handleNotificarResultados = async () => {
         try {
-            const response = await axios.post(`${API_URL}/notificaciones/notificar_resultados`, {}, 
-                {solicitudes: solicitudes},
-                {withCredentials: true,
-            });
-            if (response.status === 200 && response.data.message) {
+            console.log(solicitudes)
+            const response = await axios.post(
+                `${API_URL}/notificaciones/notificar_resultados`,
+                solicitudes, // este es el cuerpo JSON (puede ser un array directamente)
+                {
+                    withCredentials: true,
+                    headers: {
+                    "Content-Type": "application/json",
+                    },
+                }
+            );
+                        if (response.status === 200 && response.data.message) {
                 alert(response.data.message);
             } else {
                 alert('Respuesta inesperada del servidor al notificar resultados.');

@@ -28,6 +28,7 @@ class SolicitudInclusionDTO:
             'situacion_especial': self.situacion_especial,
             'retroalimentacion': self.retroalimentacion,
             'periodo': self.periodo,
-            'anho': self.anho
+            'anho': self.anho,
+            'tipo': "Levantamiento"
         }
         

@@ -8,21 +8,22 @@ class NotificacionesService:
     
     @staticmethod
     def send_notificaciones_estudiantes_resultados(solicitudes):
-       
+      
         for solicitud in solicitudes:
-            carne = solicitud.carne_estudiante
-            tipo = solicitud.tipo
-            estado = solicitud.estado
+
+            carne = solicitud.get('carne')
+            tipo = solicitud.get('tipo')
+            estado = solicitud.get('estado')
             if tipo == "Levantamiento": 
-                texto = "La solicitud de levantamiento, curso " + solicitud.curso_levantar + ", ha sido " + estado
-                print(texto)
+                texto = "La solicitud de levantamiento, curso " + solicitud.get('curso_levantar') + ", ha sido " + estado
+             
             elif tipo == "Inclusion":
-                texto = "La solicitud de inclusión, curso " + solicitud.curso_matricular + ", ha sido " + estado
+                texto = "La solicitud de inclusión, curso " + solicitud.get('curso_matricular') + ", ha sido " + estado
                
             fecha_hora = datetime.now()  # Fecha y hora actual
             fecha_actual = fecha_hora.date()  # Solo la fecha
             hora_actual = fecha_hora.time()  # Solo la hora
-            
+
             NotificacionesRepository.create(carne, texto, fecha_actual, hora_actual)
 
             
