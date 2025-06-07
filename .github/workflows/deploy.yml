@@ -1,0 +1,25 @@
+name: Deploy Flask App to VM
+
+on:
+  push:
+    branches:
+      - main  # o 'master' si esa es tu rama principal
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: SSH into VM and deploy
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: 74.235.96.57
+          username: Administrador
+          key: ${{ secrets.SSH_DEPLOY_KEY }}
+          script: |
+            cd /home/Administrador/Levantamiento-de-Requisitos-e-Inclusiones
+            git pull origin main
+            sudo systemctl restart levantamientos
