@@ -30,13 +30,18 @@ const LoginPage = () => {
                 body: JSON.stringify({ email, password })
             });
 
+            console.log("Se realiza el request");
+
             if (!response.ok) {
+                console.log("ENTRA A INCORRECTO");
                 const errorData = await response.json();
                 setErrorMessage('El correo y contraseña ingresados no coinciden con algún usuario registrado.');
                 throw new Error(errorData.error || 'Error de autenticación');
             }
 
             const data = await response.json();
+
+            console.log("LA COOKIE ES ", data);
             return data;
         } catch (error) {
             setErrorMessage('Error intentando conectar con la base de datos, por favor intente de nuevo.');
@@ -53,8 +58,12 @@ const LoginPage = () => {
         if (!isSigningIn) {
             setIsSigningIn(true);
             try {
+                
                 await doSignInWithEmailAndPassword(email, password);
                 const newRole = await updateRole(); // usamos el valor retornado
+
+                console.log("EL ROL ES ", newRole);
+
                 if (newRole === 'Estudiante') {
                     navigate('/historialEstudiante', { replace: true });
                 } else if (['Asistente', 'Profesora', 'Administrador'].includes(newRole)) {
