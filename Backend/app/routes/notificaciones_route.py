@@ -10,7 +10,7 @@ def enviar_notificaciones_resultados():
     
     data = request.get_json()
     
-    solicitudes = data["solicitudes"]
+    solicitudes = data.get("solicitudes")
   
     NotificacionesService.send_notificaciones_estudiantes_resultados(solicitudes)
     
