@@ -8,9 +8,7 @@ class NotificacionesService:
     
     @staticmethod
     def send_notificaciones_estudiantes_resultados(solicitudes):
-        
-        solicitudes = SolicitudesRepository.get_all_order_by_tipo()
-        
+       
         for solicitud in solicitudes:
             carne = solicitud.carne_estudiante
             tipo = solicitud.tipo
