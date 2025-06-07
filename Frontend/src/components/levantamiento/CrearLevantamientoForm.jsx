@@ -92,13 +92,11 @@ const CrearLevantamientoForm = () => {
         if (isEditMode && solicitudToEdit) {
             console.log("Editando solicitud:", solicitudToEdit);
             const cursoMatricularCode = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : '';
-            setCursoMatricular(cursoMatricularCode); // This will trigger the effect below to load levantables
-
-            // requisitoLevantar will be set by a separate effect after its options are loaded
-            
+            setCursoMatricular(cursoMatricularCode); // This will trigger the effect to load levantables options
+            // The line below is removed as pre-selection of requisitoLevantar is handled by a dedicated useEffect
+            // setRequisitoLevantar(solicitudToEdit.curso_levantar || ''); 
             setSituacionEspecial(solicitudToEdit.situacion_especial || ''); 
             setFileName(solicitudToEdit.nombreArchivoHistorial || 'Archivo cargado previamente');
-
             setAnho(solicitudToEdit.anho ? solicitudToEdit.anho.toString() : new Date().getFullYear().toString());
             setPeriodo(solicitudToEdit.periodo || '');
         } else if (!isEditMode && location.state?.anho && location.state?.periodo) {
@@ -147,9 +145,9 @@ const CrearLevantamientoForm = () => {
             const initialCursoMatricularCode = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : null;
             // Only set if the current cursoMatricular (which triggered levantables loading) is the one from solicitudToEdit
             if (cursoMatricular === initialCursoMatricularCode) {
-                const targetRequisitoCode = solicitudToEdit.requisitoLevantar ? solicitudToEdit.requisitoLevantar.split(' ')[0] : '';
-                
-                if (cursosLevantablesOptions.some(opt => opt.codigo === targetRequisitoCode)) {
+                const targetRequisitoCode = solicitudToEdit.curso_levantar ? solicitudToEdit.curso_levantar.split(' ')[0] : '';
+                const levantableCodes = cursosLevantablesOptions.map(opt => opt.codigo);
+                if (levantableCodes.includes(targetRequisitoCode)) {
                     setRequisitoLevantar(targetRequisitoCode);
                 } else if (targetRequisitoCode) {
                     console.warn(`El requisito a levantar '${targetRequisitoCode}' (de la solicitud a editar para el curso '${initialCursoMatricularCode}') no se encontró en las opciones cargadas. No será preseleccionado.`);
@@ -217,9 +215,8 @@ const CrearLevantamientoForm = () => {
                 id_solicitud: solicitudToEdit.id,
                 nuevo_curso_matricular: cursoMatricular, 
                 nuevo_curso_levantar: requisitoLevantar,
-                // 'comentario' (situacion_especial) is not in the /modificar endpoint for levantamiento
-                // 'anho', 'periodo' are also not in the /modificar endpoint
             };
+            console.log("Modificando solicitud con payload:", payload);
             try {
                 const response = await axios.post(`${API_URL}/solicitudes/levantamiento/modificar`, payload, { withCredentials: true });
                 if (response.data && response.data.valor) {
@@ -231,6 +228,7 @@ const CrearLevantamientoForm = () => {
                         nombreArchivoHistorial: fileName, // Keep filename
                         // anho and periodo are not modified via this endpoint
                     };
+                    console.log("Solicitud modificada exitosamente:", updatedSolicitud);
                     navigate('/historialEstudiante', { state: { updatedSolicitud } });
                 } else {
                     alert(`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`);

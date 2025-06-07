@@ -78,28 +78,29 @@ class SolicitudesService:
                 if solicitud.inclusiones: # Check if the list is not empty
                     inclusion = solicitud.inclusiones[0]
                     grupo_solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(inclusion.solicitud).numero_grupo
-
+                    curso_levantar = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(inclusion.solicitud).curso_levantar
                     if inclusion.curso_rel: # Further check if related object exists
                         curso_matricular = (inclusion.curso + " " + 
                                             inclusion.curso_rel.nombre)
                     else:
                         curso_matricular = inclusion.curso # Fallback if curso_rel is None
                 
-                solicitudes_dto.append(SolicitudDTO(solicitud, curso_matricular, nombre_estudiante, grupo_solicitud).to_dict())
+                solicitudes_dto.append(SolicitudDTO(solicitud, curso_matricular, nombre_estudiante, grupo_solicitud, curso_levantar).to_dict())
         
             else: # Assumed to be "Levantamiento"
-                curso_levantar = "N/A" # Default value
+                curso_matricular = "N/A" # Default value
                 if solicitud.levantamientos: # Check if the list is not empty
                     levantamiento = solicitud.levantamientos[0]
                     requisito = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(levantamiento.solicitud).curso_levantar
-                    if levantamiento.curso_levantamiento and levantamiento.curso_levantamiento.curso_levantar_data:
-                        curso_levantar = (levantamiento.curso_levantar + " " +
-                                          levantamiento.curso_levantamiento.curso_levantar_data.nombre)
+                    print(requisito)
+                    if levantamiento.curso_levantamiento and levantamiento.curso_levantamiento.curso_matricular_data:
+                        curso_matricular = (levantamiento.curso_matricular + " " +
+                                          levantamiento.curso_levantamiento.curso_matricular_data.nombre)
                     else:
-                        curso_levantar = levantamiento.curso_levantar # Fallback if nested data is missing
+                        curso_matricular = levantamiento.curso_matricular # Fallback if nested data is missing
                                 
                 # For levantamientos, grupo_solicitud remains None (or you can set it to "N/A")
-                solicitudes_dto.append(SolicitudDTO(solicitud, curso_levantar, nombre_estudiante, grupo_solicitud, requisito).to_dict())
+                solicitudes_dto.append(SolicitudDTO(solicitud, curso_matricular, nombre_estudiante, grupo_solicitud, requisito).to_dict())
                 
         return solicitudes_dto
     

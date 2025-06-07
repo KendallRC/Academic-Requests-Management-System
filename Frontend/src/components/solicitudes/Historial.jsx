@@ -20,6 +20,8 @@ const Historial = () => {
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [data, setData] = useState([]);
+    const [selectedYear, setSelectedYear] = useState(''); // State for selected year
+    const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -87,17 +89,21 @@ const Historial = () => {
                 row.tipo.toLowerCase().includes(term) ||
                 row.estudiante.toLowerCase().includes(term) ||
                 row.carne.toLowerCase().includes(term) ||
-                row.año.toString().toLowerCase().includes(term) ||
-                row.periodo.toString().toLowerCase().includes(term) ||
+                (row.año && row.año.toString().toLowerCase().includes(term)) || // Added check for row.año
+                (row.periodo && row.periodo.toString().toLowerCase().includes(term)) || // Added check for row.periodo
                 row.estado.toLowerCase().includes(term)
             );
 
             const matchesTipo =
                 tipoFiltro === 'Todas' || row.tipo.toLowerCase() === tipoFiltro.toLowerCase();
 
-            return matchesSearch && matchesTipo;
+            // Add year and period filters
+            const matchesYear = selectedYear === '' || (row.año && row.año.toString() === selectedYear);
+            const matchesPeriod = selectedPeriod === '' || (row.periodo && row.periodo.toString() === selectedPeriod);
+
+            return matchesSearch && matchesTipo && matchesYear && matchesPeriod;
         });
-    }, [data, searchTerm, tipoFiltro]);
+    }, [data, searchTerm, tipoFiltro, selectedYear, selectedPeriod]);
 
     const handleSelectionChange = useCallback((selectedData) => {
         setSelectedRows(selectedData);
@@ -170,11 +176,12 @@ const Historial = () => {
                             />
                             <select  
                                 className='periodo-select'
+                                value={selectedYear}
                                 onChange={(e) => {
-                                    
+                                    setSelectedYear(e.target.value);
                                 }}
                             >
-                                <option disabled> Año </option>
+                                <option value=""> Año </option> {/* Changed to value="" for "All Years" */}
                                 {yearOptions.map((year) => (
                                     <option key={year} value={year}>
                                         {year}
@@ -183,10 +190,12 @@ const Historial = () => {
                             </select>
                             <select  
                                 className='periodo-select'
+                                value={selectedPeriod}
                                 onChange={(e) => {
+                                    setSelectedPeriod(e.target.value);
                                 }}
                             >
-                                <option>Periodo</option>
+                                <option value="">Periodo</option> {/* Changed to value="" for "All Periods" */}
                                 {["Semestre I", "Semestre II", "Verano"].map((periodo, index) => (
                                     <option key={index} value={periodo}>
                                         {periodo} 

@@ -171,12 +171,37 @@ const Inclusion = () => {
         </tr>
     );
 
+    const handleNotificarResultados = async () => {
+        try {
+            const response = await axios.post(`${API_URL}/notificaciones/notificar_resultados`, {}, {
+                withCredentials: true,
+            });
+            if (response.status === 200 && response.data.message) {
+                alert(response.data.message);
+            } else {
+                alert('Respuesta inesperada del servidor al notificar resultados.');
+            }
+        } catch (error) {
+            console.error("Error al notificar resultados:", error);
+            const errorMessage = error.response?.data?.message || error.message || 'Error desconocido al notificar resultados.';
+            alert(`Error al notificar resultados: ${errorMessage}`);
+        }
+    }
+
     return (
         <div className="inclusion-container">
             <div className="inclusion-list-section">
-                <h2 className="inclusion-title">
-                    Inclusiones
-                </h2>
+                <div className="levantamiento-title-container">
+                    <h2 className="inclusion-title">
+                        Inclusiones
+                    </h2>
+                    <button
+                        className="levantamiento-notificar progra-save-btn"
+                        onClick={handleNotificarResultados}
+                    >
+                        Notificar resultados 
+                    </button>
+                </div>
                 <div className="search-container">
                     <FaSearch className="inclusion-search-icon" />
                     <input

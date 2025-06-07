@@ -19,8 +19,9 @@
 
 .levantamiento-title-container{
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: space-between;
+
 }
 
 .levantamiento-title {

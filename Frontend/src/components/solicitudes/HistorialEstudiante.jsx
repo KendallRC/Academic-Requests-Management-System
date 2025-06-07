@@ -29,6 +29,8 @@ const HistorialEstudiante = () => {
     const [modalTipo, setModalTipo] = useState(''); 
     const [data, setData] = useState([]);
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
+    const [selectedYear, setSelectedYear] = useState(''); // State for selected year
+    const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -51,14 +53,14 @@ const HistorialEstudiante = () => {
                     estado: s.estado,
                     grupo: s.grupo,
                     curso: s.curso_matricular,
-                    requisito_levantar: s.requisito_levantar,
+                    curso_levantar: s.curso_levantar,
                     periodo: s.periodo,
                     año: s.anho,
                     situacion_especial: s.situacion_especial,
                     retroalimentacion: s.retroalimentacion,
                 }));
                 setData(solicitudesFormateadas);
-                console.log("Solicitudes cargadas:", result);
+                console.log("Solicitudes cargadas:", solicitudesFormateadas);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
             }
@@ -192,18 +194,22 @@ const HistorialEstudiante = () => {
                 const term = searchTerm.toLowerCase();
                 const matchesSearch = (
                     row.tipo.toLowerCase().includes(term) ||
-                    row.periodo.toLowerCase().includes(term) ||
-                    row.año.toString().toLowerCase().includes(term) ||
+                    (row.periodo && row.periodo.toLowerCase().includes(term)) || // Added check for row.periodo
+                    (row.año && row.año.toString().toLowerCase().includes(term)) || // Added check for row.año
                     row.estado.toLowerCase().includes(term) ||
-                    row.curso.toLowerCase().includes(term)
+                    (row.curso && row.curso.toLowerCase().includes(term)) // Added check for row.curso
                 );
     
                 const matchesTipo =
                     tipoFiltro === 'Todas' || row.tipo.toLowerCase() === tipoFiltro.toLowerCase();
-    
-                return matchesSearch && matchesTipo;
+                
+                // Add year and period filters
+                const matchesYear = selectedYear === '' || (row.año && row.año.toString() === selectedYear);
+                const matchesPeriod = selectedPeriod === '' || (row.periodo && row.periodo.toLowerCase() === selectedPeriod.toLowerCase()); // Ensure case-insensitivity for period matching if needed, or ensure data consistency
+
+                return matchesSearch && matchesTipo && matchesYear && matchesPeriod;
             });
-        }, [data, searchTerm, tipoFiltro]);
+        }, [data, searchTerm, tipoFiltro, selectedYear, selectedPeriod]);
 
     return (
         <div className="historial-container">
@@ -222,35 +228,35 @@ const HistorialEstudiante = () => {
                     className="levantamiento-search-input"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    
                 />
-                
             <select  
-                    className='periodo-select'
-                    onChange={(e) => {
-                        
-                    }}
-                >
-                    <option disabled> Año </option>
-                    {yearOptions.map((year) => (
-                        <option key={year} value={year}>
-                            {year}
-                        </option>
-                    ))}
-                </select>
-               <select  
-                    className='periodo-select'
-                    onChange={(e) => {
-                    }}
-                >
-                    <option>Periodo</option>
-                    {["Semestre i", "Semestre II", "Verano"].map((periodo, index) => (
-                        <option key={index} value={periodo}>
-                            {periodo} 
-                        </option>
-                    ))}
-                </select>   
-
+                className='periodo-select'
+                value={selectedYear}
+                onChange={(e) => {
+                    setSelectedYear(e.target.value);
+                }}
+            >
+                <option value=""> Año </option> 
+                {yearOptions.map((year) => (
+                    <option key={year} value={year}>
+                        {year}
+                    </option>
+                ))}
+            </select>
+            <select  
+                className='periodo-select'
+                value={selectedPeriod}
+                onChange={(e) => {
+                    setSelectedPeriod(e.target.value);
+                }}
+            >
+                <option value="">Periodo</option> 
+                {["Semestre I", "Semestre II", "Verano"].map((periodo, index) => ( // Standardized to "Semestre I"
+                    <option key={index} value={periodo}>
+                        {periodo} 
+                    </option>
+                ))}
+            </select>   
             </div>
             <Tabla
                 headers={headers}

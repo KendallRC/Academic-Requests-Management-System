@@ -89,7 +89,6 @@ const CrearInclusionForm = () => {
                 // Reset selected group when course changes. Effect 3 will handle pre-selection for edit mode.
                 setGrupo(''); 
                 try {
-                    console.log("Fetching groups for course:", cursoIncluir); // cursoIncluir is now just the code
                     const response = await axios.get(`${API_URL}/grupos/filter_by_codigo_curso`, {
                         params: { codigo_curso: cursoIncluir },
                         withCredentials: true,
@@ -149,21 +148,23 @@ const CrearInclusionForm = () => {
         }
     }, [cursoIncluir, necesitaLevantar, API_URL]);
 
-
-    // Effect 1: Initialize basic form fields from solicitudToEdit (except grupo initially)
+    // Effect 1: Initialize basic form fields from solicitudToEdit
     useEffect(() => {
         if (isEditMode && solicitudToEdit) {
             const cursoCodeToSet = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : '';
-            setCursoIncluir(cursoCodeToSet); // This will trigger Effect 2 (group loading)
+            setCursoIncluir(cursoCodeToSet); // This will trigger group loading and potentially levantamiento options loading
 
-            setNecesitaLevantar(solicitudToEdit.necesitaLevantar || false);
-            const requisitoCodeToSet = solicitudToEdit.requisitoALevantar ? solicitudToEdit.requisitoALevantar.split(' ')[0] : '';
-            setRequisitoALevantar(requisitoCodeToSet);
+            // Set necesitaLevantar based on whether curso_levantar exists in the solicitudToEdit.
+            // This will make the "requisitoALevantar" section visible and trigger option loading.
+            const shouldNecesitaLevantar = !!(solicitudToEdit.curso_levantar && solicitudToEdit.curso_levantar.trim() !== '');
+            setNecesitaLevantar(shouldNecesitaLevantar);
+            // Do NOT set requisitoALevantar here; a dedicated effect (Effect 4) will handle it after options are loaded.
+
             setSituacionEspecial(solicitudToEdit.situacion_especial || '');
             setFileName(solicitudToEdit.nombreArchivoHistorial || 'Archivo cargado previamente');
             setPeriodo(solicitudToEdit.periodo || '');
             setAnho(solicitudToEdit.anho ? solicitudToEdit.anho.toString() : new Date().getFullYear().toString());
-            // Grupo will be set by Effect 3 after groups are loaded
+            // Grupo will be set by Effect 3 (for groups) after groups are loaded
         }   else if (!isEditMode && location.state?.anho && location.state?.periodo) {
             // For create mode, prefill anho and periodo if passed in state
             setAnho(location.state.anho.toString());
@@ -225,6 +226,42 @@ const CrearInclusionForm = () => {
             }
         }
     }, [isEditMode, solicitudToEdit, cursoIncluir, gruposOptions]); // This effect depends on gruposOptions
+
+    // Effect 4: Set the requisitoALevantar from solicitudToEdit if in edit mode and levantamiento options are loaded
+    useEffect(() => {
+        if (isEditMode && solicitudToEdit && necesitaLevantar === true && cursoIncluir && cursosLevantablesOptions.length > 0) {
+            // Ensure we are setting for the course that was initially in solicitudToEdit (cursoIncluir)
+            const initialCursoIncluirCode = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : null;
+            console.log("Checking if cursoIncluir matches solicitudToEdit's course:", cursoIncluir, initialCursoIncluirCode);
+            if (cursoIncluir === initialCursoIncluirCode) {
+                console.log("Setting requisitoALevantar for edit mode with cursosLevantablesOptions loaded.");
+                const targetRequisitoCode = solicitudToEdit.curso_levantar;
+                
+                // Check if this targetRequisitoCode exists in the newly loaded cursosLevantablesOptions
+                // Since the select is disabled in edit mode, we set it regardless of whether it's in options,
+                // but it's good practice to ensure it would be valid if it were enabled.
+                // The backend will ultimately validate.
+                if (targetRequisitoCode) {
+                    const levantableCodes = cursosLevantablesOptions.map(opt => opt.codigo);
+                    console.log("Levantable codes loaded:", levantableCodes);
+                    console.log("Target requisito code from solicitudToEdit:", targetRequisitoCode);
+                    if (levantableCodes.includes(targetRequisitoCode)) {
+                        setRequisitoALevantar(targetRequisitoCode);
+                    } else {
+                        // If the exact code isn't found, still set it as it's from solicitudToEdit and the field is disabled.
+                        // Log a warning.
+                        console.warn(`El requisito a levantar '${targetRequisitoCode}' de la solicitud (ID: ${solicitudToEdit.id}) para el curso a incluir '${initialCursoIncluirCode}' no se encontró en las opciones de levantamiento cargadas, pero se preseleccionará ya que el campo está deshabilitado en modo edición.`);
+                        setRequisitoALevantar(targetRequisitoCode);
+                    }
+                } else {
+                     setRequisitoALevantar(''); // If solicitudToEdit.curso_levantar was null/empty
+                }
+            }
+        }
+        // If necesitaLevantar becomes false while in edit mode (e.g. if data changed), ensure requisitoALevantar is cleared.
+        // The effect that loads cursosLevantablesOptions already handles clearing when necesitaLevantar is false.
+    }, [isEditMode, solicitudToEdit, necesitaLevantar, cursoIncluir, cursosLevantablesOptions]);
+
 
     const handleFileChange = (event) => {
         const file = event.target.files[0];
@@ -448,7 +485,7 @@ const CrearInclusionForm = () => {
                             value={requisitoALevantar}
                             onChange={(e) => setRequisitoALevantar(e.target.value)}
                             required={necesitaLevantar === true}
-                            disabled={isLoadingCursosLevantables || !cursoIncluir || cursosLevantablesOptions.length === 0}
+                            disabled={isEditMode || isLoadingCursosLevantables || !cursoIncluir || cursosLevantablesOptions.length === 0}
                         >
                             <option value="" disabled>
                                 {isLoadingCursosLevantables ? "Cargando requisitos..." : 
