@@ -7,34 +7,26 @@ from datetime import datetime
 class NotificacionesService:
     
     @staticmethod
-    def send_notificaciones_estudiantes_resultados():
+    def send_notificaciones_estudiantes_resultados(solicitudes):
         
         solicitudes = SolicitudesRepository.get_all_order_by_tipo()
         
         for solicitud in solicitudes:
             carne = solicitud.carne_estudiante
-            tipo = solicitud.tipo_rel.nombre
-            estado = solicitud.estado_rel.nombre
+            tipo = solicitud.tipo
+            estado = solicitud.estado
             if tipo == "Levantamiento": 
-                if solicitud.levantamientos: # Check if the list is not empty
-                    levantamiento = solicitud.levantamientos[0]
-                    curso_levantar = (levantamiento.curso_levantar + " " +levantamiento.curso_levantamiento.curso_levantar_data.nombre)
-                    texto = "La solicitud de levantamiento, curso " + curso_levantar + ", ha sido " + estado
-                    print(texto)
-            else:
-                if solicitud.inclusiones:
-                    inclusion = solicitud.inclusiones[0]
-                    curso_matricular = (inclusion.curso + " " + inclusion.curso_rel.nombre)
-                    texto = "La solicitud de inclusión, curso " + curso_matricular + ", ha sido " + estado
-                    print(texto)
-
+                texto = "La solicitud de levantamiento, curso " + solicitud.curso_levantar + ", ha sido " + estado
+                print(texto)
+            elif tipo == "Inclusion":
+                texto = "La solicitud de inclusión, curso " + solicitud.curso_matricular + ", ha sido " + estado
+               
             fecha_hora = datetime.now()  # Fecha y hora actual
             fecha_actual = fecha_hora.date()  # Solo la fecha
             hora_actual = fecha_hora.time()  # Solo la hora
             
             NotificacionesRepository.create(carne, texto, fecha_actual, hora_actual)
 
-            
             
     @staticmethod
     def send_notificacion_asistente_nueva_solicitud(carne, tipo):

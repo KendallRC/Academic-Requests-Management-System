@@ -7,8 +7,12 @@ notificaciones_bp = Blueprint('notificaciones', __name__, url_prefix='/notificac
 
 @notificaciones_bp.route('/notificar_resultados', methods=['POST'])
 def enviar_notificaciones_resultados():
+    
+    data = request.get_json()
+    
+    solicitudes = data["solicitudes"]
   
-    NotificacionesService.send_notificaciones_estudiantes_resultados()
+    NotificacionesService.send_notificaciones_estudiantes_resultados(solicitudes)
     
     return jsonify({'message': 'Notificaciones enviadas exitosamente'}), 200
 

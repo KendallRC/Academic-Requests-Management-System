@@ -173,8 +173,9 @@ const Inclusion = () => {
 
     const handleNotificarResultados = async () => {
         try {
-            const response = await axios.post(`${API_URL}/notificaciones/notificar_resultados`, {}, {
-                withCredentials: true,
+            const response = await axios.post(`${API_URL}/notificaciones/notificar_resultados`, {},
+                {solicitudes: solicitudes},
+                {withCredentials: true,
             });
             if (response.status === 200 && response.data.message) {
                 alert(response.data.message);
