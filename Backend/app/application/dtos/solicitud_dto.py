@@ -19,7 +19,7 @@ class SolicitudDTO:
             'tipo': self.tipo,
             'estado': self.estado,
             'carne_estudiante': self.carne,
-            'nombre_estudiante': self.nombre_estudiante,
+            'nombre_estudiante': "self.nombre_estudiante",
             'curso_matricular': self.curso_matricular,
             'situacion_especial': self.situacion_especial,
             'retroalimentacion': self.retroalimentacion,

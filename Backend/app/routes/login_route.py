@@ -36,8 +36,6 @@ def login():
       
         session['user_email'] = email
         
-        print("[PRUEBA REALIZADA NUMERO 2, El usuario se logueó  ", response)
-    
         return response
     else:
         return jsonify({'error': 'Invalid credentials'}), 401
