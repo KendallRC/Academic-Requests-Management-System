@@ -14,6 +14,8 @@ const EditCurso = () => {
     const location = useLocation();
     const curso = location.state?.curso;
 
+    const [cursosIndispensablesDisponibles, setCursosIndispensablesDisponibles] = useState([]);
+    const [cursosLevantablesDisponibles, setCursosLevantablesDisponibles] = useState([]);
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
     const [estado, setEstado] = useState('');
@@ -23,10 +25,36 @@ const EditCurso = () => {
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
 
-    const loadCursos = async (inputValue) => {
+    const loadCursosLevantables = async (inputValue) => {
         try {
           
-            const response = await axios.get(`${API_URL}/curso/get_all`, {
+            const response = await axios.get(`${API_URL}/curso/posibles_levantar`, {
+                params: { codigo_curso_matricular: curso.codigo},
+                withCredentials: true,
+            });
+
+            const cursos = response.data;
+            // Filtro por nombre o código
+            const filtered = cursos.filter(curso =>
+                curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
+                curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            return filtered.map(curso => ({
+                value: curso.codigo,
+                label: `${curso.nombre} - ${curso.codigo}`
+            }));
+        } catch (error) {
+            console.error('Error cargando cursos:', error);
+            return [];
+        }
+    };
+
+    const loadCursosIndispensables = async (inputValue) => {
+        try {
+          
+            const response = await axios.get(`${API_URL}/curso/indispensables`, {
+                params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
             });
 
@@ -249,7 +277,7 @@ const EditCurso = () => {
                         <AsyncSelect className='edit-curso-select'
                             placeholder="Buscar curso"
                             isMulti
-                            loadOptions ={loadCursos}
+                            loadOptions ={loadCursosIndispensables}
                             defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosIndispensables}
@@ -261,7 +289,7 @@ const EditCurso = () => {
                         <AsyncSelect className='edit-curso-select'
                             placeholder="Buscar curso"
                             isMulti
-                            loadOptions ={loadCursos}
+                            loadOptions ={loadCursosLevantables}
                             defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosLevantamiento}

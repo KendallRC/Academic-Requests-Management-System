@@ -141,7 +141,6 @@ const Levantamiento = () => {
     };
 
     const handleSaveChanges = () => {
-        console.log("LLEGA ACA A REVISAR")
         setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
         setStateChanged(false); // No more unsaved changes
     };

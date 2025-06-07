@@ -102,6 +102,7 @@ def get_posibles_levantar():
     cursos = CursosLevantamientoRepository.get_cursos_levantables_by_curso_matricular(codigo)
 
     cursos = [CursoDTO(curso).to_dict() for curso in cursos]
+
     return jsonify(cursos), 200
 
 
@@ -113,6 +114,7 @@ def get_indispensables():
     cursos = CursosLevantamientoRepository.get_cursos_indispensables_by_curso_matricular(codigo)
 
     cursos = [CursoDTO(curso).to_dict() for curso in cursos]
+    print(cursos)
     return jsonify(cursos), 200
    
    

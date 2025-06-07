@@ -46,6 +46,7 @@ class CursosLevantamientoRepository:
     def get_cursos_levantables_by_curso_matricular(codigo):
         
         tipo = TipoCursosRepository.get_filter_by_tipo("Levantable")
+
         if not tipo:
             return []
         tipo = tipo.id
@@ -60,7 +61,8 @@ class CursosLevantamientoRepository:
             
     @staticmethod
     def get_cursos_indispensables_by_curso_matricular(codigo):
-        tipo = TipoCursosRepository.get_filter_by_tipo("Indispenable")
+        print("El codigo es", codigo)
+        tipo = TipoCursosRepository.get_filter_by_tipo("Indispensable")
         if not tipo:
             return []
         tipo = tipo.id

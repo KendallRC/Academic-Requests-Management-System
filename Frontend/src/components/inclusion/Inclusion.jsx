@@ -136,6 +136,7 @@ const Inclusion = () => {
         // In a real app, you would make an API call here to persist changes
         setOriginalSolicitudes(null); // Clear the backup as current state is now "original"
         setStateChanged(false); // No more unsaved changes
+
     };
 
     const filteredSolicitudes = useMemo(() => {
