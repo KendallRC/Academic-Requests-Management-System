@@ -120,6 +120,11 @@
     background-color: var(--azulTEC);
 }
 
+.progra-save-btn:disabled {
+    background-color: #b0b0b0;
+    cursor: not-allowed;
+}
+
 @media (max-width: 1650px) {
     .progra-fechas {
         flex-direction: column;

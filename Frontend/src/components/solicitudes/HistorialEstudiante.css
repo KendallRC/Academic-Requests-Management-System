@@ -18,13 +18,24 @@
     gap: 1rem;
 }
 
-.historial-estudiante-icon{
+.historial-estudiante-icon {
+    font-size: 2rem; /* Or your existing size */
     cursor: pointer;
-    font-size: 1.75rem;
+    margin-left: 15px; /* Or your existing margin */
+    color: #333; /* Or your existing color */
 }
 
-.historial-estudiante-icon:hover{
-    color: #72adf0;
+.historial-estudiante-icon:hover {
+    color: #007bff; /* Or your existing hover color */
+}
+
+.historial-estudiante-icon.disabled {
+    color: #ccc; /* Color for disabled icon */
+    cursor: not-allowed; /* Cursor for disabled icon */
+}
+
+.historial-estudiante-icon.disabled:hover {
+    color: #ccc; /* Keep disabled color on hover */
 }
 
 @media (max-width: 768px) {

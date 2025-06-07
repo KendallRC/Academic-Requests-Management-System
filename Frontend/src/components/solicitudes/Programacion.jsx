@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import './Programacion.css';
 import axios from 'axios';
 import DatePicker from 'react-datepicker';
@@ -11,16 +11,22 @@ const Programacion = () => {
 
     const API_URL = import.meta.env.VITE_API_URL;
 
-    const [marcadoReq, setMarcadoReq] = useState(false); // Para el primero
-    const [marcadoInc, setMarcadoInc] = useState(false); // Para el segundo
+    const [marcadoReq, setMarcadoReq] = useState(false);
+    const [marcadoInc, setMarcadoInc] = useState(false);
 
-    const [marcadoReqInicial, setMarcadoReqInicial] = useState(false); // Para el primero
-    const [marcadoIncInicial, setMarcadoIncInicial] = useState(false); // Para el segundo
+    const [marcadoReqInicial, setMarcadoReqInicial] = useState(false);
+    const [marcadoIncInicial, setMarcadoIncInicial] = useState(false);
 
     const [dateFromReq, setDateFromReq] = useState(null);
     const [dateUntilReq, setDateUntilReq] = useState(null);
     const [dateFromInc, setDateFromInc] = useState(null);
     const [dateUntilInc, setDateUntilInc] = useState(null);
+
+    // Add state for initial dates
+    const [dateFromReqInicial, setDateFromReqInicial] = useState(null);
+    const [dateUntilReqInicial, setDateUntilReqInicial] = useState(null);
+    const [dateFromIncInicial, setDateFromIncInicial] = useState(null);
+    const [dateUntilIncInicial, setDateUntilIncInicial] = useState(null);
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
@@ -37,166 +43,196 @@ const Programacion = () => {
 
     useEffect(() => {
         if (periodoReq && periodoReq.value) {
-
-        // Realizar consulta a la base de datos (vía backend)
-        axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
+            axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
                 params: { periodo: periodoReq?.value },
                 withCredentials: true,
             })
             .then((res) => {
-                setMarcadoReq(res.data.estado); // asumimos que la API devuelve "estado"
-                setMarcadoReqInicial(res.data.estado)
-                setDateFromReq(new Date(res.data.fecha_inicial));
-                setDateUntilReq(new Date(res.data.fecha_final));
+                const isActive = res.data.estado; // Assuming 'estado' is correct from your backend for this
+                const initialDateFrom = res.data.fecha_inicial ? new Date(res.data.fecha_inicial) : null;
+                const initialDateUntil = res.data.fecha_final ? new Date(res.data.fecha_final) : null;
 
+                setMarcadoReq(isActive);
+                setMarcadoReqInicial(isActive);
+                setDateFromReq(initialDateFrom);
+                setDateFromReqInicial(initialDateFrom);
+                setDateUntilReq(initialDateUntil);
+                setDateUntilReqInicial(initialDateUntil);
             })
             .catch((err) => {
-            setMarcadoReq(false); // asumimos que la API devuelve "estado"
-            setMarcadoReqInicial(false); // asumimos que la API devuelve "estado"
-            setDateFromReq(null);
-            setDateUntilReq(null);
-            console.error('Error al obtener datos:', err);
+                setMarcadoReq(false);
+                setMarcadoReqInicial(false);
+                setDateFromReq(null);
+                setDateFromReqInicial(null);
+                setDateUntilReq(null);
+                setDateUntilReqInicial(null);
+                console.error('Error al obtener datos de levantamiento:', err);
             });
+        } else {
+            // Reset if period is deselected
+            setMarcadoReq(false);
+            setMarcadoReqInicial(false);
+            setDateFromReq(null);
+            setDateFromReqInicial(null);
+            setDateUntilReq(null);
+            setDateUntilReqInicial(null);
         }
-    }, [periodoReq]);
+    }, [periodoReq, API_URL]);
 
     useEffect(() => {
         if (periodoInc && periodoInc.value) {
-
-        // Realizar consulta a la base de datos (vía backend)
-        axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
+            axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
                 params: { periodo: periodoInc?.value },
                 withCredentials: true,
             })
             .then((res) => {
-                setMarcadoInc(res.data.estado); // asumimos que la API devuelve "estado"
-                setMarcadoIncInicial(res.data.estado); // asumimos que la API devuelve "estado"
-                setDateFromInc(new Date(res.data.fecha_inicial));
-                setDateUntilInc(new Date(res.data.fecha_final));
+                const isActive = res.data.estado; // Assuming 'estado' is correct
+                const initialDateFrom = res.data.fecha_inicial ? new Date(res.data.fecha_inicial) : null;
+                const initialDateUntil = res.data.fecha_final ? new Date(res.data.fecha_final) : null;
+
+                setMarcadoInc(isActive);
+                setMarcadoIncInicial(isActive);
+                setDateFromInc(initialDateFrom);
+                setDateFromIncInicial(initialDateFrom);
+                setDateUntilInc(initialDateUntil);
+                setDateUntilIncInicial(initialDateUntil);
             })
             .catch((err) => {
-            setMarcadoInc(false); // asumimos que la API devuelve "estado"
-            setMarcadoIncInicial(false); // asumimos que la API devuelve "estado"
-            setDateFromInc(null);
-            setDateUntilInc(null);
-            console.error('Error al obtener datos:', err);
+                setMarcadoInc(false);
+                setMarcadoIncInicial(false);
+                setDateFromInc(null);
+                setDateFromIncInicial(null);
+                setDateUntilInc(null);
+                setDateUntilIncInicial(null);
+                console.error('Error al obtener datos de inclusión:', err);
             });
+        } else {
+            // Reset if period is deselected
+            setMarcadoInc(false);
+            setMarcadoIncInicial(false);
+            setDateFromInc(null);
+            setDateFromIncInicial(null);
+            setDateUntilInc(null);
+            setDateUntilIncInicial(null);
         }
-    }, [periodoInc]);
+    }, [periodoInc, API_URL]);
 
     const convertirFechaACR = (date) => {
         // Opciones para obtener la fecha en zona horaria Costa Rica
         return date.toLocaleString('sv-SE', { timeZone: 'America/Costa_Rica' }).replace(' ', 'T');
     };
 
+    // Helper to compare dates (handles nulls)
+    const areDatesEqual = (date1, date2) => {
+        if (date1 === null && date2 === null) return true;
+        if (date1 === null || date2 === null) return false;
+        return date1.getTime() === date2.getTime();
+    };
+
+    const hasReqChanged = useMemo(() => {
+        if (!periodoReq || !periodoReq.value) return false;
+        const checkboxChanged = marcadoReq !== marcadoReqInicial;
+        const dateFromChanged = !areDatesEqual(dateFromReq, dateFromReqInicial);
+        const dateUntilChanged = !areDatesEqual(dateUntilReq, dateUntilReqInicial);
+        return checkboxChanged || dateFromChanged || dateUntilChanged;
+    }, [marcadoReq, marcadoReqInicial, dateFromReq, dateFromReqInicial, dateUntilReq, dateUntilReqInicial, periodoReq]);
+
+    const hasIncChanged = useMemo(() => {
+        if (!periodoInc || !periodoInc.value) return false;
+        const checkboxChanged = marcadoInc !== marcadoIncInicial;
+        const dateFromChanged = !areDatesEqual(dateFromInc, dateFromIncInicial);
+        const dateUntilChanged = !areDatesEqual(dateUntilInc, dateUntilIncInicial);
+        return checkboxChanged || dateFromChanged || dateUntilChanged;
+    }, [marcadoInc, marcadoIncInicial, dateFromInc, dateFromIncInicial, dateUntilInc, dateUntilIncInicial, periodoInc]);
+
     const save = async () => {
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
-            // Verificar fechas de Requerimientos
-            const fechasReqVacias = !dateFromReq || !dateUntilReq;
+            let anyChangeSaved = false;
 
-            // Verificar fechas de Inclusiones
-            const fechasIncVacias = !dateFromInc || !dateUntilInc;
+            // --- Levantamiento Section ---
+            if (periodoReq && periodoReq.value) {
+                const periodoReqModificado = marcadoReq !== marcadoReqInicial;
+                // Check if dates are present and different from initial
+                const fechasReqCambiadas = (!areDatesEqual(dateFromReq, dateFromReqInicial) || !areDatesEqual(dateUntilReq, dateUntilReqInicial));
+                const fechasReqValidasParaGuardar = dateFromReq && dateUntilReq;
 
-            // Verificar si se modificó el periodo
-            const periodoReqModificado = marcadoReqInicial !== marcadoReq;
-
-            const periodoIncModificado = marcadoIncInicial !== marcadoInc;
-
-            if(periodoReqModificado && periodoReq.value){
-
-                // Realizar consulta a la base de datos (vía backend)
-                axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
-                    {
-                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
-                    },
-                    {
-                        withCredentials: true        // Esto va como tercera opción (config)
-                    }
-                )
-                .then((res) => {
-                    console.log("Estado cambiado con exito:", res.data);
-                })
-                .catch((err) => {
-                    console.error("Error al cambiar el estado:", err);
-                });
-            }
-
-            else if (!fechasReqVacias && periodoReq.value) {
+                if (periodoReqModificado) {
+                    await axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
+                        { periodo: periodoReq.value },
+                        { withCredentials: true }
+                    );
+                    setMarcadoReqInicial(marcadoReq); // Update initial state
+                    anyChangeSaved = true;
+                    console.log("Estado de levantamiento cambiado con éxito.");
+                }
                 
-                // Realizar consulta a la base de datos (vía backend)
-                axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
-                    {
-                        periodo: periodoReq?.value,  // Este es el cuerpo JSON
-                        fecha_inicial: convertirFechaACR(dateFromReq),
-                        fecha_final: convertirFechaACR(dateUntilReq)
-                    },
-                    {
-                        withCredentials: true        // Esto va como tercera opción (config)
-                    }
-                )
-                .then((res) => {
-                    console.log("Fechas asignadas con éxito:", res.data);
-                })
-                .catch((err) => {
-                    console.error("Error al asignar fechas:", err);
-                });
-
+                // Save dates if they changed AND are valid (not null)
+                // This 'else if' means dates are only saved if checkbox wasn't modified in this save operation.
+                // If you want both to save if both changed, these should be two separate 'if' blocks.
+                // For now, sticking to the existing if/else if structure but fixing the state updates.
+                else if (fechasReqCambiadas && fechasReqValidasParaGuardar) {
+                    await axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
+                        {
+                            periodo: periodoReq.value,
+                            fecha_inicial: convertirFechaACR(dateFromReq),
+                            fecha_final: convertirFechaACR(dateUntilReq)
+                        },
+                        { withCredentials: true }
+                    );
+                    // Update initial states to reflect the save
+                    setDateFromReqInicial(dateFromReq);
+                    setDateUntilReqInicial(dateUntilReq);
+                    anyChangeSaved = true;
+                    console.log("Fechas de levantamiento asignadas con éxito.");
+                }
             }
 
-            
-            if(periodoIncModificado && periodoInc.value){
+            // --- Inclusiones Section ---
+            if (periodoInc && periodoInc.value) {
+                const periodoIncModificado = marcadoInc !== marcadoIncInicial;
+                const fechasIncCambiadas = (!areDatesEqual(dateFromInc, dateFromIncInicial) || !areDatesEqual(dateUntilInc, dateUntilIncInicial));
+                const fechasIncValidasParaGuardar = dateFromInc && dateUntilInc;
 
-                // Realizar consulta a la base de datos (vía backend)
-                axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
-                    {
-                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
-                    },
-                    {
-                        withCredentials: true        // Esto va como tercera opción (config)
-                    }
-                )
-                .then((res) => {
-                    console.log("Estado cambiado con exito:", res.data);
-                })
-                .catch((err) => {
-                    console.error("Error al cambiar el estado:", err);
-                });
+                if (periodoIncModificado) {
+                    await axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
+                        { periodo: periodoInc.value },
+                        { withCredentials: true }
+                    );
+                    setMarcadoIncInicial(marcadoInc); // Update initial state
+                    anyChangeSaved = true;
+                    console.log("Estado de inclusión cambiado con éxito.");
+                }
+                
+                else if (fechasIncCambiadas && fechasIncValidasParaGuardar) {
+                    await axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
+                        {
+                            periodo: periodoInc.value,
+                            fecha_inicial: convertirFechaACR(dateFromInc),
+                            fecha_final: convertirFechaACR(dateUntilInc)
+                        },
+                        { withCredentials: true }
+                    );
+                    // Update initial states to reflect the save
+                    setDateFromIncInicial(dateFromInc);
+                    setDateUntilIncInicial(dateUntilInc);
+                    anyChangeSaved = true;
+                    console.log("Fechas de inclusión asignadas con éxito.");
+                }
             }
-
-            else if (!fechasIncVacias && periodoInc.value) {
-
-                // Realizar consulta a la base de datos (vía backend)
-                axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
-                    {
-                        periodo: periodoInc?.value,  // Este es el cuerpo JSON
-                        fecha_inicial: convertirFechaACR(dateFromInc),
-                        fecha_final: convertirFechaACR(dateUntilInc)
-                    },
-                    {
-                        withCredentials: true        // Esto va como tercera opción (config)
-                    }
-                )
-                .then((res) => {
-                    console.log("Fechas asignadas con éxito:", res.data);
-                })
-                .catch((err) => {
-                    console.error("Error al asignar fechas:", err);
-                });
-            }
-
           
-            setModalTipo(1);
-            setModalMensaje('Cambios guardados exitosamente.');
-
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar los cambios, por favor intente de nuevo.');
+            if (anyChangeSaved) {
+                setModalTipo(1);
+                setModalMensaje('Cambios guardados exitosamente.');
+            } else if (hasReqChanged || hasIncChanged) {
+                // This might be hit if changes were made but not saveable (e.g., dates became null)
+                setModalTipo(1); // Or a different type/message
+                setModalMensaje('No se realizaron cambios que requirieran guardado o algunos cambios no eran válidos para guardar.');
+            }
 
         } catch (err) {
-            setModalTipo(1);
-            setModalMensaje('Error al guardar los cambios.');
+            console.error("Error al guardar los cambios:", err.response || err.message || err);
+            setModalTipo(1); // Or a specific error type
+            setModalMensaje(`Error al guardar los cambios: ${err.response?.data?.msg || err.message}`);
         }
     };
 
@@ -255,6 +291,13 @@ const Programacion = () => {
                                 placeholderText="Seleccione fecha y hora"
                             />
                         </div>
+                        <button 
+                            className="progra-save-btn" 
+                            onClick={save}
+                            disabled={!hasReqChanged}
+                        >
+                            Guardar cambios
+                        </button>
                     </div>
                 </div>
                 <div className='progra-box'>
@@ -309,12 +352,14 @@ const Programacion = () => {
                             />
                         </div>
                     </div>
+                    <button 
+                        className="progra-save-btn" 
+                        onClick={save}
+                        disabled={!hasIncChanged}
+                    >
+                        Guardar cambios
+                    </button>
                 </div>
-            </div>
-            <div className="progra-save-container">
-                <button className="progra-save-btn" onClick={save}>
-                    Guardar cambios
-                </button>
             </div>
             <ModalMessage
                 tipo={modalTipo}

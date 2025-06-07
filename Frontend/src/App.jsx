@@ -79,7 +79,7 @@ function App() {
         path="/inicio"
         element={
           <PrivateRoute allowedRoles={['Asistente', 'Profesora']}>
-            {renderWithHeader(Dashboard)}
+            {renderWithHeader(Dashboard, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -87,7 +87,7 @@ function App() {
         path="/levantamiento"
         element={
           <PrivateRoute  allowedRoles={['Asistente']}>
-            {renderWithHeader(Levantamiento)}
+            {renderWithHeader(Levantamiento, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -95,7 +95,7 @@ function App() {
         path="/inclusion"
         element={
           <PrivateRoute  allowedRoles={['Asistente']}>
-            {renderWithHeader(Inclusion)}
+            {renderWithHeader(Inclusion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -103,7 +103,7 @@ function App() {
         path="/anteproyectos"
         element={
           <PrivateRoute  allowedRoles={['Profesora']}>
-            {renderWithHeader(Anteproyecto)}
+            {renderWithHeader(Anteproyecto, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -111,7 +111,7 @@ function App() {
         path="/cursos"
         element={
           <PrivateRoute  allowedRoles={['Asistente']}>
-            {renderWithHeader(Cursos)}
+            {renderWithHeader(Cursos, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -119,7 +119,7 @@ function App() {
         path="/cursos/add"
         element={
           <PrivateRoute  allowedRoles={['Asistente']}>
-            {renderWithHeader(AddCurso)}
+            {renderWithHeader(AddCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -127,7 +127,7 @@ function App() {
         path="/cursos/edit"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(EditCurso)}
+            {renderWithHeader(EditCurso, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -135,7 +135,7 @@ function App() {
         path="/usuarios"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(Usuarios)}
+            {renderWithHeader(Usuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -143,7 +143,7 @@ function App() {
         path="/usuarios/add"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(AddUsuarios)}
+            {renderWithHeader(AddUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -151,7 +151,7 @@ function App() {
         path="/usuarios/edit"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(EditUsuarios)}
+            {renderWithHeader(EditUsuarios, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -159,7 +159,7 @@ function App() {
         path="/solicitudes/edit"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(Programacion)}
+            {renderWithHeader(Programacion, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -167,7 +167,7 @@ function App() {
         path="/historial"
         element={
           <PrivateRoute allowedRoles={['Asistente']}>
-            {renderWithHeader(Historial)}
+            {renderWithHeader(Historial, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />
@@ -183,7 +183,7 @@ function App() {
         path="/historialEstudiante/newLevantamiento"
         element={
           <PrivateRoute allowedRoles={['Estudiante']}>
-            {renderWithHeader(CrearLevantamientoForm)}
+            {renderWithHeader(CrearLevantamientoForm, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu)}
           </PrivateRoute>
         }
       />

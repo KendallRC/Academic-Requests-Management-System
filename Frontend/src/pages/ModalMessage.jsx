@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Added useEffect
 import './ModalMessage.css';
 import { IoCloseOutline } from "react-icons/io5";
 import Select from 'react-select';
@@ -17,9 +17,18 @@ import inclusion_img5 from '../assets/inclusion_ayuda_5.png';
 import inclusion_img6 from '../assets/inclusion_ayuda_6.png';
 
 
-const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadResult }) => {
+const getCurrentPeriodNameModal = () => {
+    const month = new Date().getMonth(); // 0-11 (Jan-Dec)
+    if (month >= 0 && month <= 4) return "Semestre I"; // Jan to May
+    if (month >= 5 && month <= 6) return "Verano";    // June to July
+    if (month >= 7 && month <= 11) return "Semestre II"; // Aug to Dec
+    return "Semestre I"; // Fallback
+};
+
+const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, onFileUploadResult }) => {
     const API_URL = import.meta.env.VITE_API_URL;
-    if (!mensaje && tipo !== 6) return null; // Allow modal type 6 to show even if message is initially empty if imageUrl is present
+    // Allow modal type 6 & 7 to show even if message is initially empty if images are present
+    if (!mensaje && tipo !== 6 && tipo !== 7) return null; 
 
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
@@ -31,53 +40,115 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadRes
     const [horaEntrada2, setEntrada2] = useState('');
     const [horaSalida2, setSalida2] = useState('');
 
-    const currentDate = new Date();
+    // State for period selection within Modal (tipo 4)
+    const [selectedPeriodInModal, setSelectedPeriodInModal] = useState(null);
+    const [levantamientoDataModal, setLevantamientoDataModal] = useState(null);
+    const [inclusionDataModal, setInclusionDataModal] = useState(null);
+    const [isLoadingPeriodDataModal, setIsLoadingPeriodDataModal] = useState(false);
 
-    const dias = [
-        { label: 'Lunes', value: 'Lunes' },
-        { label: 'Martes', value: 'Martes' },
-        { label: 'Miércoles', value: 'Miércoles' },
-        { label: 'Jueves', value: 'Jueves' },
-        { label: 'Viernes', value: 'Viernes' },
-        { label: 'Sábado', value: 'Sábado' }
+    const periodOptionsModal = [
+        { label: 'Semestre I', value: 'Semestre I' },
+        { label: 'Semestre II', value: 'Semestre II' },
+        { label: 'Verano', value: 'Verano' }
     ];
 
-    const generarHoras = () => {
-        const horas = [];
-        let hora = 7;
-        let minuto = 30;
+    useEffect(() => {
+        // Initialize with current period or from initialData if available and tipo is 4
+        if (tipo === 4) {
+            const currentPeriodName = getCurrentPeriodNameModal();
+            const initialPeriodValue = initialData?.levantamiento?.periodo || initialData?.inclusion?.periodo || currentPeriodName;
+            const foundOption = periodOptionsModal.find(option => option.value === initialPeriodValue);
+            setSelectedPeriodInModal(foundOption || periodOptionsModal.find(o => o.value === currentPeriodName));
 
-        while (hora < 21 || (hora === 21 && minuto === 0)) {
-            const hh = hora.toString().padStart(2, '0');
-            const mm = minuto.toString().padStart(2, '0');
-            const timeStr = `${hh}:${mm}`;
-            horas.push({ label: timeStr, value: timeStr });
-
-            minuto += 10;
-            if (minuto >= 60) {
-                minuto = 0;
-                hora++;
+            // Use initialData if no specific period is selected yet in modal,
+            // or if the selected period in modal matches the period of initialData
+            if (initialData) {
+                 if (!selectedPeriodInModal || (foundOption && selectedPeriodInModal.value === foundOption.value)) {
+                    setLevantamientoDataModal(initialData.levantamiento);
+                    setInclusionDataModal(initialData.inclusion);
+                }
             }
         }
-        return horas;
-    };
-    const horasEntrada = generarHoras();
-    const horasSalida1 = horasEntrada.filter(
-        (hora) => horaEntrada1 && hora.value > horaEntrada1.value
-    );
-    const horasSalida2 = horasEntrada.filter(
-        (hora) => horaEntrada2 && hora.value > horaEntrada2.value
-    );
+    }, [tipo, initialData]); // Rerun if initialData changes for tipo 4
 
-    // Helper function to check if a date has passed
-    const hasDatePassed = (dateString) => {
-        if (!dateString) return false; // If no date provided, assume it hasn't passed
-        const targetDate = new Date(dateString);
-        return currentDate > targetDate;
-    };
-    // Determine if levantamiento or inclusion periods are disabled
-    const isLevantamientoDisabled = data?.levantamiento?.fin ? hasDatePassed(data.levantamiento.fin) : true;
-    const isInclusionDisabled = data?.inclusion?.fin ? hasDatePassed(data.inclusion.fin) : true;
+
+    useEffect(() => {
+        if (tipo === 4 && selectedPeriodInModal && selectedPeriodInModal.value) {
+            const fetchPeriodDetails = async () => {
+                setIsLoadingPeriodDataModal(true);
+                let newLevantamientoData = { activo: false };
+                let newInclusionData = { activo: false };
+
+                try {
+                    const levantamientoResponse = await axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
+                        params: { periodo: selectedPeriodInModal.value },
+                        withCredentials: true,
+                    });
+                    console.log("Levantamiento Response:", levantamientoResponse.data);
+                    if (levantamientoResponse.data) {
+                        const d = levantamientoResponse.data;
+                        newLevantamientoData = {
+                            anho: d.anho, 
+                            periodo: d.periodo,
+                            inicio: d.fecha_inicial, 
+                            fin: d.fecha_final, 
+                            activo: levantamientoResponse.data.estado,
+                        };
+                    } else if (levantamientoResponse.data === false) {
+                        newLevantamientoData = { activo: false, periodo: selectedPeriodInModal.value };
+                    }
+                } catch (error) {
+                    console.error("Error fetching levantamiento period for modal:", error);
+                    newLevantamientoData = { activo: false, periodo: selectedPeriodInModal.value, error: true };
+                }
+                setLevantamientoDataModal(newLevantamientoData);
+
+                try {
+                    const inclusionResponse = await axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
+                        params: { periodo: selectedPeriodInModal.value },
+                        withCredentials: true,
+                    });
+                    console.log("Inclusion Response:", inclusionResponse.data);
+                    if (inclusionResponse.data) {
+                        const d = inclusionResponse.data;
+                        newInclusionData = {
+                            anho: d.anho,
+                            periodo: d.periodo,
+                            inicio: d.fecha_inicial, 
+                            fin: d.fecha_final,
+                            activo: inclusionResponse.data.estado,
+                        };
+                    } else if (inclusionResponse.data === false) {
+                        newInclusionData = { activo: false, periodo: selectedPeriodInModal.value };
+                    }
+                } catch (error) {
+                    console.error("Error fetching inclusion period for modal:", error);
+                    newInclusionData = { activo: false, periodo: selectedPeriodInModal.value, error: true };
+                }
+                setInclusionDataModal(newInclusionData);
+
+                setIsLoadingPeriodDataModal(false);
+            };
+            fetchPeriodDetails();
+        } else if (tipo === 4) {
+            // If no period selected in modal, clear or use initialData (already handled by first useEffect)
+            // Or, if you want to clear when the select is cleared:
+             if (!selectedPeriodInModal) {
+                setLevantamientoDataModal(initialData?.levantamiento || { activo: false });
+                setInclusionDataModal(initialData?.inclusion || { activo: false });
+             }
+        }
+    }, [tipo, selectedPeriodInModal, API_URL]);
+
+
+
+    // Use modal-specific data for disabled checks when tipo is 4
+    const isLevantamientoDisabledModal = tipo === 4 
+        && (isLoadingPeriodDataModal || !levantamientoDataModal?.activo )
+        
+    const isInclusionDisabledModal = tipo === 4
+        && (isLoadingPeriodDataModal || !inclusionDataModal?.activo )
+
 
     const [isDragging, setIsDragging] = useState(false);
 
@@ -226,51 +297,69 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data, onFileUploadRes
 
                     { tipo === 4 && (
                         <div className='modal-select-crear-solicitud'>
+                            <div className='progra-periodo modal-period-select-container'>
+                                
+                                <Select 
+                                    className='progra-select'
+                                    placeholder="Seleccionar periodo"
+                                    options={periodOptionsModal}
+                                    value={selectedPeriodInModal}
+                                    onChange={(selected) => setSelectedPeriodInModal(selected)}
+                                    isClearable={true}
+                                />
+                            </div>
+                            {isLoadingPeriodDataModal && <p className="loading-text">Cargando información del periodo...</p>}
                             <button
-                                className={`modal-boton ${isLevantamientoDisabled ? 'disabled' : ''}`}
+                                className={`modal-boton ${isLevantamientoDisabledModal ? 'disabled' : ''}`}
                                 onClick={() => {
-                                    const year = data?.levantamiento?.fin
-                                        ? new Date(data.levantamiento.fin).getFullYear()
-                                        : undefined;
-                                    onConfirm('levantamiento', year, data?.levantamiento?.periodo);
+                                    const year = levantamientoDataModal?.anho;
+                                    onConfirm('levantamiento', year, levantamientoDataModal?.periodo);
                                 }}
-                                disabled={isLevantamientoDisabled}
+                                disabled={isLevantamientoDisabledModal}
                             >
                                 <h3>Levantamiento de requisitos</h3>
-                                {isLevantamientoDisabled || !data?.levantamiento ? (
-                                    <span className='periodo-state'>INACTIVO</span>
-                                ) : (
-                                    <>
-                                        <span className='periodo-state'>ACTIVO</span>
-                                        <span> Periodo: </span>
-                                        <span className='date'>{data?.levantamiento?.inicio}</span>
-                                        <span> Año: </span>
-                                        <span className='date'>{data?.levantamiento?.fin}</span>
-                                    </>
+                                {!isLoadingPeriodDataModal && levantamientoDataModal && (
+                                    levantamientoDataModal.activo ? (
+                                        <>
+                                            <span className='periodo-state'>ACTIVO</span>
+                                            {levantamientoDataModal.inicio && levantamientoDataModal.fin && (
+                                                <>
+                                                    <span className='date'>Inicio: {new Date(levantamientoDataModal.inicio).toLocaleString()}</span>
+                                                    <span className='date'>Fin: {new Date(levantamientoDataModal.fin).toLocaleString()}</span>
+                                                </>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <span className='periodo-state'>INACTIVO</span>
+                                    )
                                 )}
+                                 {!isLoadingPeriodDataModal && !levantamientoDataModal && <span className='periodo-state'>Seleccione un periodo</span>}
                             </button>
                             <button
-                                className={`modal-boton ${isInclusionDisabled ? 'disabled' : ''}`}
+                                className={`modal-boton ${isInclusionDisabledModal ? 'disabled' : ''}`}
                                 onClick={() => {
-                                    const year = data?.inclusion?.fin
-                                        ? new Date(data.inclusion.fin).getFullYear()
-                                        : undefined;
-                                    onConfirm('inclusion', year, data?.inclusion?.periodo);
+                                    const year = inclusionDataModal?.anho;
+                                    onConfirm('inclusion', year, inclusionDataModal?.periodo);
                                 }}
-                                disabled={isInclusionDisabled}
+                                disabled={isInclusionDisabledModal}
                             >
                                 <h3>Inclusión de curso</h3>
-                                {isInclusionDisabled || !data?.inclusion ? (
-                                    <span className='periodo-state'>INACTIVO</span>
-                                ) : (
-                                    <>
-                                        <span className='periodo-state'>ACTIVO</span>
-                                        <span> Fecha inicio: </span>
-                                        <span className='date'>{data?.inclusion?.inicio}</span>
-                                        <span> Fecha final: </span>
-                                        <span className='date'>{data?.inclusion?.fin}</span>
-                                    </>
+                                {!isLoadingPeriodDataModal && inclusionDataModal && (
+                                    inclusionDataModal.activo ? (
+                                        <>
+                                            <span className='periodo-state'>ACTIVO</span>
+                                            {inclusionDataModal.inicio && inclusionDataModal.fin && (
+                                                <>
+                                                <span className='date'>Inicio: {new Date(inclusionDataModal.inicio).toLocaleString()}</span>
+                                                <span className='date'>Fin: {new Date(inclusionDataModal.fin).toLocaleString()}</span>
+                                                </>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <span className='periodo-state'>INACTIVO</span>
+                                    )
                                 )}
+                                {!isLoadingPeriodDataModal && !inclusionDataModal && <span className='periodo-state'>Seleccione un periodo</span>}
                             </button>
                         </div>
                     )}

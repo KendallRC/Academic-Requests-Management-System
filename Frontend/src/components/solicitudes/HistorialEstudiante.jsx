@@ -5,16 +5,18 @@ import './HistorialEstudiante.css';
 import { PiTrashSimpleBold } from "react-icons/pi";
 
 import { IoMdAdd } from "react-icons/io";
-import { FaSearch } from "react-icons/fa";
+import { FaSearch, FaEdit } from "react-icons/fa"; // Ensure FaEdit is imported
 import ModalMessage from '../../pages/ModalMessage';
 import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
 
-const periodos = {
-    levantamiento: { id: 3, anho: '2025', periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' },
-    inclusion: { id: 4, anho: '2025',periodo: '1', fin: '2025-06-31', inicio: '2025-01-01' }
+const getCurrentPeriodName = () => {
+    const month = new Date().getMonth(); // 0-11 (Jan-Dec)
+    if (month >= 0 && month <= 4) return "Semestre I"; // Jan to May
+    if (month >= 5 && month <= 6) return "Verano";    // June to July
+    if (month >= 7 && month <= 11) return "Semestre II"; // Aug to Dec
+    return "Semestre I"; // Fallback
 };
-
 
 const HistorialEstudiante = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -31,6 +33,9 @@ const HistorialEstudiante = () => {
     const [tipoFiltro, setTipoFiltro] = useState('Todas');
     const [selectedYear, setSelectedYear] = useState(''); // State for selected year
     const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
+
+    const [fetchedPeriodos, setFetchedPeriodos] = useState({ levantamiento: null, inclusion: null });
+    const [isLoadingPeriodos, setIsLoadingPeriodos] = useState(true);
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -68,6 +73,73 @@ const HistorialEstudiante = () => {
 
         fetchSolicitudes();
         }, []);
+
+    useEffect(() => {
+        const fetchActivePeriodos = async () => {
+            setIsLoadingPeriodos(true);
+            const currentPeriodName = getCurrentPeriodName();
+            let levantamientoData = { activo: false }; // Default to inactive
+            let inclusionData = { activo: false }; // Default to inactive
+
+            try {
+                const levantamientoResponse = await axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
+                    params: { periodo: currentPeriodName },
+                    withCredentials: true,
+                });
+                console.log("Levantamiento response:", levantamientoResponse.data);
+                if (levantamientoResponse.data && levantamientoResponse.data.activo === true) {
+                    const d = levantamientoResponse.data;
+                    levantamientoData = {
+                        id: d.id,
+                        anho: d.anho_periodo,
+                        periodo: d.nombre_periodo,
+                        inicio: d.fecha_inicio_recepcion,
+                        fin: d.fecha_fin_recepcion,
+                        activo: true,
+                    };
+                }
+                // If backend returns data but activo is false, it remains { activo: false }
+                // If backend returns 200 with `false` as data (not typical for this setup, but defensive)
+                else if (levantamientoResponse.data === false) {
+                     levantamientoData = { activo: false };
+                }
+
+            } catch (error) {
+                console.error("Error fetching levantamiento period, or period not active/found:", error.response?.data?.msg || error.message);
+                // Keep levantamientoData as { activo: false } (already default)
+            }
+
+            try {
+                const inclusionResponse = await axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
+                    params: { periodo: currentPeriodName },
+                    withCredentials: true,
+                });
+                if (inclusionResponse.data && inclusionResponse.data.activo === true) {
+                    const d = inclusionResponse.data;
+                    inclusionData = {
+                        id: d.id,
+                        anho: d.anho_periodo,
+                        periodo: d.nombre_periodo,
+                        inicio: d.fecha_inicio_recepcion,
+                        fin: d.fecha_fin_recepcion,
+                        activo: true,
+                    };
+                }
+                else if (inclusionResponse.data === false) {
+                    inclusionData = { activo: false };
+                }
+            } catch (error) {
+                console.error("Error fetching inclusion period, or period not active/found:", error.response?.data?.msg || error.message);
+                // Keep inclusionData as { activo: false } (already default)
+            }
+
+            setFetchedPeriodos({ levantamiento: levantamientoData, inclusion: inclusionData });
+            setIsLoadingPeriodos(false);
+            console.log("Fetched active periods:", { levantamiento: levantamientoData, inclusion: inclusionData });
+        };
+
+        fetchActivePeriodos();
+    }, [API_URL]);
 
     const headers = [
         { name:'Tipo', key: 'tipo' },
@@ -153,9 +225,7 @@ const HistorialEstudiante = () => {
     };
 
     const renderRow = (row, index, rowProps = {}) => (
-        <tr {...rowProps}
-            onDoubleClick={() => handleEdit(row)} // Double-click to edit
-        >
+        <tr {...rowProps} onDoubleClick={() => handleEdit(row)}> {/* Double-click to edit */}
             <td>{row.tipo}</td>
             <td>{row.curso}</td>
             <td>{row.año}</td>
@@ -216,8 +286,21 @@ const HistorialEstudiante = () => {
             <div className="historial-estudiante-header">
                 <h1 className="historial-estudiante-title">Solicitudes</h1>
                 <div className="historial-estudiante-header-icons">
-                    <IoMdAdd  className="historial-estudiante-icon" onClick={handleAddClick} />
-                    <PiTrashSimpleBold className="historial-estudiante-icon" onClick={handleTrashClick} />
+                    <IoMdAdd  className="historial-estudiante-icon" onClick={handleAddClick} title="Crear Solicitud"/>
+                    <FaEdit 
+                        className={`historial-estudiante-icon ${selectedRows.length !== 1 ? 'disabled' : ''}`}
+                        onClick={() => {
+                            if (selectedRows.length === 1) {
+                                handleEdit(selectedRows[0]);
+                            }
+                        }}
+                        title={selectedRows.length !== 1 ? "Seleccione una solicitud para editar" : "Editar Solicitud"}
+                    />
+                    <PiTrashSimpleBold 
+                        className={`historial-estudiante-icon ${selectedRows.length === 0 ? 'disabled' : ''}`} 
+                        onClick={handleTrashClick} 
+                        title={selectedRows.length === 0 ? "Seleccione solicitudes para eliminar" : "Eliminar Solicitudes"}
+                    />
                 </div>
             </div>
             <div className="search-container">
@@ -271,7 +354,7 @@ const HistorialEstudiante = () => {
             />
             <ModalMessage
                 tipo={modalTipo}
-                data={periodos} // This prop might not be needed for these modal types
+                data={fetchedPeriodos} // Use fetchedPeriodos here
                 mensaje={modalMensaje}
                 onClose={closeModal}
                 onConfirm={handleModalConfirm}

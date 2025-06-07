@@ -126,7 +126,7 @@ def asignar_fechas_levantamiento():
 
 
 @recepcion_bp.route('/inclusion/periodo_recepcion', methods=['GET'])
-@role_required('Asistente')
+@role_required('Asistente', 'Estudiante')
 def getPeriodoRecepcionInclusion():
     
     periodo = request.args.get('periodo') 
@@ -144,7 +144,7 @@ def getPeriodoRecepcionInclusion():
     
     
 @recepcion_bp.route('/levantamiento/periodo_recepcion', methods=['GET'])
-@role_required('Asistente')
+@role_required('Asistente', 'Estudiante')
 def getPeriodoRecepcionLevantamiento():
     
     periodo = request.args.get('periodo') 
