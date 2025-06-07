@@ -15,7 +15,6 @@ login_bp = Blueprint('login', __name__, url_prefix='/login')
 
 @login_bp.route('', methods=['POST'])
 def login():
-
     data = request.get_json()
     email = data.get('email')
     password = data.get('password')
@@ -36,6 +35,8 @@ def login():
         )
       
         session['user_email'] = email
+        
+        print("El usuario se logueó ", response)
     
         return response
     else:
