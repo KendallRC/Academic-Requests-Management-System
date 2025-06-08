@@ -61,7 +61,7 @@ class CursosLevantamientoRepository:
             
     @staticmethod
     def get_cursos_indispensables_by_curso_matricular(codigo):
-        print("El codigo es", codigo)
+   
         tipo = TipoCursosRepository.get_filter_by_tipo("Indispensable")
         if not tipo:
             return []

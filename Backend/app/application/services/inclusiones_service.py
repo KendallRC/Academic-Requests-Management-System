@@ -190,7 +190,6 @@ class InclusionesService():
         
             informe_matricula = get_horario(file) 
         
-        
             carne_informe = informe_matricula["carne"]
             periodo_informe = informe_matricula["periodo"]
             anho_informe = informe_matricula["anho"]
@@ -206,8 +205,13 @@ class InclusionesService():
                 or periodo_informe != periodo 
                 or anho_informe != anho ):
         
-                return False, ("El archivo no corresponde con el estudiante"+carne_informe+"|"+carne+"-"+periodo_informe+"|"+periodo+"-" +str(anho_informe)+"|" +str(anho))
-            
+                return False, ("\nEl archivo no corresponde con el informe actual del estudiante \n" +
+                               "Carné Estudiante: " + carne + "\n" +
+                               "Carné Informe: " + carne_informe + "\n" +
+                               "Periodo | Año Solicitud: " + periodo + " | " + str(anho) + "\n" +
+                               "Periodo | Año Informe: " + periodo_informe + " | " + str(anho_informe) 
+                               )                        
+                             
             return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
         except:
             return False, "Error al validar el archivo"
