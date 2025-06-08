@@ -124,19 +124,30 @@ const EditCurso = () => {
             return;
         }
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
+            const payload = {
+                nombre: nombre.trim(),
+                estado: (estado === 'Habilitado') ? true : false,
+                cursos_indispensables: cursosIndispensables.map(c => c.value), // Send only codes
+                cursos_levantables: cursosLevantamiento.map(c => c.value),   // Send only codes
+                grupos: data.map(grupo => ({
+                    ...grupo,
+                    numero: grupo.grupo,
+                    codigo_curso: codigo
+                })).map(({ grupo, ...rest }) => rest) // Remove 'grupo' key
+            };
+
+            await axios.put(`${API_URL}/curso/editar/${curso.codigo}`, payload, { // Use original curso.codigo for the URL
+                withCredentials: true,
+            });
+
             setModalTipo(1);
             setModalMensaje('Curso guardado exitosamente.');
-            setIsSaved(true);
-
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
+            setIsSaved(true); // This will trigger navigation in onClose of ModalMessage
 
         } catch (err) {
+            console.error("Error al guardar el curso:", err.response?.data?.message || err.message);
             setModalTipo(1);
-            setModalMensaje('Error al guardar el curso.');
+            setModalMensaje(err.response?.data?.message || 'Ocurrió un error al guardar el curso, por favor intente de nuevo.');
         }
     };
 
