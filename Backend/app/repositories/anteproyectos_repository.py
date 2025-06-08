@@ -13,6 +13,7 @@ class AnteproyectosRepository:
         for data in lista_datos:
             
             usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
+           
             if not usuario_existente:
                 # Si el carne ya existe, omitir este usuario
                 anteproyectos_omitidos.append({
@@ -22,8 +23,14 @@ class AnteproyectosRepository:
                     'estado': data['estado']
                 })
                 continue
-
-            nuevo = AnteproyectosRepository.create(data['carne'], data['empresa'], data['contexto'], data['estado'])
+            
+            estado = data["estado"]
+            if estado != "Aprobado" and estado != "Rechazado":
+                estado = "Esperando Correcciones"
+            
+            estado = EstadoAnteproyecto.query.filter_by(descripcion=estado).first().id
+        
+            nuevo = AnteproyectosRepository.create(data['carne'], data['empresa'], data['contexto'], estado)
             if nuevo:
                 anteproyectos_creados.append(AnteproyectoDTO(nuevo).to_dict())  # Agregar el usuario creado a la lista
 
@@ -43,8 +50,10 @@ class AnteproyectosRepository:
     def create(carne, empresa, contexto, estado):
         
         anteproyecto = Anteproyecto.query.filter_by(carne=carne).first()
+    
         try:
-            if not anteproyecto:
+            if anteproyecto is None:
+            
                 anteproyecto = Anteproyecto(carne=carne, empresa=empresa, contexto=contexto, estado=estado)
                 db.session.add(anteproyecto)
                 db.session.commit()
@@ -55,8 +64,9 @@ class AnteproyectosRepository:
                 anteproyecto.estado = estado
                 db.session.commit()
                 return anteproyecto
-        except:
+        except Exception as e:
             db.session.rollback()
+            print(e)
             return None
         
         

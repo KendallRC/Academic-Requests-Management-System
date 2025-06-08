@@ -14,17 +14,12 @@ def get_info_anteproyecto(file):
         if not all(col in df.columns for col in columnas_esperadas):
             print("Error: El archivo no contiene las columnas esperadas.")
             return None
-
-        rol_map = { 
-            'aprobado': 1,
-            'pendiente': 2
-        }
-
+        
         # extrae los datos 
         anteproyectos = []
         for _, row in df.iterrows():
 
-            estado = rol_map.get(str(row['Estado del proyecto']).strip().lower())
+            estado = str(row['Estado del proyecto']).strip()
             if estado is None:
                 raise ValueError(f"Estado inválido: {row['Estado del proyecto']}")
 
