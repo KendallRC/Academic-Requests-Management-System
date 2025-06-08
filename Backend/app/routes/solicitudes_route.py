@@ -224,9 +224,10 @@ def modificar_solicitud_levantamiento():
     id_solicitud = data.get('id_solicitud')
     nuevo_curso_matricular = data.get('nuevo_curso_matricular')
     nuevo_curso_levantar = data.get('nuevo_curso_levantar')
-
-    result, response = LevantamientosService.actualizar_cursos_levantamiento(
-        id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar
+    situacion_especial = data.get('situacion_especial')
+  
+    result, response = LevantamientosService.update_solicitud(
+        id_solicitud, situacion_especial, nuevo_curso_matricular, nuevo_curso_levantar
     )
     
     if result:

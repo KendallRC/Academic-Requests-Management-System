@@ -127,19 +127,20 @@ class LevantamientosService:
         except:
             return False
     
-    
     @staticmethod
-    def actualizar_cursos_levantamiento(id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar):
-        result = SolicitudesLevantamientoRepository.update_cursos(
-            id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar
+    def update_solicitud(id_solicitud, situacion_especial, nuevo_curso_matricular, 
+                         nuevo_curso_levantar):
+        
+        result = SolicitudesLevantamientoRepository.update_solicitud(
+            id_solicitud, situacion_especial, nuevo_curso_matricular, nuevo_curso_levantar
         )
 
         if not result:
             return False, "No se pudo actualizar la solicitud"
 
         return True, "Solicitud actualizada correctamente"
-
-
+        
+    
     @staticmethod
     def _validate_estado_curso(solicitud):
         

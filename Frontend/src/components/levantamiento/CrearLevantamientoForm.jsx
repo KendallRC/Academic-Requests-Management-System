@@ -233,6 +233,7 @@ const CrearLevantamientoForm = () => {
                 id_solicitud: solicitudToEdit.id,
                 nuevo_curso_matricular: cursoMatricular, 
                 nuevo_curso_levantar: requisitoLevantar,
+                situacion_especial: situacionEspecial,
             };
             console.log("Modificando solicitud con payload:", payload);
             try {

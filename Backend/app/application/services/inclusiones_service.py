@@ -309,7 +309,7 @@ class InclusionesService():
 
         # Si requiere levantamiento, actualizamos tambiÃ©n la solicitud de levantamiento asociada
         if requiere_levantamiento:
-            result = LevantamientosService.actualizar_cursos_levantamiento(id_solicitud, "",curso)
+            result = LevantamientosService.update_solicitud(id_solicitud, None, "",curso)
             if not result:
                 return False, "No se pudo actualizar la solicitud de levantamiento"
 

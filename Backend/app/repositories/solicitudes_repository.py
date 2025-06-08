@@ -209,7 +209,8 @@ class SolicitudesLevantamientoRepository:
             return False
 
     @staticmethod
-    def update_cursos(id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar):
+    def update_solicitud(id_solicitud, situacion_especial, nuevo_curso_matricular, 
+                         nuevo_curso_levantar):
         try:
             solicitud = SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
             if solicitud is None:
@@ -217,7 +218,10 @@ class SolicitudesLevantamientoRepository:
 
             solicitud.curso_matricular = nuevo_curso_matricular
             solicitud.curso_levantar = nuevo_curso_levantar
-
+            
+            if situacion_especial is not None:
+                solicitud.solicitud_data.situacion_especial = situacion_especial
+                
             db.session.commit()
             return True
         except Exception as e:
@@ -246,8 +250,9 @@ class SolicitudesLevantamientoRepository:
             db.session.rollback()
             print("Error eliminando solicitud:", e)
             return False
-
-       
+        
+        
+   
        
 class SolicitudesInclusionRepository:
     
