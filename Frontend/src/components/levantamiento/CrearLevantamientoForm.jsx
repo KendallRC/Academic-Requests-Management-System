@@ -390,7 +390,7 @@ const CrearLevantamientoForm = () => {
                     <button 
                         type="submit" 
                         className="submit-button" 
-                        disabled={solicitudToEdit.estado === 'Rechazada' || isLoadingUser || isLoadingCursos}>
+                        disabled={solicitudToEdit?.estado === 'Rechazada' || solicitudToEdit?.estado === 'Aprobada' || isLoadingUser || isLoadingCursos}>
                         {isEditMode ? 'Guardar Cambios' : 'Crear Solicitud'}
                     </button>
                 </div>
