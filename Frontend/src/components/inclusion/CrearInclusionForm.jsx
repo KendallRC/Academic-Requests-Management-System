@@ -158,7 +158,7 @@ const CrearInclusionForm = () => {
 
             // Set necesitaLevantar based on whether curso_levantar exists in the solicitudToEdit.
             // This will make the "requisitoALevantar" section visible and trigger option loading.
-            const shouldNecesitaLevantar = !!(solicitudToEdit.curso_levantar && solicitudToEdit.curso_levantar.trim() !== '');
+            const shouldNecesitaLevantar = !!(solicitudToEdit.curso_levantar && solicitudToEdit.curso_levantar.trim() !== '' && solicitudToEdit.curso_levantar !== 'N/A');
             setNecesitaLevantar(shouldNecesitaLevantar);
             // Do NOT set requisitoALevantar here; a dedicated effect (Effect 4) will handle it after options are loaded.
 
@@ -234,9 +234,7 @@ const CrearInclusionForm = () => {
         if (isEditMode && solicitudToEdit && necesitaLevantar === true && cursoIncluir && cursosLevantablesOptions.length > 0) {
             // Ensure we are setting for the course that was initially in solicitudToEdit (cursoIncluir)
             const initialCursoIncluirCode = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : null;
-            console.log("Checking if cursoIncluir matches solicitudToEdit's course:", cursoIncluir, initialCursoIncluirCode);
             if (cursoIncluir === initialCursoIncluirCode) {
-                console.log("Setting requisitoALevantar for edit mode with cursosLevantablesOptions loaded.");
                 const targetRequisitoCode = solicitudToEdit.curso_levantar;
                 
                 // Check if this targetRequisitoCode exists in the newly loaded cursosLevantablesOptions
@@ -245,8 +243,6 @@ const CrearInclusionForm = () => {
                 // The backend will ultimately validate.
                 if (targetRequisitoCode) {
                     const levantableCodes = cursosLevantablesOptions.map(opt => opt.codigo);
-                    console.log("Levantable codes loaded:", levantableCodes);
-                    console.log("Target requisito code from solicitudToEdit:", targetRequisitoCode);
                     if (levantableCodes.includes(targetRequisitoCode)) {
                         setRequisitoALevantar(targetRequisitoCode);
                     } else {
@@ -545,7 +541,7 @@ const CrearInclusionForm = () => {
                             />
                         </label>
                         <p className="file-upload-caption">
-                            Descargue y suba el PDF del registro de notas en el historial académico
+                            Descargue y suba el PDF del informe de matrícula desde el portal del estudiante.
                         </p>
                     </div>
                 </div>
@@ -554,7 +550,11 @@ const CrearInclusionForm = () => {
                     <button type="button" onClick={handleCancel} className="submit-button cancel-button">
                         Cancelar
                     </button>
-                    <button type="submit" className="submit-button">
+                    <button 
+                        type="submit" 
+                        className="submit-button"
+                        disabled={solicitudToEdit.estado === 'Aprobada' || solicitudToEdit.estado === 'Rechazada' || isLoadingGrupos || isLoadingCursos || isLoadingCursosLevantables}
+                    >
                         {isEditMode ? 'Guardar Cambios' : 'Crear Solicitud'}
                     </button>
                 </div>
