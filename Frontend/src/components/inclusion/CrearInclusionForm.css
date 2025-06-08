@@ -179,6 +179,11 @@
     background-color: #003366;
 }
 
+.submit-button:disabled {
+    background-color: #6c757d; /* Disabled state */
+    cursor: not-allowed;
+}
+
 .form-actions {
     display: flex;
     justify-content: flex-end; /* Aligns buttons to the right */

@@ -67,7 +67,6 @@ const HistorialEstudiante = () => {
                     retroalimentacion: s.retroalimentacion,
                 }));
                 setData(solicitudesFormateadas);
-                console.log("Solicitudes cargadas:", solicitudesFormateadas);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
                 setData([]); // Clear data on error
@@ -140,7 +139,6 @@ const HistorialEstudiante = () => {
 
             setFetchedPeriodos({ levantamiento: levantamientoData, inclusion: inclusionData });
             setIsLoadingPeriodos(false);
-            console.log("Fetched active periods:", { levantamiento: levantamientoData, inclusion: inclusionData });
         };
 
         fetchActivePeriodos();
