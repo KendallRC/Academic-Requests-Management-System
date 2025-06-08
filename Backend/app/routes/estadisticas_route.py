@@ -5,13 +5,13 @@ from middleware.jwt_decorators import role_required
 estadistica_bp = Blueprint('estadistica', __name__, url_prefix='/estadisticas')
 
 @estadistica_bp.route('/profesor', methods=['GET'])
-@role_required('Profesora')
+@role_required('Profesora', "Administrador")
 def estadisticas_profe():
     data = EstadisticasRepository.obtener_estadisticas_dashboard_profe()
     return jsonify(data)
 
 @estadistica_bp.route('/asistente', methods=['GET'])
-@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def estadisticas_asistente():
     data = EstadisticasRepository.obtener_estadisticas_dashboard_asistente()
     return jsonify(data)

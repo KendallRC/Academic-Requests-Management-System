@@ -7,7 +7,7 @@ grupo_bp = Blueprint('grupos', __name__, url_prefix='/grupos')
 
 # Ruta para crear un grupo
 @grupo_bp.route('/crear_grupo', methods=['POST'])
-@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def crear_grupo():
     data = request.get_json()
     codigo_curso, numero, cupos, horarios = data.get('codigo_curso'), data.get('numero'), data.get('cupos'), data.get('horarios')
@@ -20,7 +20,7 @@ def crear_grupo():
 
 # Ruta para obtener todos los grupos
 @grupo_bp.route('/', methods=['GET'])
-@role_required('Asistente', 'Estudiante')
+@role_required('Asistente', 'Estudiante', "Administrador")
 def obtener_grupos():
     grupos = GruposRepository.get_all()
     
@@ -29,7 +29,7 @@ def obtener_grupos():
 
 # Ruta para obtener todos los grupos
 @grupo_bp.route('/filter_by_codigo_curso', methods=['GET'])
-@role_required('Estudiante', 'Asistente')
+@role_required('Estudiante', 'Asistente', "Administrador")
 def obtener_grupos_por_codigo_curso():
     codigo_curso = request.args.get('codigo_curso')
     grupos = GruposRepository.get_filter_by_codigo(codigo_curso)
@@ -41,7 +41,7 @@ def obtener_grupos_por_codigo_curso():
 
 # Ruta para actualizar un grupo por código de curso y número
 @grupo_bp.route('/modificar_grupo', methods=['POST'])
-@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def modificar_grupo():
     datos = request.get_json()
     codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
@@ -53,7 +53,7 @@ def modificar_grupo():
 
 # Ruta para eliminar un grupo por código de curso y número
 @grupo_bp.route('/<codigo>/<int:numero>', methods=['DELETE'])
-@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def eliminar_grupo(codigo, numero):
     exito = GruposRepository.delete(codigo, numero)
     if exito:

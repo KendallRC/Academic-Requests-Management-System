@@ -11,7 +11,7 @@ usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 # Ruta para registrar un usuario manualmente
 # Recibe un JSON con los datos del usuario (nombre, correo, contraseña, rol, etc.).
 @usuario_bp.route('/crear_usuario', methods=['POST'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def registrar_usuario():
     data = request.json
     result, nuevo_usuario = UsuariosService.create(data)
@@ -24,7 +24,7 @@ def registrar_usuario():
 # Recibe un form-data con: archivo (Excel con datos de usuarios).
 # Retorna los usuarios creados o un error si el archivo es inválido.
 @usuario_bp.route('/usuarios_excel', methods=['POST'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def registrar_usuarios_excel():
     
     #Endpoint para registrar usuarios desde un archivo Excel.
@@ -55,7 +55,7 @@ def registrar_usuarios_excel():
 # Recibe un JSON con los campos a actualizar.
 # Retorna el usuario actualizado o un error si no existe.
 @usuario_bp.route('/<carne>', methods=['PUT'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def modificar_usuario(carne):
     datos = request.get_json()
     usuario = UserRepository.actualizar_usuario(carne, datos)
@@ -67,7 +67,7 @@ def modificar_usuario(carne):
 # Ruta para eliminar un usuario existente identificado por su carne.
 # No recibe body. Elimina al usuario indicado si existe.
 @usuario_bp.route('/', methods=['DELETE'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def borrar_usuario():
     
     data = request.json
@@ -83,14 +83,14 @@ def borrar_usuario():
 
 # Ruta para obtener todos los usuarios.
 @usuario_bp.route('/', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def obtener_usuarios():
    
     return jsonify(UsuariosService.get_all()), 200
 
 # Ruta para obtener todos los usuarios.
 @usuario_bp.route('/update_perfil', methods=['GET'])
-@role_required('Estudiante', 'Asistente', 'Profesora')
+@role_required('Estudiante', 'Asistente', "Administrador")
 def update_estudiante():
     
     verify_jwt_in_request(locations=["cookies"])
@@ -109,7 +109,7 @@ def update_estudiante():
     
 
 @usuario_bp.route('/me', methods=['GET'])
-@role_required('Estudiante')
+@role_required('Estudiante', "Administrador")
 def get_current_user_profile():
     verify_jwt_in_request(locations=["cookies"])
    

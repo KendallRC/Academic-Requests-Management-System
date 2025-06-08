@@ -7,7 +7,7 @@ reporte_bp = Blueprint('reporte', __name__, url_prefix='/reporte')
 
 # Esta ruta es para descargar el reporte de levantamientos en formato PDF
 @reporte_bp.route('/levantamientos/pdf', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def generar_reporte_levantamientos():
     pdf_buffer = ReporteService.generar_pdf_levantamientos()
     return send_file(

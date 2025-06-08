@@ -28,19 +28,12 @@ const Usuarios = () => {
                     });
             const result = response.data;
 
-            const roles = {
-                1: 'Administrador',
-                2: 'Estudiante',
-                3: 'Asistente',
-                4: 'Profesora'
-            };
-
             const solicitudesFormateadas = result.map(s => ({
                 nombre: s.nombre,
                 apellidos: s.apellido,
                 carne: s.carne,
                 correo: s.email,
-                rol: roles[s.rol] || 'Desconocido'
+                rol: s.rol || 'Desconocido'
             }));
 
             setData(solicitudesFormateadas);

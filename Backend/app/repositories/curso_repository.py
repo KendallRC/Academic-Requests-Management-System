@@ -136,8 +136,6 @@ class CursoRepository:
             db.session.rollback()
             return False
         
-        
-    
 
     @staticmethod
     def get_all():

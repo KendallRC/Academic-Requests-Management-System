@@ -57,8 +57,9 @@ class RegistroCursosRepository:
     @staticmethod
     def save_to_db(estudiante, curso, nota, estado):
         
-        existente = RegistroCursosRepository.get_by_estudiante_and_curso(estudiante, curso)
         
+        existente = RegistroCursosRepository.get_by_estudiante_and_curso(estudiante, curso)
+      
         if existente:
             return existente
         
@@ -68,9 +69,11 @@ class RegistroCursosRepository:
             nota=nota,
             estado=estado
         )
+       
         try:
             db.session.add(registro)
             db.session.commit()
+         
             return registro
         except Exception as e:
             print(e)

@@ -37,39 +37,51 @@ class UserRepository:
             return False, "El usuario ya existe"
 
     @staticmethod
+    @staticmethod
     def usuarios_desde_excel(lista_datos):
-        # Procesa una lista de diccionarios y crea usuarios en la base de datos.
         usuarios_creados = []
-        usuarios_omitidos = []  # Lista para registrar los usuarios omitidos
+        usuarios_omitidos = []
 
-        for data in lista_datos:
-            usuario_existente = Usuario.query.filter_by(carne=data['carne']).first()
-            if usuario_existente:
-                usuario_existente.activo = not usuario_existente.activo
-                db.session.commit()
-                # Si el carne ya existe, omitir este usuario
-                usuarios_omitidos.append({
-                    'carne': data['carne'],
-                    'nombre': data['nombre'],
-                    'razon': 'Carne ya existe en la base de datos'
-                })
-                continue
+        try:
+            for data in lista_datos:
+              
+                usuario_existente = Usuario.query.filter(
+                    (Usuario.carne == data['carne']) | (Usuario.email == data['correo'])
+                ).first()
+                
+                if usuario_existente:
+                    usuario_existente.activo = not usuario_existente.activo
+                  
+                    usuarios_omitidos.append({
+                        'carne': data['carne'],
+                        'nombre': data['nombre'],
+                        'razon': 'Carne ya existe en la base de datos'
+                    })
+                    continue
 
-            nuevo = Usuario(
-                nombre=data['nombre'],
-                apellido=data['apellido'],
-                email=data['correo'],
-                rol=data['rol'],
-                carne=data['carne']
-            )
-            
-            nuevo.set_password(data['password']),  
-            db.session.add(nuevo)
-            usuarios_creados.append(UsuarioDTO.to_dict(nuevo))  # Agregar el usuario creado a la lista
-        
-        print(f"Usuarios omitidos: {len(usuarios_omitidos)}")
-        db.session.commit()  # Confirmar todos los cambios en la base de datos de una sola vez
-        return usuarios_creados
+                nuevo = Usuario(
+                    nombre=data['nombre'],
+                    apellido=data['apellido'],
+                    email=data['correo'],
+                    rol=data['rol'],
+                    carne=data['carne']
+                )
+
+               
+                nuevo.set_password(data['password'])
+             
+
+                db.session.add(nuevo)
+                usuarios_creados.append(UsuarioDTO.to_dict(nuevo))
+
+            db.session.commit()
+        except Exception as e:
+            import traceback
+         
+            traceback.print_exc()  # Esto imprime el stack completo
+        finally:
+            print(f"Usuarios omitidos: {len(usuarios_omitidos)}")
+            return usuarios_creados
 
     # Función para obtener un usuario por sus credenciales
     @staticmethod

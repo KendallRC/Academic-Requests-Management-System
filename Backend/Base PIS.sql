@@ -236,11 +236,33 @@ INSERT INTO recepcion_solicitudes_inclusion(periodo, anho, fecha_inicial, fecha_
 (2, 2022, '2022-07-05 00:00:00', '2022-07-15 23:59:59', TRUE);
 
 -- Cursos
-INSERT INTO cursos (codigo, nombre, estado) VALUES 
-('IC2101', 'Programación orientada a objetos', 1),
-('IC3101', 'Arquitectura de computadores', 1),
-('IC2001', 'Estructuras de datos', 1),
-('IC000', 'Anteproyecto', 1);
+INSERT INTO cursos (codigo, nombre, estado) VALUES
+('PI3501', 'Costos Industriales I', TRUE),
+('PI3502', 'Costos Industriales II', TRUE),
+('PI2610', 'Probabilidad y estadística I', TRUE),
+('PI2304', 'Estudio del trabajo I', TRUE),
+('PI3611', 'Probabilidad y estadística II', TRUE),
+('PI3308', 'Cálculo y álgebra lineal', TRUE),
+('PI3407', 'Elementos de computación', TRUE),
+('PI3512', 'Dirección de Personal', TRUE),
+('PI3603', 'Investigación de Operaciones I', TRUE),
+('PI3206', 'Logística y administración de la cadena de abastecimiento', TRUE),
+('PI3403', 'Sistemas de Información', TRUE),
+('PI4303', 'Control de la producción', TRUE),
+('PI4307', 'Control de calidad', TRUE),
+('PI4309', 'Planeación y diseño de instalaciones', TRUE),
+('PI4306', 'Metrología y Normalización', TRUE),
+('PI4505', 'Costos Industriales II', TRUE),
+('PI4308', 'Electiva I', TRUE),
+('PI5707', 'Ingeniería de la Confiabilidad', TRUE),
+('PI4802', 'Control de Calidad', TRUE),
+('PI4803', 'Control de Producción', TRUE),
+('PI5302', 'Dirección de Personal', TRUE),
+('PI5303', 'Ingeniería de la Confiabilidad', TRUE),
+('PI5601', 'Diagnóstico Industrial', TRUE),
+('PI5401', 'Simulación Industrial', TRUE),
+('PI5402', 'Automatización de la manufactura', TRUE),
+('PI5901', 'Proyecto de graduación', TRUE);
 
 -- Tipo de cursos
 INSERT INTO tipo_cursos (tipo) VALUES 
@@ -302,7 +324,7 @@ INSERT INTO solicitudes_levantamiento (solicitud, curso_matricular, curso_levant
 
 -- Estado anteproyectos
 INSERT INTO estado_anteproyectos (descripcion) VALUES 
-('En revisión'),
+('Esperando Correcciones'),
 ('Aprobado'),
 ('Rechazado');
 

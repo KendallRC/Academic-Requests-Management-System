@@ -74,7 +74,10 @@ const CrearLevantamientoForm = () => {
                 const response = await axios.get(`${API_URL}/curso/get_all`, {
                     withCredentials: true,
                 });
-                const activeCursos = response.data.filter(curso => curso.estado === true || curso.activo === true);
+
+                console.log(response.data)
+
+                const activeCursos = response.data;
                 setCursosActivosOptions(activeCursos || []);
                 if (activeCursos.length === 0 && response.data.length > 0) {
                     console.warn("Cursos recibidos de /get_all, pero ninguno está activo.");

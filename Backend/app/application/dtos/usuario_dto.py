@@ -4,7 +4,7 @@ class UsuarioDTO:
         self.nombre = usuario.nombre
         self.apellido = usuario.apellido
         self.email = usuario.email
-        self.rol = usuario.rol
+        self.rol = usuario.rol_rel.descripcion
         self.contrasena = usuario.contrasena
         
     def to_dict(self):

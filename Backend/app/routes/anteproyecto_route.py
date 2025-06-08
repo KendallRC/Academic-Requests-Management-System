@@ -10,7 +10,7 @@ anteproyecto_bp = Blueprint('anteproyectos', __name__, url_prefix='/anteproyecto
 # Ruta para registrar anteproyectos
 # Recibe el anteproyecto en excel
 @anteproyecto_bp.route('/anteproyectos_excel', methods=['POST'])
-@role_required('Profesora')
+@role_required('Profesora', 'Administrador')
 def registrar_usuarios_excel():
     
     # Endpoint para registrar usuarios desde un archivo Excel.
@@ -38,13 +38,13 @@ def registrar_usuarios_excel():
     
     
 @anteproyecto_bp.route('/get_all', methods=['GET'])
-@role_required('Profesora')
+@role_required('Profesora', 'Administrador')
 def get_all():
     return jsonify(AnteproyectosService.get_all()), 200
 
 
 @anteproyecto_bp.route('/agregar_anteproyecto', methods=['POST'])
-@role_required('Profesora')
+@role_required('Profesora', 'Administrador')
 def create_anteproyecto():
     
     data = request.json

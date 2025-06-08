@@ -31,7 +31,7 @@ def historial_solicitudes_estudiante():
 
 # Ruta para listar todas las solicitudes existentes.
 @solicitud_bp.route('/historial', methods=['GET'])
-#@role_required('Administrador','Asistente')
+@role_required('Administrador','Asistente')
 def listar_solicitudes():
     solicitudes = SolicitudesService.get_all_solicitudes()    
     return jsonify(solicitudes), 200
@@ -57,7 +57,7 @@ def asistente_eliminar_solicitudes():
 # Ruta para que el estudiante elimine sus solicitudes, solo el estudiante tiene acceso
 # Se verifica el carné en la cookie
 @solicitud_bp.route('/estudiante/eliminar', methods=['DELETE'])
-@role_required('Estudiante')
+@role_required('Estudiante', "Administrador")
 def estudiante_eliminar_solicitudes():
     
     data = request.json
@@ -92,8 +92,9 @@ def eliminar_solicitud_levantamiento():
     else:
         return {'valor': False, 'mensaje': response}, 400
 
-@role_required('Administrador','Asistente', 'Estudiante')
+
 @solicitud_bp.route('/inclusion/eliminar', methods=['DELETE'])
+@role_required('Administrador','Asistente', 'Estudiante')
 def eliminar_solicitud_inclusion():
     
     data = request.json
@@ -109,8 +110,9 @@ def eliminar_solicitud_inclusion():
 
 # ----------------------------------------- Rutas Estudiante -------------------------------------------
 
-@role_required('Estudiante')
+
 @solicitud_bp.route('/inclusion/editar', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def editar_solicitud_inclusion():
     data = request.get_json()
     
@@ -131,8 +133,9 @@ def editar_solicitud_inclusion():
         return {'valor': False, 'mensaje': response}, 400
 
 # Ruta para validar que el archivo PDF de informe de matrícula sea válido
-@role_required('Estudiante')
+
 @solicitud_bp.route('/inclusion/validar_informe_matricula', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def validar_informe_matricula():
     archivo = request.files.get('informe')
     carne = request.form.get('carne')
@@ -153,8 +156,9 @@ def validar_informe_matricula():
 
 
 # Ruta para crear una nueva solicitud de inclusión
-@role_required('Estudiante')
+
 @solicitud_bp.route('/inclusion/crear', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def crear_solicitud_inclusion():
     data = request.get_json()
     
@@ -175,8 +179,9 @@ def crear_solicitud_inclusion():
 
 
 # Ruta para validar el archivo de registro de notas para solicitudes de levantamiento
-@role_required('Estudiante')
+
 @solicitud_bp.route('/levantamiento/validar_registro_notas', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def validar_registro_notas():
     archivo = request.files.get('registro_notas')
     carne = request.form.get('carne')
@@ -190,8 +195,9 @@ def validar_registro_notas():
 
 
 # Ruta para crear una nueva solicitud de levantamiento de requisitos
-@role_required('Estudiante')
+
 @solicitud_bp.route('/levantamiento/crear', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def crear_solicitud_levantamiento():
     data = request.get_json()
 
@@ -209,8 +215,9 @@ def crear_solicitud_levantamiento():
     else:
         return {'valor': False, 'mensaje': response}, 400
 
-@role_required('Estudiante')
+
 @solicitud_bp.route('/levantamiento/modificar', methods=['POST'])
+@role_required('Estudiante', "Administrador")
 def modificar_solicitud_levantamiento():
     data = request.get_json()
 
@@ -231,8 +238,9 @@ def modificar_solicitud_levantamiento():
 # ----------------------------------------- Rutas Asistente -------------------------------------------
 
 # Ruta para aprobar una solicitud de inclusión
-@role_required('Asistente')
+
 @solicitud_bp.route('/inclusion/aprobar', methods=['POST'])
+@role_required('Asistente', "Administrador")
 def aceptar_solicitud_inclusion():
     data = request.get_json()
     
@@ -248,8 +256,9 @@ def aceptar_solicitud_inclusion():
 
 
 # Ruta para rechazar una solicitud de inclusión con retroalimentación
-@role_required('Asistente')
+
 @solicitud_bp.route('/inclusion/rechazar', methods=['POST'])
+@role_required('Asistente', "Administrador")
 def rechazar_solicitud_inclusion():
     data = request.get_json()
     
@@ -268,8 +277,9 @@ def rechazar_solicitud_inclusion():
 
 
 # Ruta para aprobar una solicitud de levantamiento
-@role_required('Asistente')
+
 @solicitud_bp.route('/levantamiento/aprobar', methods=['POST'])
+@role_required('Asistente', "Administrador")
 def aceptar_solicitud_levantamiento():
     data = request.get_json()
     
@@ -286,8 +296,9 @@ def aceptar_solicitud_levantamiento():
 
 
 # Ruta para rechazar una solicitud de levantamiento con retroalimentación
-@role_required('Asistente')
+
 @solicitud_bp.route('/levantamiento/rechazar', methods=['POST'])
+@role_required('Asistente', "Administrador")
 def rechazar_solicitud_levantamiento():
     data = request.get_json()
     
@@ -306,20 +317,20 @@ def rechazar_solicitud_levantamiento():
     
 # Ruta para listar todas las solicitudes de inclusion
 @solicitud_bp.route('/inclusion/get_all', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def get_all_solicitudes_inclusion():
     return jsonify(SolicitudesService.obtener_solicitudes_con_inclusion()), 201
 
 
 # Ruta para listar todas las solicitudes de inclusion
 @solicitud_bp.route('/inclusion/get_cupos', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def get_cupos_solicitud():
     id = request.args.get('id')
     return jsonify(SolicitudesService.get_cupos_solicitud(id)), 201
 
 # Ruta para listar todas las solicitudes de inclusion
 @solicitud_bp.route('/levantamiento/get_all', methods=['GET'])
-#@role_required('Asistente')
+@role_required('Asistente', "Administrador")
 def get_all_solicitudes_levantamiento():
     return jsonify(SolicitudesService.obtener_solicitudes_con_levantamiento()), 201

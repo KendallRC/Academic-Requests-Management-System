@@ -30,7 +30,9 @@ class UsuariosService:
             password = ''.join(secrets.choice(caracteres) for _ in range(longitud))
 
             usuario["password"] = password
-            usuario["rol"] = rol = RolRepository.get_filter_by_name("Estudiante").id
+            usuario["rol"] = RolRepository.get_filter_by_name("Estudiante").id
+            
+            print(usuario)
         
         return UserRepository.usuarios_desde_excel(usuarios)
     
@@ -45,7 +47,7 @@ class UsuariosService:
             #if usuario.rol_rel.descripcion != "Estudiante":
             #    continue
             
-            usuarios_dto.append(UsuarioDTO.to_dict(usuario))
+            usuarios_dto.append(UsuarioDTO(usuario).to_dict())
             
         return usuarios_dto
     

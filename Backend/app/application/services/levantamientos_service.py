@@ -150,11 +150,11 @@ class LevantamientosService:
             carne = solicitud.solicitud_data.carne_estudiante
             
             curso = LevantamientosService._get_curso(codigo_curso, carne)
-            
+          
             estados_curso = {"AC", "RPA", "IN", "RTJ", "RTEP", "RT"}
             
             if(curso is None or curso.estado not in estados_curso):
-                return True, curso.estado
+                return True, "correcto"
             return False, curso.estado
         
         except:
@@ -183,11 +183,12 @@ class LevantamientosService:
             # Se verifica si el carnÃ© del estudiante existe en el registro
             if(carne == str(carne_estudiante)): 
                 for curso in cursos:
-                    # Se guardan los cursos del estudiante en la base
+                 
                     if CursoRepository.get_by_codigo(curso["codigo"]) is not None:
                         
                         result = RegistroCursosRepository.save_to_db(carne, curso["codigo"], curso["nota"], 
                                                         curso["estado"])
+                        
                         if result is None:
                             return False, "No se pudo guardar el curso en la base de datos"
                 # Se guardaron todos los archivos
