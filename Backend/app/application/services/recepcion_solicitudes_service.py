@@ -60,7 +60,7 @@ class RecepcionSolicitudesInclusionService:
     def cambiar_estado(periodo):
         
         anho = datetime.now().year
-        
+     
         periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
         
         if periodo:
@@ -109,8 +109,15 @@ class RecepcionSolicitudesLevantamientoService:
         if periodo is None:
             return None, "El periodo es incorrecto"
         
-        periodo = periodo.id        
         anho = fecha_inicial.year
+        
+        if periodo.nombre == "Semestre I":
+        
+            if fecha_inicial.month == 12:
+                anho += 1
+        
+        periodo = periodo.id        
+        
         
         result = RecepcionSolicitudesLevantamientoRepository.get_filter_by_periodo_anho(periodo, anho)
         if result:
@@ -176,9 +183,7 @@ class RecepcionSolicitudesLevantamientoService:
         
         periodo = periodo.id
       
-        anho = datetime.now().year
-        
-        recepcion = RecepcionSolicitudesLevantamientoRepository.get_filter_by_periodo_anho(periodo, anho)
+        recepcion = RecepcionSolicitudesLevantamientoRepository.get_filter_by_periodo(periodo)
         
         if recepcion:
             return RecepcionSolicitudesLevantamientoDTO(recepcion).to_dict()

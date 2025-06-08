@@ -170,6 +170,11 @@ class RecepcionSolicitudesLevantamientoRepository():
         recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
 
         if not recepcion:
+            periodo = Periodo.query.filter_by(id=periodo).first()
+            if periodo == "Semestre I":
+                mes_actual = datetime.now().month
+                if mes_actual == 12:
+                    anho += 1
             recepcion = RecepcionSolicitudesLevantamientoRepository.create(None, None, periodo, False, anho)
 
         recepcion.estado = not recepcion.estado
@@ -181,6 +186,16 @@ class RecepcionSolicitudesLevantamientoRepository():
     def get_filter_by_periodo_anho(periodo, anho):
         
         return RecepcionSolicitudesLevantamiento.query.filter_by(periodo=periodo, anho=anho).first()
+    
+    @staticmethod
+    def get_filter_by_periodo(periodo):
+        
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesLevantamiento.anho))
+            .scalar()
+        )
+        
+        return RecepcionSolicitudesLevantamiento.query.filter_by(periodo=periodo, anho=ultimo_anho).first()
     
     def get_last_one():
         

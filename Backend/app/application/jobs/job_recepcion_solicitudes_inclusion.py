@@ -4,6 +4,17 @@ from application.services.recepcion_solicitudes_service import RecepcionSolicitu
 
 
 def job_recepcion_solicitudes_inclusion(fecha_inicial, fecha_final, app, periodo):
+    
+    job_id_activar = f'activar-{fecha_inicial}-inclusion'
+    job_id_desactivar = f'verificar-{fecha_final}-inclusion'
+
+    # Verificar y eliminar el job si ya existe
+    if scheduler.get_job(job_id_activar):
+        scheduler.remove_job(job_id_activar)
+
+    if scheduler.get_job(job_id_desactivar):
+        scheduler.remove_job(job_id_desactivar)
+    
     scheduler.add_job(
         id=f'activar-{fecha_inicial}-inclusion',
         func=RecepcionSolicitudesInclusionService.activar_recepcion_solicitudes,
