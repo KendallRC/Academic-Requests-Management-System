@@ -553,7 +553,7 @@ const CrearInclusionForm = () => {
                     <button 
                         type="submit" 
                         className="submit-button"
-                        disabled={solicitudToEdit.estado === 'Aprobada' || solicitudToEdit.estado === 'Rechazada' || isLoadingGrupos || isLoadingCursos || isLoadingCursosLevantables}
+                        disabled={solicitudToEdit?.estado === 'Aprobada' || solicitudToEdit?.estado === 'Rechazada' || isLoadingGrupos || isLoadingCursos || isLoadingCursosLevantables}
                     >
                         {isEditMode ? 'Guardar Cambios' : 'Crear Solicitud'}
                     </button>
