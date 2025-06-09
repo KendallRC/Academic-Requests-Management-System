@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react'; // Added useContext
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation, useParams, Link } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
+import { IoIosArrowBack } from "react-icons/io";
 import axios from 'axios'; 
 import './CrearLevantamientoForm.css'; 
 import ModalMessage from '../../pages/ModalMessage'; 
@@ -310,9 +311,9 @@ const CrearLevantamientoForm = () => {
     return (
         <div className="crear-levantamiento-container">
             <div className="crear-levantamiento-header">
-                <button onClick={handleCancel} className="back-button">
-                    <FaArrowLeft />
-                </button>
+                <Link to={'/historialEstudiante'} className="edit-curso-icon-link">
+                    <IoIosArrowBack className="edit-curso-header-icon" />
+                </Link>
                 <h1>{isEditMode ? 'Modificar' : 'Crear'} solicitud de levantamiento de requisitos</h1>
             </div>
 

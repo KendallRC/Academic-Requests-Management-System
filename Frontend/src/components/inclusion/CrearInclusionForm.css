@@ -2,7 +2,7 @@
     font-family: 'Segoe UI', sans-serif;
     background-color: #fff;
     width: 100%;
-    padding: 20px 40px; /* Added padding for better spacing */
+    margin-top: 8px;
     box-sizing: border-box; /* Ensure padding is included in width */
 }
 

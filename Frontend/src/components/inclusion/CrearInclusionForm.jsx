@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation, useParams, Link } from 'react-router-dom';
 import { FaArrowLeft, FaUpload, FaQuestionCircle } from 'react-icons/fa';
+import { IoIosArrowBack } from "react-icons/io";
 import ModalMessage from '../../pages/ModalMessage';
 import axios from 'axios';
 import './CrearInclusionForm.css';
@@ -425,9 +426,9 @@ const CrearInclusionForm = () => {
     return (
         <div className="crear-inclusion-container">
             <div className="crear-inclusion-header">
-                <button onClick={handleCancel} className="back-button">
-                    <FaArrowLeft />
-                </button>
+                <Link to={'/historialEstudiante'} className="edit-curso-icon-link">
+                    <IoIosArrowBack className="edit-curso-header-icon" />
+                </Link>
                 <h1>{isEditMode ? 'Modificar' : 'Crear'} solicitud de inclusión</h1>
             </div>
             <form onSubmit={handleSubmit} className="crear-inclusion-form">
