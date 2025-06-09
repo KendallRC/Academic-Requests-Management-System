@@ -44,3 +44,17 @@ class HorarioGrupoRepository:
         except Exception as e:
             db.session.rollback()
             return None
+        
+    
+    @staticmethod
+    def delete(codigo_curso, numero_grupo):
+        horarios_grupos = HorariosGrupo.query.filter_by(codigo_curso=codigo_curso,
+                                                        numero_grupo=numero_grupo).all()
+        if not horarios_grupos:
+            return False  # No se encontraron registros
+
+        for horario_grupo in horarios_grupos:
+            db.session.delete(horario_grupo)
+        db.session.commit()
+        return True
+        

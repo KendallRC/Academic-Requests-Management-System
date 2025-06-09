@@ -22,6 +22,7 @@ const EditCurso = () => {
     const [cursosLevantamiento, setCursosLevantamiento] = useState([]);
     const [cursosInactivar, setCursosInactivar] = useState([]);
     const [grupos, setGrupo] = useState([]);
+    const [gruposDeleted, setGrupoDeleted] = useState([]);
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
@@ -168,13 +169,14 @@ const EditCurso = () => {
             });
 
             const grupos = response.data;
-            console.log(grupos);
+   
             const gruposFormateados = grupos.map(grupo => ({
                 grupo: grupo.numero,
                 cupos: grupo.cupos
             }));
 
             setData(gruposFormateados);
+
         } catch (error) {
             console.error('Error cargando grupos:', error);
             return [];
@@ -218,11 +220,17 @@ const EditCurso = () => {
             }
             
 
-            console.log("EL PAYLOAD ES ", payload)
-
             await axios.put(`${API_URL}/curso/editar/${curso.codigo}`, payload, { // Use original curso.codigo for the URL
                 withCredentials: true,
             });
+
+            
+            if (gruposDeleted?.length) {
+                await axios.delete(`${API_URL}/grupos/${curso.codigo}`, {
+                    data: { grupos: gruposDeleted },
+                    withCredentials: true
+                });
+            }
 
             setModalTipo(1);
             setModalMensaje('Curso guardado exitosamente.');
@@ -265,15 +273,11 @@ const EditCurso = () => {
     const handleDeleteGroup = async() => {
         try {
             const selectedDelete = selectedRows.map(index => data[index].grupo);
-            await Promise.all(
-                selectedDelete.map(numero =>
-                    axios.delete(`${API_URL}/grupos/${codigo}/${numero}`, {
-                        withCredentials: true,
-                    })
-                )
-            );
+
+            setGrupoDeleted(prev => [...prev, ...selectedDelete]);
 
             const newData = data.filter(item => !selectedDelete.includes(item.grupo));
+
             setData(newData);
             setSelectedRows([]);
             setModalTipo(1);
@@ -340,7 +344,25 @@ const EditCurso = () => {
                     "horarios": horarios,
                 }
             
-            setGrupo(prevGrupos => [...prevGrupos, nuevo_grupo]);
+            setGrupo(prevGrupos => {
+                const yaExiste = prevGrupos.some(
+                    grupo => grupo.numero === nuevo_grupo.numero && grupo.codigo_curso === nuevo_grupo.codigo_curso
+                );
+                return yaExiste ? prevGrupos : [...prevGrupos, nuevo_grupo];
+            });
+
+           
+            setData(prevData => [...prevData, { 
+                grupo: nuevo_grupo["numero"], 
+                cupos: nuevo_grupo["cupos"] 
+            }]);
+
+            setGrupoDeleted(prev =>
+                prev.filter(
+                    grupo =>
+                    grupo.numero !== nuevo_grupo.numero || grupo.codigo_curso !== nuevo_grupo.codigo_curso
+                )
+            );
 
             setModalTipo(1);
             setModalMensaje('Grupo guardado exitosamente.');
