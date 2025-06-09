@@ -152,6 +152,7 @@ const CrearInclusionForm = () => {
 
     // Effect 1: Initialize basic form fields from solicitudToEdit
     useEffect(() => {
+            console.log("Creating new inclusion form with provided anho and periodo from state:", location.state);
         if (isEditMode && solicitudToEdit) {
             const cursoCodeToSet = solicitudToEdit.curso ? solicitudToEdit.curso.split(' ')[0] : '';
             setCursoIncluir(cursoCodeToSet); // This will trigger group loading and potentially levantamiento options loading

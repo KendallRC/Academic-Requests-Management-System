@@ -6,6 +6,7 @@ import ModalMessage from '../../pages/ModalMessage';
 import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
+import { exportToExcel, exportToPdf } from '../../utils'; // Import the export functions
 
 const Historial = () => {
 
@@ -22,7 +23,7 @@ const Historial = () => {
     const [data, setData] = useState([]);
     const [selectedYear, setSelectedYear] = useState(''); // State for selected year
     const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
-    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
+    const [isLoading, setIsLoading] = useState(true); 
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -146,6 +147,100 @@ const Historial = () => {
         }
     };
 
+    const handleDescargarReporte = () => {
+        if (filteredData.length === 0) {
+            setModalTipo(1); // Use existing type for simple message
+            setModalMensaje('No hay datos para generar el reporte.');
+            return;
+        }
+        // Set modal for format selection
+        setModalTipo(9); // Assign a new modal type (e.g., 9 for report format selection)
+        setModalMensaje('Seleccione el formato del reporte que desea descargar:');
+    };
+
+    const executeExport = async (format) => {
+        if (filteredData.length === 0 && (format === 'pdf_local' || format === 'excel_local')) {
+            // This case is for local generation if you ever re-introduce it.
+            // For now, API calls don't strictly need filteredData on the client if the backend generates from DB.
+            // However, if the backend expects filter parameters, they would need to be sent.
+            setModalTipo(1);
+            setModalMensaje('No hay datos para generar el reporte.');
+            return;
+        }
+        let successMessage = '';
+        let pdfDownloaded = false;
+        let excelDownloaded = false;
+
+        try {
+            if (format === 'pdf') {
+                const response = await axios.get(`${API_URL}/reporte/pdf`, {
+                    responseType: 'blob', // Important for file downloads
+                    withCredentials: true,
+                });
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                const contentDisposition = response.headers['content-disposition'];
+                let fileName = 'reporte_solicitudes.pdf'; // Default filename
+                if (contentDisposition) {
+                    const fileNameMatch = contentDisposition.match(/filename="?(.+)"?/i);
+                    if (fileNameMatch && fileNameMatch.length === 2)
+                        fileName = fileNameMatch[1];
+                }
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                pdfDownloaded = true;
+            }
+
+            if (format === 'excel') {
+                const response = await axios.get(`${API_URL}/reporte/excel`, {
+                    responseType: 'blob', // Important for file downloads
+                    withCredentials: true,
+                });
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                const contentDisposition = response.headers['content-disposition'];
+                let fileName = 'reporte_solicitudes.xlsx'; // Default filename
+                if (contentDisposition) {
+                    const fileNameMatch = contentDisposition.match(/filename="?(.+)"?/i);
+                    if (fileNameMatch && fileNameMatch.length === 2)
+                        fileName = fileNameMatch[1];
+                }
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode.removeChild(link);
+                window.URL.revokeObjectURL(url);
+                excelDownloaded = true;
+            }
+
+            if (pdfDownloaded && excelDownloaded) {
+                successMessage = 'Descarga de reportes PDF y Excel iniciada.';
+            } else if (pdfDownloaded) {
+                successMessage = 'Descarga de reporte PDF iniciada.';
+            } else if (excelDownloaded) {
+                successMessage = 'Descarga de reporte Excel iniciada.';
+            } else {
+                successMessage = 'No se seleccionó un formato de reporte válido.';
+            }
+
+        } catch (error) {
+            console.error("Error al descargar el reporte desde el API:", error);
+            successMessage = 'Error al generar o descargar el reporte.';
+            setModalTipo(1); // Show error message
+            setModalMensaje(successMessage);
+            return; // Exit early on error
+        }
+        
+        setModalTipo(1); // Show success message
+        setModalMensaje(successMessage);
+    };
+
+
     const renderRow = (row, index, rowProps = {}) => (
         <tr {...rowProps}>
             <td>{row.tipo}</td>
@@ -167,48 +262,55 @@ const Historial = () => {
         <div className="historial-container">
             <div className="historial-header">
                 <h1 className="historial-title">Historial de solicitudes</h1>
-                <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
+                <div className='historial-buttons'>
+                    <button 
+                        className='historial-descargar-reporte  progra-save-btn'
+                        onClick={handleDescargarReporte} // Add onClick handler
+                    >
+                        Descargar Reporte
+                    </button>
+                    <PiTrashSimpleBold className="historial-icon" onClick={handleTrashClick} />
+                </div>
             </div>
              <div className="search-container">
-                            <FaSearch className="levantamiento-search-icon" />
-                            <input
-                                type="text"
-                                placeholder="Filtrar Solicitud"
-                                className="levantamiento-search-input"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                            <select  
-                                className='periodo-select'
-                                value={selectedYear}
-                                onChange={(e) => {
-                                    setSelectedYear(e.target.value);
-                                }}
-                            >
-                                <option value=""> Año </option> {/* Changed to value="" for "All Years" */}
-                                {yearOptions.map((year) => (
-                                    <option key={year} value={year}>
-                                        {year}
-                                    </option>
-                                ))}
-                            </select>
-                            <select  
-                                className='periodo-select'
-                                value={selectedPeriod}
-                                onChange={(e) => {
-                                    setSelectedPeriod(e.target.value);
-                                }}
-                            >
-                                <option value="">Periodo</option> {/* Changed to value="" for "All Periods" */}
-                                {["Semestre I", "Semestre II", "Verano"].map((periodo, index) => (
-                                    <option key={index} value={periodo}>
-                                        {periodo} 
-                                    </option>
-                                ))}
-                            </select>   
-                        </div>
+                <FaSearch className="levantamiento-search-icon" />
+                <input
+                    type="text"
+                    placeholder="Filtrar Solicitud"
+                    className="levantamiento-search-input"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <select  
+                    className='periodo-select'
+                    value={selectedYear}
+                    onChange={(e) => {
+                        setSelectedYear(e.target.value);
+                    }}
+                >
+                    <option value=""> Año </option> {/* Changed to value="" for "All Years" */}
+                    {yearOptions.map((year) => (
+                        <option key={year} value={year}>
+                            {year}
+                        </option>
+                    ))}
+                </select>
+                <select  
+                    className='periodo-select'
+                    value={selectedPeriod}
+                    onChange={(e) => {
+                        setSelectedPeriod(e.target.value);
+                    }}
+                >
+                    <option value="">Periodo</option> {/* Changed to value="" for "All Periods" */}
+                    {["Semestre I", "Semestre II", "Verano"].map((periodo, index) => (
+                        <option key={index} value={periodo}>
+                            {periodo} 
+                        </option>
+                    ))}
+                </select>   
+            </div>
                         
-
             <Tabla
                 headers={headers}
                 data={filteredData}
@@ -224,8 +326,29 @@ const Historial = () => {
             <ModalMessage
                 tipo={modalTipo}
                 mensaje={modalMensaje}
-                onClose={() => setModalMensaje('')}
-                onConfirm={async () => {await handleDelete();}}
+                onClose={() => {
+                    setModalMensaje('');
+                    setModalTipo(''); // Reset modal type on close
+                }}
+                onConfirm={async (actionOrFormat) => { // actionOrFormat can be 'pdf', 'excel', or 'both'
+                    if (modalTipo === 2) { 
+                        await handleDelete();
+                        // handleDelete should manage its own success/failure messages and modal state
+                    } else if (modalTipo === 9) {
+                        if (actionOrFormat && ['pdf', 'excel', 'both'].includes(actionOrFormat)) {
+                            executeExport(actionOrFormat);
+                            // executeExport sets modalTipo=1 and a new message, so no need to reset here.
+                        } else {
+                            // If no valid format is chosen (e.g., modal closed via 'X' or unexpected state)
+                            setModalMensaje('');
+                            setModalTipo('');
+                        }
+                    } else {
+                        // Default behavior for other modal types if any, or if onConfirm is called unexpectedly
+                        setModalMensaje('');
+                        setModalTipo('');
+                    }
+                }}
             />
         </div>
     );
