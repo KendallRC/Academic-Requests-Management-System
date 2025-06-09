@@ -210,6 +210,42 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
         }
     };
 
+    const dias = [
+        { label: 'Lunes', value: 'Lunes' },
+        { label: 'Martes', value: 'Martes' },
+        { label: 'Miércoles', value: 'Miércoles' },
+        { label: 'Jueves', value: 'Jueves' },
+        { label: 'Viernes', value: 'Viernes' },
+        { label: 'Sábado', value: 'Sábado' }
+    ];
+
+    const generarHoras = () => {
+        const horas = [];
+        let hora = 7;
+        let minuto = 30;
+
+        while (hora < 21 || (hora === 21 && minuto === 0)) {
+            const hh = hora.toString().padStart(2, '0');
+            const mm = minuto.toString().padStart(2, '0');
+            const timeStr = `${hh}:${mm}`;
+            horas.push({ label: timeStr, value: timeStr });
+
+            minuto += 10;
+            if (minuto >= 60) {
+                minuto = 0;
+                hora++;
+            }
+        }
+        return horas;
+    };
+    const horasEntrada = generarHoras();
+    const horasSalida1 = horasEntrada.filter(
+        (hora) => horaEntrada1 && hora.value > horaEntrada1.value
+    );
+    const horasSalida2 = horasEntrada.filter(
+        (hora) => horaEntrada2 && hora.value > horaEntrada2.value
+    );
+
     return (
         <div className={`modal-overlay ${isDragging ? 'dragging' : ''}`}
             onDrop={handleDrop}
