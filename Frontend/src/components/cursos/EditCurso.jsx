@@ -16,10 +16,12 @@ const EditCurso = () => {
 
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
+    
     const [estado, setEstado] = useState('');
     const [cursosIndispensables, setCursosIndispensables] = useState([]);
     const [cursosLevantamiento, setCursosLevantamiento] = useState([]);
     const [cursosInactivar, setCursosInactivar] = useState([]);
+    const [grupos, setGrupo] = useState([]);
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
@@ -206,19 +208,15 @@ const EditCurso = () => {
             return;
         }
         try {
-         
             const payload = {
                 nombre: nombre.trim(),
                 estado: (estado === 'Habilitado') ? true : false,
                 cursos_indispensables: cursosIndispensables.map(c => c.value), // Send only codes
                 cursos_levantables: cursosLevantamiento.map(c => c.value),   // Send only codes
                 cursos_inactivar: cursosInactivar.map(c =>c.value),
-                grupos: data.map(grupo => ({
-                    ...grupo,
-                    numero: grupo.grupo,
-                    codigo_curso: codigo
-                })).map(({ grupo, ...rest }) => rest) // Remove 'grupo' key
-            };
+                grupos: grupos
+            }
+            
 
             console.log("EL PAYLOAD ES ", payload)
 
@@ -335,19 +333,15 @@ const EditCurso = () => {
                 horarios.push({ dia: dia2, horaEntrada: horaEntrada2, horaSalida: horaSalida2 });
             }
 
-            const response = await axios.post(`${API_URL}/grupos/crear_grupo`,
-                {
-                    codigo_cursoo: codigo,
-                    numero: grupo,
-                    cupos:cupos,
-                    horarios: horarios,
-                },
-                {
-                    withCredentials: true
+            const nuevo_grupo = {
+                    "codigo_curso": codigo,
+                    "numero": grupo,
+                    "cupos":cupos,
+                    "horarios": horarios,
                 }
-            );
-            const result = response.data;
-            console.log (result);
+            
+            setGrupo(prevGrupos => [...prevGrupos, nuevo_grupo]);
+
             setModalTipo(1);
             setModalMensaje('Grupo guardado exitosamente.');
 

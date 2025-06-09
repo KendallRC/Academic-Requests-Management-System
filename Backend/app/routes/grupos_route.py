@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from repositories.grupo_repository import GruposRepository
+from application.services.cursos_service import CursosService
 from middleware.jwt_decorators import role_required
 from application.dtos.grupo_dto import GrupoDTO
 
@@ -12,7 +13,7 @@ def crear_grupo():
     data = request.get_json()
     codigo_curso, numero, cupos, horarios = data.get('codigo_curso'), data.get('numero'), data.get('cupos'), data.get('horarios')
 
-    nuevo_grupo = GruposRepository.crear_grupo(codigo_curso, numero, cupos, horarios)
+    nuevo_grupo = CursosService.crear_grupo(codigo_curso, numero, cupos, horarios)
 
     if nuevo_grupo is not None:
         return jsonify(GrupoDTO.to_dict(nuevo_grupo)), 201
@@ -45,7 +46,7 @@ def obtener_grupos_por_codigo_curso():
 def modificar_grupo():
     datos = request.get_json()
     codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
-    grupo_actualizado = GruposRepository.update_grupo(codigo, numero, cupos, horarios)
+    grupo_actualizado = CursosS.update_grupo(codigo, numero, cupos, horarios)
     if grupo_actualizado:
         return jsonify(GrupoDTO.to_dict(grupo_actualizado)), 200
     return jsonify({'error': 'Grupo no encontrado o datos inválidos'}), 400

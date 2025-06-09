@@ -18,7 +18,7 @@ class GruposRepository:
         grupo = GruposRepository.get_grupo(codigo_curso, numero)
         
         if grupo is not None:
-            return grupo
+            return None
     
         nuevo = Grupo(
             codigo_curso=codigo_curso,

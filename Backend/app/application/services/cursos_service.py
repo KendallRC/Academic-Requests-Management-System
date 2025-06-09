@@ -63,16 +63,16 @@ class CursosService:
     @staticmethod
     def crear_grupo(grupo):
         
-        grupo = GruposRepository.crear_grupo(grupo["codigo_curso"], grupo["numero"], grupo["cupos"])
+        grupo_creado = GruposRepository.crear_grupo(grupo["codigo_curso"], grupo["numero"], grupo["cupos"])
         
         if grupo is None:
             return None
         
-        for horario in grupo.horarios:
-            horario = (HorarioRepository.create(horario.dia, horario.hora_entrada, 
-                                                horario.hora_salida)
+        for horario in grupo["horarios"]:
+            horario = (HorarioRepository.create(horario["dia"], horario["horaEntrada"], 
+                                                horario["horaSalida"])
                    )
-            HorarioGrupoRepository.create(horario.id, grupo.codigo_curso, grupo.numero)
+            HorarioGrupoRepository.create(horario.id, grupo["codigo_curso"], grupo["numero"])
         
         return True
                 
