@@ -6,7 +6,6 @@ import ModalMessage from '../../pages/ModalMessage';
 import { FaSearch } from "react-icons/fa";
 import Tabla from '../tabla/Tabla';
 import { AuthContext } from '../../contexts/authcontext/Index'; // Assuming this is the correct path
-import { exportToExcel, exportToPdf } from '../../utils'; // Import the export functions
 
 const Historial = () => {
 

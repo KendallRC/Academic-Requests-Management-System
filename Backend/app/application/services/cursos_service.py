@@ -28,17 +28,28 @@ class CursosService:
         
         if curso is False:
             return False
-        
+    
         CursosService.set_tipo_cursos(codigo, cursos_indispensables, cursos_levantables)
             
         return True
     
+    @staticmethod
+    def inactivar_cursos(curso_matricular, cursos):
+        
+        for curso in cursos:
+            CursosLevantamientoRepository.inactivar(curso_matricular, curso)
+        
+        return True
+    
 
     @staticmethod
-    def update(codigo, nombre, estado, cursos_indispensables, cursos_levantables, grupos):
+    def update(codigo, nombre, estado, cursos_indispensables, cursos_levantables, 
+               cursos_inactivar, grupos):
         
         if CursoRepository.update(codigo, nombre, estado) is False:
             return False
+        
+        CursosService.inactivar_cursos(codigo, cursos_inactivar)
         
         CursosService.set_tipo_cursos(codigo, cursos_indispensables, cursos_levantables)
         
@@ -57,11 +68,11 @@ class CursosService:
         if grupo is None:
             return None
         
-        for horario in grupo["horarios"]:
-            horario = (HorarioRepository.create(horario["dia"], horario["hora_entrada"], 
-                                                horario["hora_salida"])
+        for horario in grupo.horarios:
+            horario = (HorarioRepository.create(horario.dia, horario.hora_entrada, 
+                                                horario.hora_salida)
                    )
-            HorarioGrupoRepository.create(horario.id, grupo["codigo_curso"], grupo["numero"])
+            HorarioGrupoRepository.create(horario.id, grupo.codigo_curso, grupo.numero)
         
         return True
                 

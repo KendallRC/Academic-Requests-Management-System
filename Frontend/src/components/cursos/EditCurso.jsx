@@ -14,13 +14,12 @@ const EditCurso = () => {
     const location = useLocation();
     const curso = location.state?.curso;
 
-    const [cursosIndispensablesDisponibles, setCursosIndispensablesDisponibles] = useState([]);
-    const [cursosLevantablesDisponibles, setCursosLevantablesDisponibles] = useState([]);
     const [nombre, setNombre] = useState('');
     const [codigo, setCodigo] = useState('');
     const [estado, setEstado] = useState('');
     const [cursosIndispensables, setCursosIndispensables] = useState([]);
     const [cursosLevantamiento, setCursosLevantamiento] = useState([]);
+    const [cursosInactivar, setCursosInactivar] = useState([]);
 
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
@@ -28,22 +27,45 @@ const EditCurso = () => {
     const loadCursosLevantables = async (inputValue) => {
         try {
           
-            const response = await axios.get(`${API_URL}/curso/posibles_levantar`, {
+            const response_posibles = await axios.get(`${API_URL}/curso/posibles_levantar`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
             });
 
-            const cursos = response.data;
+            const response_all = await axios.get(`${API_URL}/curso/get_all`, {
+                params: { codigo_curso_matricular: curso.codigo},
+                withCredentials: true,
+            });
+
+            const cursos_posibles = response_posibles.data;
             // Filtro por nombre o código
-            const filtered = cursos.filter(curso =>
+            const filtered_posibles = cursos_posibles.filter(curso =>
                 curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
                 curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
             );
 
-            return filtered.map(curso => ({
+            // Mapeo al formato necesario para el Select
+            const opciones_posibles = filtered_posibles.map(curso => ({
                 value: curso.codigo,
                 label: `${curso.nombre} - ${curso.codigo}`
             }));
+
+            const all_cursos = response_all.data;
+            // Filtro por nombre o código
+            const filtered_all = all_cursos.filter(curso =>
+                curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
+                curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            // Mapeo al formato necesario para el Select
+            const all_opciones = filtered_all.map(curso => ({
+                value: curso.codigo,
+                label: `${curso.nombre} - ${curso.codigo}`
+            }));
+
+            setCursosLevantamiento(opciones_posibles);
+
+            return all_opciones
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
@@ -53,26 +75,86 @@ const EditCurso = () => {
     const loadCursosIndispensables = async (inputValue) => {
         try {
           
-            const response = await axios.get(`${API_URL}/curso/indispensables`, {
+            const response_indispensables = await axios.get(`${API_URL}/curso/indispensables`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
             });
 
-            const cursos = response.data;
+            const response_all = await axios.get(`${API_URL}/curso/get_all`, {
+                params: { codigo_curso_matricular: curso.codigo},
+                withCredentials: true,
+            });
+
+            const cursos_indispensables = response_indispensables.data;
             // Filtro por nombre o código
-            const filtered = cursos.filter(curso =>
+            const filtered_indispensables = cursos_indispensables.filter(curso =>
                 curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
                 curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
             );
 
-            return filtered.map(curso => ({
+            // Mapeo al formato necesario para el Select
+            const opciones_indispensables = filtered_indispensables.map(curso => ({
                 value: curso.codigo,
                 label: `${curso.nombre} - ${curso.codigo}`
             }));
+
+            const all_cursos = response_all.data;
+            // Filtro por nombre o código
+            const filtered_all = all_cursos.filter(curso =>
+                curso.nombre.toLowerCase().includes(inputValue.toLowerCase()) ||
+                curso.codigo.toLowerCase().includes(inputValue.toLowerCase())
+            );
+
+            // Mapeo al formato necesario para el Select
+            const all_opciones = filtered_all.map(curso => ({
+                value: curso.codigo,
+                label: `${curso.nombre} - ${curso.codigo}`
+            }));
+
+            setCursosIndispensables(opciones_indispensables);
+
+            return all_opciones
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
         }
+    };
+
+    const handleCursosIndispensablesChange = (selected) => {
+    // Detectar cuál fue removido
+    const removido = cursosIndispensables.find(curso =>
+        !selected?.some(sel => sel.value === curso.value)
+    );
+
+    if (removido && removido.value !== undefined) {
+        setCursosInactivar(prev => {
+            if (!prev.includes(removido.value)) {
+                return [...prev, removido];
+            }
+            return prev;
+        });
+    }
+
+    setCursosIndispensables(selected || []);
+    };
+
+    const handleCursosLevantablesChange = (selected) => {
+    // Detectar cuál fue removido
+    const removido = cursosLevantamiento.find(curso =>
+        !selected?.some(sel => sel.value === curso.value)
+    );
+
+    if (removido && removido.value !== undefined) {
+        setCursosInactivar(prev => {
+            if (!prev.includes(removido.value)) {
+                return [...prev, removido];
+            }
+            return prev;
+        });
+    }
+
+    setCursosLevantamiento(selected || []);
+
     };
 
     const [data, setData] = useState([]);
@@ -124,17 +206,21 @@ const EditCurso = () => {
             return;
         }
         try {
+         
             const payload = {
                 nombre: nombre.trim(),
                 estado: (estado === 'Habilitado') ? true : false,
                 cursos_indispensables: cursosIndispensables.map(c => c.value), // Send only codes
                 cursos_levantables: cursosLevantamiento.map(c => c.value),   // Send only codes
+                cursos_inactivar: cursosInactivar.map(c =>c.value),
                 grupos: data.map(grupo => ({
                     ...grupo,
                     numero: grupo.grupo,
                     codigo_curso: codigo
                 })).map(({ grupo, ...rest }) => rest) // Remove 'grupo' key
             };
+
+            console.log("EL PAYLOAD ES ", payload)
 
             await axios.put(`${API_URL}/curso/editar/${curso.codigo}`, payload, { // Use original curso.codigo for the URL
                 withCredentials: true,
@@ -154,6 +240,7 @@ const EditCurso = () => {
     const saveClick = async () => {
         setModalTipo(2);
         setModalMensaje('¿Está seguro de que desea continuar con la edición del curso?');
+        setModalVisible(true);  // Mostrar el modal
     };
 
     const headers = [
@@ -302,7 +389,7 @@ const EditCurso = () => {
                             defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosIndispensables}
-                            onChange={(selected)=>setCursosIndispensables(selected)}
+                            onChange={handleCursosIndispensablesChange}
                         />
                     </div>
                     <div className='edit-curso-option'>
@@ -314,7 +401,7 @@ const EditCurso = () => {
                             defaultOptions
                             closeMenuOnSelect={false}
                             value={cursosLevantamiento}
-                            onChange={(selected)=>setCursosLevantamiento(selected)}
+                            onChange={handleCursosLevantablesChange}
                         />
                     </div>
                 </div>

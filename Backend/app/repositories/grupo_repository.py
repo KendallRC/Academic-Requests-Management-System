@@ -14,6 +14,11 @@ class GruposRepository:
 
     @staticmethod
     def crear_grupo(codigo_curso, numero, cupos):
+        
+        grupo = GruposRepository.get_grupo(codigo_curso, numero)
+        
+        if grupo is not None:
+            return grupo
     
         nuevo = Grupo(
             codigo_curso=codigo_curso,

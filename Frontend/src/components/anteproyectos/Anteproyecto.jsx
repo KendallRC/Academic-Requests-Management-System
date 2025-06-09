@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Anteproyecto.css';
 import Tabla from '../tabla/Tabla';
+import ModalMessage from '../../pages/ModalMessage';
 import { FaDownload } from "react-icons/fa";
 
 const Anteproyecto = () => {

@@ -9,6 +9,9 @@ class CursosLevantamientoRepository:
         existente = CursosLevantamientoRepository.get_tipo_curso_levantar(curso_matricular, curso_levantar)
         
         if existente:
+            existente.tipo = tipo
+            existente.activo = True
+            db.session.commit()
             return existente
         
         nuevo = CursosLevantamiento(curso_matricular=curso_matricular, curso_levantar=curso_levantar, 
@@ -16,6 +19,19 @@ class CursosLevantamientoRepository:
         db.session.add(nuevo)
         db.session.commit()
         return nuevo
+    
+    
+    @staticmethod
+    def inactivar(curso_matricular, tipo_curso):
+        
+        curso = CursosLevantamientoRepository.get_tipo_curso_levantar(curso_matricular, tipo_curso)
+        
+        if curso:
+            curso.activo = False
+            db.session.commit()
+            return True
+        
+        return False
 
     @staticmethod
     def get_all():
@@ -56,6 +72,7 @@ class CursosLevantamientoRepository:
             ).filter(
                 CursosLevantamiento.curso_matricular == codigo,
                 Curso.activo == True,
+                CursosLevantamiento.activo == True,
                 CursosLevantamiento.tipo == tipo
             ).all()
             
@@ -72,8 +89,13 @@ class CursosLevantamientoRepository:
             ).filter(
                 CursosLevantamiento.curso_matricular == codigo,
                 Curso.activo == True,
+                CursosLevantamiento.activo == True,
                 CursosLevantamiento.tipo == tipo
             ).all()
+            
+            
+            
+    
             
         
         
@@ -125,14 +147,16 @@ class CursoRepository:
     def update(codigo, nombre, estado):
         
         curso = Curso.query.get(codigo)
-        
+       
         curso.nombre = nombre
+        estado = bool(estado)
         curso.estado = estado
        
         try:
             db.session.commit()
             return True
-        except:
+        except Exception as e:
+            print(e)
             db.session.rollback()
             return False
         
