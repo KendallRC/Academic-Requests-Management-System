@@ -40,8 +40,10 @@ const Programacion = () => {
         { label: 'Semestre II', value: 'Semestre II' },
         { label: 'Verano', value: 'Verano' }
     ];
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
+        setIsLoading (true);
         axios.get(`${API_URL}/recepcion/get_periodos_recepcion_activos`, {
             withCredentials: true
         })
@@ -62,6 +64,7 @@ const Programacion = () => {
                 setMarcadoIncInicial(true);
                 setPerdiodoInc(periodoEncontrado);
             }
+            setIsLoading (false);
         })
         .catch((err) => {
             console.error('Error al obtener periodos activos:', err);
@@ -70,6 +73,7 @@ const Programacion = () => {
 
     useEffect(() => {
         if (periodoReq && periodoReq.value) {
+            setIsLoading (true);
             axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
                 params: { periodo: periodoReq?.value },
                 withCredentials: true,
@@ -85,6 +89,7 @@ const Programacion = () => {
                 setDateFromReqInicial(initialDateFrom);
                 setDateUntilReq(initialDateUntil);
                 setDateUntilReqInicial(initialDateUntil);
+                setIsLoading (false);
             })
             .catch((err) => {
                 setMarcadoReq(false);
@@ -94,6 +99,7 @@ const Programacion = () => {
                 setDateUntilReq(null);
                 setDateUntilReqInicial(null);
                 console.error('Error al obtener datos de levantamiento:', err);
+                setIsLoading (false);
             });
         } else {
             // Reset if period is deselected
@@ -103,11 +109,13 @@ const Programacion = () => {
             setDateFromReqInicial(null);
             setDateUntilReq(null);
             setDateUntilReqInicial(null);
+            setIsLoading (false);
         }
     }, [periodoReq, API_URL]);
 
     useEffect(() => {
         if (periodoInc && periodoInc.value) {
+            setIsLoading (true);
             axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
                 params: { periodo: periodoInc?.value },
                 withCredentials: true,
@@ -123,6 +131,7 @@ const Programacion = () => {
                 setDateFromIncInicial(initialDateFrom);
                 setDateUntilInc(initialDateUntil);
                 setDateUntilIncInicial(initialDateUntil);
+                setIsLoading (false);
             })
             .catch((err) => {
                 setMarcadoInc(false);
@@ -132,6 +141,7 @@ const Programacion = () => {
                 setDateUntilInc(null);
                 setDateUntilIncInicial(null);
                 console.error('Error al obtener datos de inclusión:', err);
+                setIsLoading (false);
             });
         } else {
             // Reset if period is deselected
@@ -141,6 +151,7 @@ const Programacion = () => {
             setDateFromIncInicial(null);
             setDateUntilInc(null);
             setDateUntilIncInicial(null);
+            setIsLoading (false);
         }
     }, [periodoInc, API_URL]);
 
@@ -184,6 +195,7 @@ const Programacion = () => {
                 const fechasReqValidasParaGuardar = dateFromReq && dateUntilReq;
 
                 if (periodoReqModificado) {
+                    setIsLoading (true);
                     await axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
                         { periodo: periodoReq.value },
                         { withCredentials: true }
@@ -191,6 +203,7 @@ const Programacion = () => {
                     setMarcadoReqInicial(marcadoReq); // Update initial state
                     anyChangeSaved = true;
                     console.log("Estado de levantamiento cambiado con éxito.");
+                    setIsLoading (false);
                 }
                 
                 // Save dates if they changed AND are valid (not null)
@@ -198,6 +211,7 @@ const Programacion = () => {
                 // If you want both to save if both changed, these should be two separate 'if' blocks.
                 // For now, sticking to the existing if/else if structure but fixing the state updates.
                 else if (fechasReqCambiadas && fechasReqValidasParaGuardar) {
+                    setIsLoading (true);
                     await axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
                         {
                             periodo: periodoReq.value,
@@ -211,6 +225,7 @@ const Programacion = () => {
                     setDateUntilReqInicial(dateUntilReq);
                     anyChangeSaved = true;
                     console.log("Fechas de levantamiento asignadas con éxito.");
+                    setIsLoading (false);
                 }
             }
 
@@ -221,6 +236,7 @@ const Programacion = () => {
                 const fechasIncValidasParaGuardar = dateFromInc && dateUntilInc;
 
                 if (periodoIncModificado) {
+                    setIsLoading (true);
                     await axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
                         { periodo: periodoInc.value },
                         { withCredentials: true }
@@ -228,9 +244,11 @@ const Programacion = () => {
                     setMarcadoIncInicial(marcadoInc); // Update initial state
                     anyChangeSaved = true;
                     console.log("Estado de inclusión cambiado con éxito.");
+                    setIsLoading (false);
                 }
                 
                 else if (fechasIncCambiadas && fechasIncValidasParaGuardar) {
+                    setIsLoading (true);
                     await axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
                         {
                             periodo: periodoInc.value,
@@ -244,6 +262,7 @@ const Programacion = () => {
                     setDateUntilIncInicial(dateUntilInc);
                     anyChangeSaved = true;
                     console.log("Fechas de inclusión asignadas con éxito.");
+                    setIsLoading (false);
                 }
             }
           
@@ -262,6 +281,14 @@ const Programacion = () => {
             setModalMensaje(`Error al guardar los cambios: ${err.response?.data?.msg || err.message}`);
         }
     };
+
+    if (isLoading) {
+        return (
+            <div className="dashboard-container">
+                <div className="loading-spinner"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="progra-container">
