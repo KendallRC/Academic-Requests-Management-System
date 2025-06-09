@@ -4,6 +4,7 @@ import axios from 'axios'
 import { FaSearch } from 'react-icons/fa';
 import Tabla from '../tabla/Tabla';
 import Detail from '../tabla/DetalleSolicitud';
+import ModalMessage from '../../pages/ModalMessage';
 
 const periodos = [
     { id: 1, name: 'Semestre 1-2025', tipo: "inclusion", periodo: '2025-1', inicio: '2025-01-25', fin: '2025-07-25' },
@@ -18,8 +19,10 @@ const Inclusion = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState(null);
     const [isLoading, setIsLoading] = useState(true); // Add isLoading state
-  
-    
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+
     useEffect(() => {
         const fetchSolicitudes = async () => {
             setIsLoading(true); // Set loading to true before fetching
@@ -170,14 +173,20 @@ const Inclusion = () => {
                 }
             );
             if (response.status === 200 && response.data.message) {
-                alert(response.data.message);
+                setModalTipo(1);
+                setModalMensaje (response.data.message);
+                //alert(response.data.message);
             } else {
-                alert('Respuesta inesperada del servidor al notificar resultados.');
+                setModalTipo(1);
+                setModalMensaje ('Respuesta inesperada del servidor al notificar resultados.');
+                //alert('Respuesta inesperada del servidor al notificar resultados.');
             }
         } catch (error) {
             console.error("Error al notificar resultados:", error);
             const errorMessage = error.response?.data?.message || error.message || 'Error desconocido al notificar resultados.';
-            alert(`Error al notificar resultados: ${errorMessage}`);
+            //alert(`Error al notificar resultados: ${errorMessage}`);
+            setModalTipo(1);
+            setModalMensaje (`Error al notificar resultados: ${errorMessage}`);
         }
     }
 
@@ -223,6 +232,14 @@ const Inclusion = () => {
                 solicitud={selectedSolicitud}
                 onChangeState={handleChangeState}
                 tipoSolicitud="inclusion"
+            />
+
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                }}
             />
         </div>
     );
