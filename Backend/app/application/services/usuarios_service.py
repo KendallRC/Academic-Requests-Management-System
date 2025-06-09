@@ -16,7 +16,12 @@ class UsuariosService:
         password = ''.join(secrets.choice(caracteres) for _ in range(longitud))
 
         usuario["password"] = password
-        usuario["rol"] = rol = RolRepository.get_filter_by_name("Estudiante").id
+
+        nombre_rol = usuario.get("rol", "Estudiante")
+        rol_obj = RolRepository.get_filter_by_name(nombre_rol)
+        
+        if rol_obj is not None:
+            usuario["rol"] = rol_obj.id
         
         return UserRepository.crear_usuario(usuario)
     

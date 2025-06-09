@@ -321,16 +321,35 @@ const EditCurso = () => {
             return;
         }
 
-        
+        if (horaEntrada1 > horaSalida1 || dia2 && (horaEntrada2 > horaSalida2)){
+            setModalTipo(1);
+            setModalMensaje('La hora de entrada no puede ser posterior a la hora de salida.');
+            return;
+        }
 
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
+            const horarios = [
+                { dia: dia1, horaEntrada: horaEntrada1, horaSalida: horaSalida1 }
+            ];
+            if (dia2 && horaEntrada2 && horaSalida2) {
+                horarios.push({ dia: dia2, horaEntrada: horaEntrada2, horaSalida: horaSalida2 });
+            }
+
+            const response = await axios.post(`${API_URL}/grupos/crear_grupo`,
+                {
+                    codigo_cursoo: codigo,
+                    numero: grupo,
+                    cupos:cupos,
+                    horarios: horarios,
+                },
+                {
+                    withCredentials: true
+                }
+            );
+            const result = response.data;
+            console.log (result);
             setModalTipo(1);
             setModalMensaje('Grupo guardado exitosamente.');
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al eliminar los grupos, por favor intente de nuevo.');
 
         } catch (err) {
             setModalTipo(1);
@@ -450,7 +469,9 @@ const EditCurso = () => {
                 tipo={modalTipo}
                 mensaje={modalMensaje}
                 onClose={() => {
-                    if (modalMensaje === "Por favor, complete los campos de número de grupo, cantidad de cupos y horario." || modalMensaje === 'Ingrese el horario correspondiente para el día 2.'){
+                    if (modalMensaje === "Por favor, complete los campos de número de grupo, cantidad de cupos y horario." 
+                        || modalMensaje === 'Ingrese el horario correspondiente para el día 2.'
+                        || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'){
                         handleAddGroup();
                     } else {
                         setModalMensaje('');
