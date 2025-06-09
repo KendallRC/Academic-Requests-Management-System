@@ -75,8 +75,6 @@ const CrearLevantamientoForm = () => {
                     withCredentials: true,
                 });
 
-                console.log(response.data)
-
                 const activeCursos = response.data;
                 setCursosActivosOptions(activeCursos || []);
                 if (activeCursos.length === 0 && response.data.length > 0) {
@@ -198,6 +196,8 @@ const CrearLevantamientoForm = () => {
             alert(errorUser || "No se pudo obtener el carnet del usuario. Por favor, intente recargar la página o inicie sesión nuevamente.");
             return;
         }
+        console.log(cursoMatricular, requisitoLevantar, historialFile, anho, periodo);
+        console.log( periodo);
         if (!cursoMatricular || !requisitoLevantar || (!isEditMode && !historialFile) || (!isEditMode && (!anho || !periodo))) {
             alert("Por favor, complete todos los campos obligatorios: Curso a matricular, Requisito a levantar, Año y Período. El PDF es obligatorio al crear.");
             return;
@@ -268,6 +268,7 @@ const CrearLevantamientoForm = () => {
             };
 
             try {
+                console.log("Creando nueva solicitud con payload:", payload);
                 const response = await axios.post(`${API_URL}/solicitudes/levantamiento/crear`, payload, {
                     withCredentials: true,
                 });

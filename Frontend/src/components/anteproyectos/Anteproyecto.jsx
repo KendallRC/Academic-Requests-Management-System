@@ -2,10 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Anteproyecto.css';
 import Tabla from '../tabla/Tabla';
-import * as XLSX from 'xlsx';
 import { FaDownload } from "react-icons/fa";
-import { SlArrowDown } from "react-icons/sl";
-import ModalMessage from '../../pages/ModalMessage';
 
 const Anteproyecto = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -17,12 +14,11 @@ const Anteproyecto = () => {
     const [contextoProyecto, setContextoProyecto] = useState('');
     const [estado, setEstado] = useState('');
     const [data, setData] = useState([]);
-    const [filteredData, setFilteredData] = useState(data);
-    const [isLoading, setIsLoading] = useState(true); // Add isLoading state
+    const [filteredData, setFilteredData] = useState([]); // Initialize as empty, useEffect will populate
+    const [isLoading, setIsLoading] = useState(true); 
 
-    const [selectedStudent, setSelectedStudent] = useState(null);
-    const [newProject, setNewProject] = useState('');
-    const [newStatus, setNewStatus] = useState('');
+    const [searchTerm, setSearchTerm] = useState(''); // Added state for search term
+
     const [sortConfig, setSortConfig] = useState(null); 
     const [isEditMode, setIsEditMode] = useState(false); // Add this state to track edit mode
     const [editingStudent, setEditingStudent] = useState(null); // Track which student is being edited
@@ -60,54 +56,30 @@ const Anteproyecto = () => {
 
     useEffect(() => {
         fetchSolicitudes();
-        }, [API_URL]); // Added API_URL to dependency array
+        }, [API_URL]); 
+
+    // useEffect to update filteredData when data or searchTerm changes
+    useEffect(() => {
+        const lowercasedSearchTerm = searchTerm.toLowerCase();
+        if (!lowercasedSearchTerm) {
+            setFilteredData(data);
+        } else {
+            setFilteredData(
+                data.filter((row) =>
+                    row.carne.toString().toLowerCase().includes(lowercasedSearchTerm) ||
+                    (row.empresa && row.empresa.toLowerCase().includes(lowercasedSearchTerm)) ||
+                    (row.contextoProyecto && row.contextoProyecto.toLowerCase().includes(lowercasedSearchTerm)) ||
+                    (row.estado && row.estado.toLowerCase().includes(lowercasedSearchTerm))
+                )
+            );
+        }
+    }, [data, searchTerm]);
 
     const headers = ['Carné', 'Empresa', 'Contexto del proyecto', 'Estado'];
 
     const handleAddStudent = () => setShowOverlay(true);
 
-    const handleConfirmAddStudent = () => {
-        if (selectedStudent && newProject && newStatus) {
-            const newStudent = {
-                ...selectedStudent,
-                contextoProyecto: newProject,
-                estado: newStatus,
-            };
-            setData((prevData) => [...prevData, newStudent]);
-            setFilteredData((prevData) => [...prevData, newStudent]);
-            setShowOverlay(false);
-            setSelectedStudent(null);
-            setNewProject('');
-            setNewStatus('');
-        }
-    };
-
-    const handleSelectStudent = (student) => {
-        setSelectedStudent(student);
-    };
-
-    const handleDeselectStudent = () => {
-        setSelectedStudent(null);
-        setNewProject('');
-        setNewStatus('');
-    };
-
-    const handleStudentRowClick = (student) => {
-        if (selectedStudent) {
-            handleDeselectStudent();
-        } else {
-            handleSelectStudent(student);
-        }
-    };
-
-    const renderAvailableStudentsRow = (student) => (
-        <tr key={student.carne} onClick={() => handleStudentRowClick(student)}>
-            <td>{student.carne}</td>
-        </tr>
-    );
-
     const handleFileUpload = async (file) => {
-
         try {
             const formData = new FormData();
             formData.append('archivo', file); 
@@ -184,8 +156,7 @@ const Anteproyecto = () => {
             alert('Por favor, complete todos los campos obligatorios.');
             return;
         }
-
-        const studentData = {
+        const studentDataPayload = { // Use a different name to avoid confusion with 'data' state
             carne,
             empresa,
             contextoProyecto,
@@ -193,40 +164,32 @@ const Anteproyecto = () => {
         };
 
         try {
-
-            await axios.post(`${API_URL}/anteproyectos/agregar_anteproyecto`, 
-                {
-                    carne: carne,
-                    empresa: empresa,
-                    contexto: contextoProyecto,
-                    estado: estado
-                }, 
-                {
-                    withCredentials: true
-                }
-            );
-            setModalTipo(1);
-            setModalMensaje('Anteproyecto agregado exitosamente.');
-
+            await axios.post(`${API_URL}/anteproyectos/agregar_anteproyecto`, {
+                carne: carne,
+                empresa: empresa,
+                contexto: contextoProyecto,
+                estado: estado
+            },{
+                withCredentials: true
+            });
         } catch (err) {
-            const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
-            console.log(mensaje)
-            setModalTipo(1);
-            setModalMensaje('Error al agregar anteproyecto, por favor intente de nuevo.');
+            const mensaje = err.response?.data?.message || 'Error al guardar el anteproyecto.';
+            console.log(mensaje);
         }
 
+        let newDataArray;
         if (isEditMode && editingStudent) {
             // Update existing student
-            const updatedData = data.map(student => 
-                student.carne === editingStudent.carne ? studentData : student
+            newDataArray = data.map(student => 
+                student.carne === editingStudent.carne ? studentDataPayload : student
             );
-            setData(updatedData);
-            console.log('Estudiante actualizado:', studentData);
+            console.log('Estudiante actualizado:', studentDataPayload);
         } else {
-            // Add new student (existing functionality)
-            setData([...data, studentData]);
-            console.log('Nuevo estudiante agregado:', studentData);
+            // Add new student
+            newDataArray = [...data, studentDataPayload];
+            console.log('Nuevo estudiante agregado:', studentDataPayload);
         }
+        setData(newDataArray); // Only update data state, useEffect will handle filteredData
 
         handleCloseOverlay();
     };
@@ -239,7 +202,7 @@ const Anteproyecto = () => {
             <td
                 className={`status-badge ${
                     row.estado === 'Aprobado' ? 'approved' : 
-                    row.estado === 'Esperando Correcciones' ? 'pending' : 
+                    row.estado === 'Esperando correcciones' ? 'pending' : 
                     'rejected'
                 }`}
             >
@@ -278,15 +241,8 @@ const Anteproyecto = () => {
                 type="text"
                 placeholder="Buscar estudiante"
                 className="anteproyecto-search-input"
-                onChange={(e) => {
-                    const searchValue = e.target.value.toLowerCase();
-                    setFilteredData(data.filter((row) =>
-                        row.carne.toString().toLowerCase().includes(searchValue) ||
-                        row.empresa.toLowerCase().includes(searchValue) ||
-                        row.contextoProyecto.toLowerCase().includes(searchValue) ||
-                        row.estado.toLowerCase().includes(searchValue)
-                    ));
-                }}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
             />
             <div className="anteproyecto-actions-container">
                 <Tabla 
@@ -366,7 +322,7 @@ const Anteproyecto = () => {
                             >
                                 <option value="" disabled>Seleccione un estado</option>
                                 <option value="Aprobado">Aprobado</option>
-                                <option value="Esperando Correcciones">Esperando Correcciones</option>
+                                <option value="Esperando correcciones">Esperando correcciones</option>
                                 <option value="Rechazado">Rechazado</option>
                             </select>
                         </div>
@@ -404,14 +360,15 @@ const Anteproyecto = () => {
                                     className="confirm-button"
                                     onClick={() => {
                                         const transformedData = previewData.map((item) => ({
-                                            carne: item.Carne,
-                                            empresa: item.Empresa.trim(),
-                                            contextoProyecto: item["Contexto del proyecto"].trim(),
-                                            estado: item.Estado.trim(),
+                                            carne: item.Carne, // Assuming 'Carne' is the exact key from XLSX
+                                            empresa: item.Empresa ? item.Empresa.trim() : '',
+                                            contextoProyecto: item["Contexto del proyecto"] ? item["Contexto del proyecto"].trim() : '',
+                                            estado: item.Estado ? item.Estado.trim() : '',
                                         }));
 
+                                        // Update only the main 'data' state
                                         setData((prevData) => [...prevData, ...transformedData]);
-                                        setFilteredData((prevData) => [...prevData, ...transformedData]);
+                                        // setFilteredData((prevData) => [...prevData, ...transformedData]); // Remove this line
                                         setPreviewData([]);
                                     }}
                                 >
