@@ -220,12 +220,22 @@ const EditCurso = () => {
         setModalMensaje('Ingrese los datos del grupo a agregar');
     }
 
-    const handleAddGroupData = async(grupo, cupos) => {
-        if (!grupo || !cupos) {
+    const handleAddGroupData = async (data) => {
+        const { grupo, cupos, dia1, horaEntrada1, horaSalida1, dia2, horaEntrada2, horaSalida2 } = data;
+        if (!grupo || !cupos || !dia1 || !horaEntrada1 || !horaSalida1) {
             setModalTipo(1);
-            setModalMensaje('Por favor, complete los campos de número de grupo y cantidad de cupos.');
+            setModalMensaje('Por favor, complete los campos de número de grupo, cantidad de cupos y horario.');
             return;
         }
+
+        if (dia2 && (!horaEntrada2 || !horaSalida2)) {
+            setModalTipo(1);
+            setModalMensaje('Ingrese el horario correspondiente para el día 2.');
+            return;
+        }
+
+        
+
         try {
             // Guardar cambios en bd
             // Si se guardan bien:
@@ -239,7 +249,7 @@ const EditCurso = () => {
             setModalTipo(1);
             setModalMensaje('Error al agregar grupo.');
         }
-    }
+    };
 
     return (
         <div className="edit-curso-container">
@@ -353,7 +363,7 @@ const EditCurso = () => {
                 tipo={modalTipo}
                 mensaje={modalMensaje}
                 onClose={() => {
-                    if (modalMensaje === "Por favor, complete los campos de número de grupo y cantidad de cupos."){
+                    if (modalMensaje === "Por favor, complete los campos de número de grupo, cantidad de cupos y horario." || modalMensaje === 'Ingrese el horario correspondiente para el día 2.'){
                         handleAddGroup();
                     } else {
                         setModalMensaje('');
@@ -365,7 +375,7 @@ const EditCurso = () => {
                 }}
                 onConfirm={async (newGroup) => {
                     if (modalTipo === 3) {
-                        await handleAddGroupData (newGroup.grupo, newGroup.cupos);
+                        await handleAddGroupData (newGroup);
                     } else if (modalMensaje === "¿Está seguro de que desea continuar con la edición del curso?"){
                         await save ();
                     } else{

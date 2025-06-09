@@ -25,13 +25,13 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
 
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
-    const [dia1, setDia1] = useState('');
-    const [horaEntrada1, setEntrada1] = useState('');
-    const [horaSalida1, setSalida1] = useState('');
+    const [dia1, setDia1] = useState(null);
+    const [horaEntrada1, setEntrada1] = useState(null);
+    const [horaSalida1, setSalida1] = useState(null);
 
-    const [dia2, setDia2] = useState('');
-    const [horaEntrada2, setEntrada2] = useState('');
-    const [horaSalida2, setSalida2] = useState('');
+    const [dia2, setDia2] = useState(null);
+    const [horaEntrada2, setEntrada2] = useState(null);
+    const [horaSalida2, setSalida2] = useState(null);
 
     const [levantamientoDataModal, setLevantamientoDataModal] = useState(null);
     const [inclusionDataModal, setInclusionDataModal] = useState(null);
@@ -180,6 +180,44 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
         }
     };
 
+    const dias = [
+        { label: 'Lunes', value: 'Lunes' },
+        { label: 'Martes', value: 'Martes' },
+        { label: 'Miércoles', value: 'Miércoles' },
+        { label: 'Jueves', value: 'Jueves' },
+        { label: 'Viernes', value: 'Viernes' },
+        { label: 'Sábado', value: 'Sábado' }
+    ];
+
+    const generarHoras = () => {
+        const horas = [];
+        let hora = 7;
+        let minuto = 30;
+
+        while (hora < 21 || (hora === 21 && minuto === 0)) {
+            const hh = hora.toString().padStart(2, '0');
+            const mm = minuto.toString().padStart(2, '0');
+            const timeStr = `${hh}:${mm}`;
+            horas.push({ label: timeStr, value: timeStr });
+
+            minuto += 10;
+            if (minuto >= 60) {
+                minuto = 0;
+                hora++;
+            }
+        }
+        return horas;
+    };
+    const horasEntrada = generarHoras();
+    const horasSalida1 = horasEntrada.filter(
+        (hora) => horaEntrada1 && hora.value > horaEntrada1.value
+    );
+    const horasSalida2 = horasEntrada.filter(
+        (hora) => horaEntrada2 && hora.value > horaEntrada2.value
+    );
+
+    const getValue = (selectObj) => selectObj ? selectObj.value : null;
+
     return (
         <div className={`modal-overlay ${isDragging ? 'dragging' : ''}`}
             onDrop={handleDrop}
@@ -262,7 +300,18 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                     onChange={(selected)=>setSalida2(selected)}
                                 />
                             </div>
-                            <button className="modal-boton" onClick={() => onConfirm({ grupo: grupoCurso, cupos })}>Agregar</button>
+                            <button className="modal-boton"
+                                    onClick={() => onConfirm({
+                                        grupo: grupoCurso,
+                                        cupos,
+                                        dia1: getValue(dia1),
+                                        horaEntrada1: getValue(horaEntrada1),
+                                        horaSalida1: getValue(horaSalida1),
+                                        dia2: getValue(dia2),
+                                        horaEntrada2: getValue(horaEntrada2),
+                                        horaSalida2: getValue(horaSalida2),
+                                    })}
+                                    >Agregar</button>
                         </div>
                     )}
 
