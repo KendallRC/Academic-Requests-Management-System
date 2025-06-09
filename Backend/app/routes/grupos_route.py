@@ -46,18 +46,23 @@ def obtener_grupos_por_codigo_curso():
 def modificar_grupo():
     datos = request.get_json()
     codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
-    grupo_actualizado = CursosS.update_grupo(codigo, numero, cupos, horarios)
+    grupo_actualizado = GruposRepository.update_grupo(codigo, numero, cupos, horarios)
     if grupo_actualizado:
         return jsonify(GrupoDTO.to_dict(grupo_actualizado)), 200
     return jsonify({'error': 'Grupo no encontrado o datos inválidos'}), 400
 
 
 # Ruta para eliminar un grupo por código de curso y número
-@grupo_bp.route('/<codigo>/<int:numero>', methods=['DELETE'])
-@role_required('Asistente', "Administrador")
-def eliminar_grupo(codigo, numero):
-    exito = GruposRepository.delete(codigo, numero)
+@grupo_bp.route('/<codigo_curso>', methods=['DELETE'])
+@role_required('Asistente', 'Administrador')
+def eliminar_grupo(codigo_curso):
+    
+    data = request.get_json()
+    grupos = data["grupos"]
+    
+    exito = CursosService.delete_grupos(grupos, codigo_curso)
+    
     if exito:
-        return jsonify({'mensaje': 'Grupo eliminado correctamente'}), 200
+        return jsonify({'mensaje': 'Grupos eliminados correctamente'}), 200
     return jsonify({'mensaje': 'Grupo no encontrado'}), 404
 

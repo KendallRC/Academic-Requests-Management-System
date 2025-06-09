@@ -95,6 +95,15 @@ class CursosService:
     
     
     @staticmethod
+    def delete_grupos(grupos, codigo_curso):
+        
+        for grupo in grupos:
+            GruposRepository.delete(codigo_curso, grupo)
+            
+        return True
+    
+    
+    @staticmethod
     def deshabilitar_cursos():
         
         cursos = CursoRepository.get_all()

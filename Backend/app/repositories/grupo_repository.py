@@ -1,6 +1,6 @@
 from domain.grupo import Grupo
 from domain.horario import Horario
-from repositories.horarios_repository import HorarioRepository
+from repositories.horarios_repository import HorarioRepository, HorarioGrupoRepository
 from extensions import db
 
 class GruposRepository:
@@ -18,6 +18,9 @@ class GruposRepository:
         grupo = GruposRepository.get_grupo(codigo_curso, numero)
         
         if grupo is not None:
+            grupo.activo = True
+            grupo.cupos = cupos
+            db.session.commit()
             return None
     
         nuevo = Grupo(
@@ -76,6 +79,7 @@ class GruposRepository:
             try:
                 grupo.activo = False
                 db.session.commit()
+                HorarioGrupoRepository.delete(codigo_curso, numero_grupo)
                 return True
             except Exception:
                 db.session.rollback()
