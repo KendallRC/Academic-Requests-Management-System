@@ -211,6 +211,11 @@ const EditCurso = () => {
 
     const [isSaved, setIsSaved] = useState(false);
 
+    const handleDoubleClick = (row) => {
+        console.log ("click");
+        console.log (row);
+    };
+
     const save = async () => {
         // Validar que nombre y código no estén vacíos (ni solo espacios)
         if (nombre.trim() === '' || codigo.trim() === '') {
@@ -275,7 +280,8 @@ const EditCurso = () => {
     };
 
     const renderRow = (row, index, rowProps = {}) => (
-        <tr {...rowProps}>
+        <tr {...rowProps}
+            onDoubleClick={() => handleDoubleClick(row)} >
             <td>{row.grupo}</td>
             <td>{row.cupos}</td>
         </tr>
