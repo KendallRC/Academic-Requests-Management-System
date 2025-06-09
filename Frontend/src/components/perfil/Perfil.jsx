@@ -20,6 +20,8 @@ const Perfil = () => {
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [showPassword, setShowPassword] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const [datosOriginales, setDatosOriginales] = useState({
         nombre: '',
         apellidos: '',
@@ -30,6 +32,7 @@ const Perfil = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                setIsLoading (true);
                 const response = await axios.get(`${API_URL}/login/me`, {
                     withCredentials: true
                 });
@@ -50,6 +53,8 @@ const Perfil = () => {
                 setModalTipo(1);
                 setModalMensaje("Error al cargar la información del usuario:", error,". Por favor intente de nuevo.")
                 console.error("Error al cargar la información del usuario:", error);
+            } finally {
+                setIsLoading (false);
             }
         };
 
@@ -82,6 +87,7 @@ const Perfil = () => {
 
     const handleSave = async () => {
         try {
+            setIsLoading(true);
             const response = await axios.get(`${API_URL}/usuarios/update_perfil`, {
                 params: {
                     nombre: nombre,
@@ -107,6 +113,8 @@ const Perfil = () => {
             const mensaje = err.response?.data?.message || 'Error al actualizar el perfil.';
             setModalTipo(1);
             setModalMensaje(mensaje);
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -139,6 +147,11 @@ const Perfil = () => {
 
     return (
         <div className="perfil-container">
+            {isLoading && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             <div className="perfil-header">
                 <div className="perfil-header-left">
                     {isEditing && (
