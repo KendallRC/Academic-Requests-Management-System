@@ -24,7 +24,7 @@ const EditUsuarios = () => {
     const [isSaved, setIsSaved] = useState(false);
 
     const options = [
-        { label: 'Administrador', value: 'Administrador' },
+        //{ label: 'Administrador', value: 'Administrador' },
         { label: 'Estudiante', value: 'Estudiante' },
         { label: 'Asistente', value: 'Asistente' },
         { label: 'Profesora', value: 'Profesora' }
@@ -47,9 +47,9 @@ const EditUsuarios = () => {
     const save = async () => {
         try {
             const rolMap = {
-                Administrador: 1,
+                Administrador: 3,
                 Estudiante: 2,
-                Asistente: 3,
+                Asistente: 1,
                 Profesora: 4
             };
 
