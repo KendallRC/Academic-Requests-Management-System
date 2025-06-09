@@ -25,13 +25,13 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
 
     const [grupoCurso, setGrupo] = useState('');
     const [cupos, setCupos] = useState('');
-    const [dia1, setDia1] = useState('');
-    const [horaEntrada1, setEntrada1] = useState('');
-    const [horaSalida1, setSalida1] = useState('');
+    const [dia1, setDia1] = useState(null);
+    const [horaEntrada1, setEntrada1] = useState(null);
+    const [horaSalida1, setSalida1] = useState(null);
 
-    const [dia2, setDia2] = useState('');
-    const [horaEntrada2, setEntrada2] = useState('');
-    const [horaSalida2, setSalida2] = useState('');
+    const [dia2, setDia2] = useState(null);
+    const [horaEntrada2, setEntrada2] = useState(null);
+    const [horaSalida2, setSalida2] = useState(null);
 
     const [levantamientoDataModal, setLevantamientoDataModal] = useState(null);
     const [inclusionDataModal, setInclusionDataModal] = useState(null);
@@ -216,6 +216,8 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
         (hora) => horaEntrada2 && hora.value > horaEntrada2.value
     );
 
+    const getValue = (selectObj) => selectObj ? selectObj.value : null;
+
     return (
         <div className={`modal-overlay ${isDragging ? 'dragging' : ''}`}
             onDrop={handleDrop}
@@ -298,7 +300,18 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                     onChange={(selected)=>setSalida2(selected)}
                                 />
                             </div>
-                            <button className="modal-boton" onClick={() => onConfirm({ grupo: grupoCurso, cupos })}>Agregar</button>
+                            <button className="modal-boton"
+                                    onClick={() => onConfirm({
+                                        grupo: grupoCurso,
+                                        cupos,
+                                        dia1: getValue(dia1),
+                                        horaEntrada1: getValue(horaEntrada1),
+                                        horaSalida1: getValue(horaSalida1),
+                                        dia2: getValue(dia2),
+                                        horaEntrada2: getValue(horaEntrada2),
+                                        horaSalida2: getValue(horaSalida2),
+                                    })}
+                                    >Agregar</button>
                         </div>
                     )}
 
