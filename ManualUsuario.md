@@ -38,7 +38,12 @@ El Sistema de Levantamiento de Requisitos e Inclusiones es una plataforma web di
 4. Haga clic en "Iniciar Sesión"
 
 ### Recuperación de Contraseña
-Si olvidó su contraseña, contacte al administrador del sistema para restablecerla.
+1. Si olvidó su contraseña, presione la opción “¿Tiene problemas para iniciar sesión?”
+2. Luego ingrese su correo @estudiantec.cr/@itcr.ac.cr, presione generar contraseña y en unos segundos le llegará una contraseña temporal al correo anteriormente escrito
+3. Teniendo la contraseña temporal ingrese nuevamente a  “¿Tiene problemas para iniciar sesión?”, en la sección de “¿Desea cambiar su contraseña?” y presione donde dice “puede hacerlo dando click aquí.”
+4. Ingrese su correo, contraseña temporal, nueva contraseña, confirme la contraseña y presione “guardar contraseña”.
+5. Si la nueva contraseña cumple con los requisitos de seguridad, será guardada correctamente, de lo contrario se desplegará un error.
+
 
 ---
 

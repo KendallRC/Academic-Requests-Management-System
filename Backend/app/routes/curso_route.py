@@ -69,9 +69,11 @@ def editar_curso(codigo):
     estado = data.get('estado')
     cursos_indispensables = data.get('cursos_indispensables')
     cursos_levantables = data.get('cursos_levantables')
+    cursos_inactivar = data.get('cursos_inactivar')
     grupos = data.get('grupos')
     
-    curso = CursosService.update(codigo, nombre, estado, cursos_indispensables, cursos_levantables, grupos)
+    curso = CursosService.update(codigo, nombre, estado, cursos_indispensables, 
+                                 cursos_levantables, cursos_inactivar, grupos)
     
     if curso:
         return jsonify({'message': 'Curso actualizado exitosamente'}), 200

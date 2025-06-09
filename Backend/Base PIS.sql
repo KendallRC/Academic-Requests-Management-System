@@ -85,6 +85,7 @@ CREATE TABLE cursos_levantamiento (
     curso_matricular VARCHAR(255),
     curso_levantar VARCHAR(255),
     tipo INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
     PRIMARY KEY (curso_matricular, curso_levantar),
     FOREIGN KEY (curso_matricular) REFERENCES cursos(codigo),
     FOREIGN KEY (curso_levantar) REFERENCES cursos(codigo),
