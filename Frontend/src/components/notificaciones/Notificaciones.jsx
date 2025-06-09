@@ -17,6 +17,8 @@ const Notificaciones = ({ onClose, notificationIconRef }) => {
     const [notificaciones, setNotificaciones] = useState([]);
     const [eliminadas, setEliminadas] = useState([]);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (
@@ -32,6 +34,7 @@ const Notificaciones = ({ onClose, notificationIconRef }) => {
 
         const fetchNotificaciones = async () => {
             try {
+                setIsLoading (true);
                 const response = await axios.get(`${API_URL}/notificaciones/`, {
                     withCredentials: true,
                 });
@@ -45,6 +48,8 @@ const Notificaciones = ({ onClose, notificationIconRef }) => {
                 setNotificaciones(formattedNotificaciones);
             } catch (error) {
                 console.error("Error al cargar las notificaciones:", error);
+            } finally {
+                setIsLoading(false);
             }
         };
 
@@ -109,6 +114,11 @@ const Notificaciones = ({ onClose, notificationIconRef }) => {
 
     return (
         <div className='notificaciones-container' ref={containerRef}>
+            {isLoading && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             <div className='notificaciones-header'>
                 <h3>Notificaciones</h3>
                 <PiTrashSimpleBold
