@@ -221,3 +221,7 @@ class PeriodoRepository:
     @staticmethod
     def get_periodo_filter_by_nombre(nombre):
         return Periodo.query.filter_by(nombre=nombre).first()
+    
+    @staticmethod
+    def get_periodo_filter_by_id(id):
+        return Periodo.query.filter_by(id=id).first()

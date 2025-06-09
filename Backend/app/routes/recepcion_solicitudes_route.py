@@ -5,6 +5,8 @@ from application.jobs.job_recepcion_solicitudes_inclusion import job_recepcion_s
 from application.jobs.job_recepcion_solicitudes_levantamiento import job_recepcion_solicitudes_levantamiento
 from application.services.recepcion_solicitudes_service import (RecepcionSolicitudesInclusionService,
                                                                 RecepcionSolicitudesLevantamientoService)
+from application.services.recepcion_solicitudes_service import (RecepcionSolicitudesInclusionService,
+                                                                RecepcionSolicitudesLevantamientoService)
 from flask import current_app
 from middleware.jwt_decorators import role_required
 
@@ -161,4 +163,12 @@ def getPeriodoRecepcionLevantamiento():
     
 
     
+@recepcion_bp.route('/get_periodos_recepcion_activos', methods=['GET'])
+@role_required('Estudiante', "Administrador")
+def getPeriodosRecepcionActivos():
     
+    periodo_levantamiento = RecepcionSolicitudesLevantamientoService.get_periodo_recepcion_activo()
+    periodo_inclusion = RecepcionSolicitudesInclusionService.get_periodo_recepcion_activo()
+  
+    return jsonify({"periodo_levantamiento": periodo_levantamiento, 
+                    "periodo_inclusion": periodo_inclusion}), 200

@@ -1,6 +1,9 @@
 class RecepcionSolicitudesInclusionDTO:
-    def __init__(self, recepcion):
-        self.periodo = recepcion.periodo
+    def __init__(self, recepcion, periodo=None):
+        if periodo:
+            self.periodo = periodo
+        else:
+            self.periodo = recepcion.periodo
         self.anho = recepcion.anho
         self.fecha_inicial = recepcion.fecha_inicial
         self.fecha_final = recepcion.fecha_final
@@ -18,8 +21,11 @@ class RecepcionSolicitudesInclusionDTO:
         
         
 class RecepcionSolicitudesLevantamientoDTO:
-    def __init__(self, recepcion):
-        self.periodo = recepcion.periodo
+    def __init__(self, recepcion, periodo=None):
+        if periodo:
+            self.periodo = periodo
+        else:
+            self.periodo = recepcion.periodo
         self.anho = recepcion.anho
         self.fecha_inicial = recepcion.fecha_inicial
         self.fecha_final = recepcion.fecha_final

@@ -96,6 +96,19 @@ class RecepcionSolicitudesInclusionService:
             return RecepcionSolicitudesInclusionDTO(recepcion).to_dict()
         
         return None
+    
+    
+    @staticmethod
+    def get_periodo_recepcion_activo():
+        periodo_recepcion = RecepcionSolicitudesInclusionRepository.get_last_one()
+        
+        if periodo_recepcion.estado:
+            periodo = periodo_recepcion.periodo
+            periodo = PeriodoRepository.get_periodo_filter_by_id(
+                periodo).nombre
+            return RecepcionSolicitudesInclusionDTO(periodo_recepcion, periodo).to_dict()
+        else:
+            return None
         
         
         
@@ -189,3 +202,18 @@ class RecepcionSolicitudesLevantamientoService:
             return RecepcionSolicitudesLevantamientoDTO(recepcion).to_dict()
         
         return None
+    
+    
+    @staticmethod
+    def get_periodo_recepcion_activo():
+        periodo_recepcion = RecepcionSolicitudesLevantamientoRepository.get_last_one()
+        
+        if periodo_recepcion.estado:
+            periodo = periodo_recepcion.periodo
+            periodo = PeriodoRepository.get_periodo_filter_by_id(
+                periodo).nombre
+            return RecepcionSolicitudesLevantamientoDTO(periodo_recepcion, periodo).to_dict()
+        else:
+            return None
+        
+        
