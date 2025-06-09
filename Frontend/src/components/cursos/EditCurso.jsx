@@ -27,9 +27,11 @@ const EditCurso = () => {
     const [modalMensaje, setModalMensaje] = useState('');
     const [modalTipo, setModalTipo] = useState('');
 
+    const [isLoading, setIsLoading] = useState(true);
+
     const loadCursosLevantables = async (inputValue) => {
         try {
-          
+            setIsLoading (true);
             const response_posibles = await axios.get(`${API_URL}/curso/posibles_levantar`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
@@ -72,12 +74,14 @@ const EditCurso = () => {
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
+        } finally {
+            setIsLoading (false);
         }
     };
 
     const loadCursosIndispensables = async (inputValue) => {
         try {
-          
+            setIsLoading (true);
             const response_indispensables = await axios.get(`${API_URL}/curso/indispensables`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
@@ -120,6 +124,8 @@ const EditCurso = () => {
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -163,13 +169,14 @@ const EditCurso = () => {
     const [data, setData] = useState([]);
     const loadGrupos = async () => {
         try {
+            setIsLoading (true);
             const response = await axios.get(`${API_URL}/grupos/filter_by_codigo_curso`, {
                 params: { codigo_curso: codigo },
                 withCredentials: true,
             });
 
             const grupos = response.data;
-   
+
             const gruposFormateados = grupos.map(grupo => ({
                 grupo: grupo.numero,
                 cupos: grupo.cupos
@@ -180,6 +187,8 @@ const EditCurso = () => {
         } catch (error) {
             console.error('Error cargando grupos:', error);
             return [];
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -240,6 +249,8 @@ const EditCurso = () => {
             console.error("Error al guardar el curso:", err.response?.data?.message || err.message);
             setModalTipo(1);
             setModalMensaje(err.response?.data?.message || 'Ocurrió un error al guardar el curso, por favor intente de nuevo.');
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -372,6 +383,14 @@ const EditCurso = () => {
             setModalMensaje('Error al agregar grupo.');
         }
     };
+
+    if (isLoading) {
+        return (
+            <div className="dashboard-container">
+                <div className="loading-spinner"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="edit-curso-container">
