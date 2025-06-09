@@ -20,6 +20,8 @@ const Usuarios = () => {
     const [modalTipo, setModalTipo] = useState(''); // 1 para mensajes normales, 2 para mensajes de confirmacion (opciones de aceptar o cancelar)
     const [data, setData] = useState([]);
 
+    const [isLoadingOption, setIsLoadingOption] = useState(false);
+
     const fetchUsuarios = async () => {
         try {
             setIsLoading(true); // Set loading to true before fetching
@@ -101,7 +103,7 @@ const Usuarios = () => {
             const selectedData = selectedUsuarios.map(usuario => usuario.carne);
 
             // Enviar peticiones DELETE al backend por cada usuario
-            
+            setIsLoadingOption (true);
             await axios.delete(`${API_URL}/usuarios/`, {
                 data: {
                     carne_usuarios: selectedData
@@ -121,6 +123,8 @@ const Usuarios = () => {
         } catch (err) {
             setModalTipo(1);
             setModalMensaje('Ocurrió un error al eliminar los usuarios, por favor intente de nuevo.');
+        } finally {
+            setIsLoadingOption (false);
         }
     };
 
@@ -166,6 +170,11 @@ const Usuarios = () => {
                 </div>
             </div>
             <div className='usuarios-data'>
+                {isLoadingOption && (
+                    <div className="loading-overlay">
+                        <div className="loading-spinner"></div>
+                    </div>
+                )}
                 <input
                     type="text"
                     placeholder="Buscar usuario"

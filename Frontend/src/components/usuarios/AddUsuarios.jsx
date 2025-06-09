@@ -17,6 +17,8 @@ const AddUsuarios = () => {
     const [modalTipo, setModalTipo] = useState('');
     const [isSaved, setIsSaved] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const save = async () => {
         // Validar que los estacios no estén vacíos (ni solo espacios)
         if (nombre.trim() === '' || apellidos.trim() === '' || carne.trim() === '' || correo.trim() === '') {
@@ -30,8 +32,7 @@ const AddUsuarios = () => {
             return;
         }
         try {
-            // Guardar cambios en bd
-            // Si se guardan bien:
+            setIsLoading (true);
 
             const response = await axios.post(`${API_URL}/usuarios/crear_usuario`,
                 {
@@ -44,18 +45,15 @@ const AddUsuarios = () => {
                     withCredentials: true
                 }
             );
-           
+
             setModalTipo(1);
             setModalMensaje('Usuario guardado exitosamente.');
             setIsSaved(true);
-
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar el usuario por favor intente de nuevo.');
-
         } catch (err) {
             setModalTipo(1);
             setModalMensaje('Error al guardar el usuario.');
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -69,6 +67,12 @@ const AddUsuarios = () => {
                 <h1 className='add-usuario-title'>Agregar usuario</h1>
             </div>
             <div className="add-usuario-data">
+                {isLoading && (
+                    <div className="loading-overlay">
+                        <div className="loading-spinner"></div>
+                    </div>
+                )}
+
                 <div className="add-usuario-field">
                     <label className="add-usuario-label">Nombre</label>
                     <input className="add-usuario-input"

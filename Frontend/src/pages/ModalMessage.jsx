@@ -37,6 +37,8 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
     const [inclusionDataModal, setInclusionDataModal] = useState(null);
     const [isLoadingPeriodDataModal, setIsLoadingPeriodDataModal] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     useEffect(() => {
         // This effect was for initializing selectedPeriodInModal based on initialData or current period.
         // Since selectedPeriodInModal is removed for tipo 4, this effect might need adjustment
@@ -161,6 +163,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
             return;
         }
         try {
+            setIsLoading (true);
             const formData = new FormData();
             formData.append('archivo', file);
 
@@ -177,6 +180,8 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
             console.log(error);
             setMensajeDropFile("Error al procesar el archivo archivo excel, debe contener las columnas: Carne, Nombre, Apellido y Email.");
             setIsFileError(true);
+        } finally {
+            setIsLoading (false);
         }
     };
 
@@ -408,6 +413,12 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
 
                     {tipo === 5 && (
                         <div className="modal-file">
+                            {isLoading && (
+                                <div className="loading-overlay">
+                                    <div className="loading-spinner"></div>
+                                </div>
+                            )}
+
                             <label htmlFor="file-upload" className="anteproyecto-upload-button">
                                 <FaDownload /> Seleccionar archivo
                                 <input
