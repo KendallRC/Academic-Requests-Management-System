@@ -5,6 +5,7 @@ import Tabla from '../tabla/Tabla';
 import * as XLSX from 'xlsx';
 import { FaDownload } from "react-icons/fa";
 import { SlArrowDown } from "react-icons/sl";
+import ModalMessage from '../../pages/ModalMessage';
 
 const Anteproyecto = () => {
     const API_URL = import.meta.env.VITE_API_URL;
@@ -26,35 +27,38 @@ const Anteproyecto = () => {
     const [isEditMode, setIsEditMode] = useState(false); // Add this state to track edit mode
     const [editingStudent, setEditingStudent] = useState(null); // Track which student is being edited
 
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+
+    const fetchSolicitudes = async () => {
+        setIsLoading(true); // Set loading to true before fetching
+        try {
+        const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
+            withCredentials: true,
+        });
+        const result = response.data;
+
+        console.log(result)
+        const solicitudesFormateadas = result.map(s => ({
+            carne: s.carne,
+            empresa: s.empresa,
+            contextoProyecto: s.contexto,
+            estado: s.estado,
+        }));
+
+        setData(solicitudesFormateadas);
+        setFilteredData(solicitudesFormateadas)
+
+        } catch (error) {
+        console.error("Error al cargar las solicitudes:", error);
+        setData([]); // Clear data on error
+        setFilteredData([]);
+        } finally {
+            setIsLoading(false); // Set loading to false after fetching or error
+        }
+    };
+
     useEffect(() => {
-        const fetchSolicitudes = async () => {
-            setIsLoading(true); // Set loading to true before fetching
-            try {
-            const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
-                withCredentials: true,
-            });
-            const result = response.data;
-            
-            console.log(result)
-            const solicitudesFormateadas = result.map(s => ({
-                carne: s.carne,
-                empresa: s.empresa,
-                contextoProyecto: s.contexto,
-                estado: s.estado,
-            }));
-
-            setData(solicitudesFormateadas);
-            setFilteredData(solicitudesFormateadas)
-          
-            } catch (error) {
-            console.error("Error al cargar las solicitudes:", error);
-            setData([]); // Clear data on error
-            setFilteredData([]);
-            } finally {
-                setIsLoading(false); // Set loading to false after fetching or error
-            }
-        };
-
         fetchSolicitudes();
         }, [API_URL]); // Added API_URL to dependency array
 
@@ -114,11 +118,15 @@ const Anteproyecto = () => {
                     'Content-Type': 'multipart/form-data',
                 }
             });
+            setModalTipo(1);
+            setModalMensaje('Archivo subido correctamente.');
+
         } catch (error) {
             console.error("Error al enviar archivo:", error);
+            setModalMensaje(`Ocurrió un error cargando los datos, por favor intente de nuevo. Verifique que el archivo contenga las columnas: Carnet, Empresa, Actividad de empresa, y Estado del proyecto.`);
         }
 
-        
+
     };
 
     const handleDrop = (event) => {
@@ -185,7 +193,7 @@ const Anteproyecto = () => {
         };
 
         try {
-            
+
             await axios.post(`${API_URL}/anteproyectos/agregar_anteproyecto`, 
                 {
                     carne: carne,
@@ -197,15 +205,14 @@ const Anteproyecto = () => {
                     withCredentials: true
                 }
             );
-
-          
-            // Si no:
-            //setModalTipo(1);
-            //setModalMensaje('Ocurrió un error al guardar el curso, por favor intente de nuevo.');
+            setModalTipo(1);
+            setModalMensaje('Anteproyecto agregado exitosamente.');
 
         } catch (err) {
             const mensaje = err.response?.data?.message || 'Error al guardar el curso.';
             console.log(mensaje)
+            setModalTipo(1);
+            setModalMensaje('Error al agregar anteproyecto, por favor intente de nuevo.');
         }
 
         if (isEditMode && editingStudent) {
@@ -414,6 +421,14 @@ const Anteproyecto = () => {
                         </div>
                 </div>
             )}
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                    fetchSolicitudes();
+                }}
+            />
         </div>
     );
 };
