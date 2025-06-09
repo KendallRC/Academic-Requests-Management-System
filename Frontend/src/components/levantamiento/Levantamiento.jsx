@@ -212,6 +212,13 @@ const Levantamiento = () => {
                     onChangeState={handleChangeState}
                     tipoSolicitud="levantamiento" // Set appropriate tipoSolicitud
                 />
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                }}
+            />
         </div>
     );
 };
