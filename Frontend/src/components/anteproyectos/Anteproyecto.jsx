@@ -3,6 +3,7 @@ import axios from 'axios';
 import './Anteproyecto.css';
 import Tabla from '../tabla/Tabla';
 import { FaDownload } from "react-icons/fa";
+import ModalMessage from '../../pages/ModalMessage';
 
 const Anteproyecto = () => {
     const API_URL = import.meta.env.VITE_API_URL;
