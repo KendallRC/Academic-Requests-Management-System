@@ -42,6 +42,33 @@ const Programacion = () => {
     ];
 
     useEffect(() => {
+        axios.get(`${API_URL}/recepcion/get_periodos_recepcion_activos`, {
+            withCredentials: true
+        })
+        .then((res) => {
+            const { periodo_levantamiento, periodo_inclusion } = res.data;
+            const ahora = new Date();
+
+            if (periodo_levantamiento && new Date(periodo_levantamiento.fecha_final) >= ahora) {
+                const periodoEncontrado = options.find(opt => opt.value === periodo_levantamiento.periodo);
+                setMarcadoReq(true);
+                setMarcadoReqInicial(true);
+                setPerdiodoReq(periodoEncontrado);
+            }
+
+            if (periodo_inclusion && new Date(periodo_inclusion.fecha_final) >= ahora) {
+                const periodoEncontrado = options.find(opt => opt.value === periodo_inclusion.periodo);
+                setMarcadoInc(true);
+                setMarcadoIncInicial(true);
+                setPerdiodoInc(periodoEncontrado);
+            }
+        })
+        .catch((err) => {
+            console.error('Error al obtener periodos activos:', err);
+        });
+    }, []);
+
+    useEffect(() => {
         if (periodoReq && periodoReq.value) {
             axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
                 params: { periodo: periodoReq?.value },

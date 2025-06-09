@@ -30,26 +30,28 @@ const Anteproyecto = () => {
     const fetchSolicitudes = async () => {
         setIsLoading(true); // Set loading to true before fetching
         try {
-        const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
-            withCredentials: true,
-        });
-        const result = response.data;
+            const response = await axios.get(`${API_URL}/anteproyectos/get_all`, {
+                withCredentials: true,
+            });
+            const result = response.data;
 
-        console.log(result)
-        const solicitudesFormateadas = result.map(s => ({
-            carne: s.carne,
-            empresa: s.empresa,
-            contextoProyecto: s.contexto,
-            estado: s.estado,
-        }));
+            console.log(result)
+            const solicitudesFormateadas = result.map(s => ({
+                carne: s.carne,
+                empresa: s.empresa,
+                contextoProyecto: s.contexto,
+                estado: s.estado,
+            }));
 
-        setData(solicitudesFormateadas);
-        setFilteredData(solicitudesFormateadas)
+            setData(solicitudesFormateadas);
+            setFilteredData(solicitudesFormateadas)
 
         } catch (error) {
-        console.error("Error al cargar las solicitudes:", error);
-        setData([]); // Clear data on error
-        setFilteredData([]);
+            console.error("Error al cargar las solicitudes:", error);
+            setData([]); // Clear data on error
+            setFilteredData([]);
+            setModalTipo (1);
+            setModalMensaje("Error al cargar los anteproyectos:", error);
         } finally {
             setIsLoading(false); // Set loading to false after fetching or error
         }
@@ -173,9 +175,13 @@ const Anteproyecto = () => {
             },{
                 withCredentials: true
             });
+            setModalTipo (1);
+            setModalMensaje ("Anteproyecto agregado exitosamente.");
         } catch (err) {
             const mensaje = err.response?.data?.message || 'Error al guardar el anteproyecto.';
             console.log(mensaje);
+            setModalTipo (1);
+            setModalMensaje (mensaje);
         }
 
         let newDataArray;

@@ -106,9 +106,12 @@ const Dashboard = () => {
         }
     };
 
+    const [isLoading, setIsLoading] = useState(true); 
+
     useEffect(() => {
         const fetchSolicitudes = async () => {
             try {
+                setIsLoading (true);
                 const userRole = await updateRole();
                 setRole(userRole);
 
@@ -153,6 +156,7 @@ const Dashboard = () => {
                         revisados: result.porcentaje_revisados
                     });
                 }
+                setIsLoading (false);
             } catch (error) {
                 console.error("Error al cargar las solicitudes:", error);
             }
@@ -161,8 +165,12 @@ const Dashboard = () => {
         fetchSolicitudes();
     }, []);
 
-    if (!role) {
-        return <div className="dashboard-loading">Cargando dashboard...</div>;
+    if (isLoading) {
+        return (
+            <div className="dashboard-container">
+                <div className="loading-spinner"></div>
+            </div>
+        );
     }
 
     if (role == 'Asistente' || role == 'Administrador') {
