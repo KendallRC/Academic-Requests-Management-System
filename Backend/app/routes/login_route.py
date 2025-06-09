@@ -40,7 +40,7 @@ def login():
     else:
         return jsonify({'error': 'Invalid credentials'}), 401
 
-
+# Ruta que retorna el usuario actualmente logueado
 @login_bp.route('/me', methods=['GET'])
 def get_current_user():
     email = session.get('user_email')
@@ -55,7 +55,7 @@ def get_current_user():
     else:
         return jsonify({'error': 'No autenticado'}), 401
 
-
+# Ruta para generar la contraseña temporal
 @login_bp.route('generar_contraseña_temporal', methods=['POST'])   
 def generar_contraseña_temporal():
     data = request.get_json()
@@ -68,7 +68,7 @@ def generar_contraseña_temporal():
     else:
         return jsonify({"estado": False, "Mensaje": response}), 401
     
-    
+# Ruta para cambiar contraseña
 @login_bp.route('restablecer_contraseña', methods=['POST'])   
 def restablecer_contraseña():
     data = request.get_json()
@@ -83,7 +83,7 @@ def restablecer_contraseña():
     else:
         return jsonify({"estado": False, "Mensaje": response}), 401
     
-
+# Ruta para obtener el rol del usuario
 @login_bp.route("role", methods=["GET"])
 def user_info():
     token = request.cookies.get("access_token")
@@ -95,7 +95,7 @@ def user_info():
     else:
         return jsonify({"estado": False, "Mensaje": response}), 401
 
-
+# Ruta para logout
 @login_bp.route('logout', methods=['POST'])
 def logout():
     session.clear()

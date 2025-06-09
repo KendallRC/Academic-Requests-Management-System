@@ -36,13 +36,15 @@ def registrar_usuarios_excel():
     except Exception as e:
         return jsonify({"error": f"Error al procesar el archivo: {str(e)}"}), 500
     
-    
+
+# Ruta que retorna todos los anteproyectos
 @anteproyecto_bp.route('/get_all', methods=['GET'])
 @role_required('Profesora', 'Administrador')
 def get_all():
     return jsonify(AnteproyectosService.get_all()), 200
 
 
+# Ruta para agregar los anteproyectos manualmente
 @anteproyecto_bp.route('/agregar_anteproyecto', methods=['POST'])
 @role_required('Profesora', 'Administrador')
 def create_anteproyecto():

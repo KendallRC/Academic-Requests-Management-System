@@ -93,7 +93,7 @@ def eliminar_curso():
     return jsonify({'message': 'Cursos eliminados exitosamente'}), 200
 
 
-
+# Ruta que recibe el codigo de un curso y retorna los posibles a levantar
 @curso_bp.route('/posibles_levantar', methods=['GET'])
 @role_required('Estudiante', 'Asistente', "Administrador")
 def get_posibles_levantar():
@@ -105,7 +105,7 @@ def get_posibles_levantar():
 
     return jsonify(cursos), 200
 
-
+# Ruta que recibe el codigo de un curso y retorna los indispensables
 @curso_bp.route('/indispensables', methods=['GET'])
 @role_required('Estudiante', 'Asistente', "Administrador")
 def get_indispensables():

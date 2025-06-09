@@ -12,7 +12,7 @@ class SolicitudLevantamientoDTO:
             solicitud.curso_levantamiento.curso_levantar_data.nombre)
         self.situacion_especial = solicitud.solicitud_data.situacion_especial
         self.retroalimentacion = solicitud.solicitud_data.retroalimentacion
-        self.periodo = solicitud.solicitud_data.periodo
+        self.periodo = solicitud.solicitud_data.periodo_rel.nombre
         self.anho = solicitud.solicitud_data.anho
 
      

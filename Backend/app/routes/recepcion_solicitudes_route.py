@@ -126,7 +126,7 @@ def asignar_fechas_levantamiento():
     return jsonify({"message": "Evento creado y job programado correctamente."})
 
 
-
+# Ruta que retorna el periodo de recepcion de inclusion
 @recepcion_bp.route('/inclusion/periodo_recepcion', methods=['GET'])
 @role_required('Asistente', 'Estudiante', "Administrador")
 def getPeriodoRecepcionInclusion():
@@ -144,7 +144,7 @@ def getPeriodoRecepcionInclusion():
         return jsonify(False), 404
     
     
-    
+# Ruta que retorna el periodo de recepcion de levantamiento
 @recepcion_bp.route('/levantamiento/periodo_recepcion', methods=['GET'])
 @role_required('Asistente', 'Estudiante', "Administrador")
 def getPeriodoRecepcionLevantamiento():
@@ -162,7 +162,7 @@ def getPeriodoRecepcionLevantamiento():
         return jsonify(False), 404
     
 
-    
+# Ruta que retorna los periodos de recepcion activos
 @recepcion_bp.route('/get_periodos_recepcion_activos', methods=['GET'])
 @role_required('Estudiante', "Administrador")
 def getPeriodosRecepcionActivos():

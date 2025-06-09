@@ -76,7 +76,8 @@ def estudiante_eliminar_solicitudes():
     else:
         return {'valor': False, 'mensaje': response}, 400
 
-
+# Ruta para eliminar solicitudes de levantamiento
+# Recibe una lista con los id de las solicitudes
 @solicitud_bp.route('/levantamiento/eliminar', methods=['DELETE'])
 @role_required('Administrador','Asistente', 'Estudiante')
 def eliminar_solicitud_levantamiento():
@@ -93,6 +94,8 @@ def eliminar_solicitud_levantamiento():
         return {'valor': False, 'mensaje': response}, 400
 
 
+# Ruta para eliminar solicitudes de inclusion
+# Recibe una lista con los id de las solicitudes
 @solicitud_bp.route('/inclusion/eliminar', methods=['DELETE'])
 @role_required('Administrador','Asistente', 'Estudiante')
 def eliminar_solicitud_inclusion():
@@ -111,6 +114,7 @@ def eliminar_solicitud_inclusion():
 # ----------------------------------------- Rutas Estudiante -------------------------------------------
 
 
+# Ruta para modificar una solicitud de inclusion por parte del estudiante
 @solicitud_bp.route('/inclusion/editar', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def editar_solicitud_inclusion():
@@ -133,7 +137,6 @@ def editar_solicitud_inclusion():
         return {'valor': False, 'mensaje': response}, 400
 
 # Ruta para validar que el archivo PDF de informe de matrícula sea válido
-
 @solicitud_bp.route('/inclusion/validar_informe_matricula', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def validar_informe_matricula():
@@ -156,7 +159,6 @@ def validar_informe_matricula():
 
 
 # Ruta para crear una nueva solicitud de inclusión
-
 @solicitud_bp.route('/inclusion/crear', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def crear_solicitud_inclusion():
@@ -179,7 +181,6 @@ def crear_solicitud_inclusion():
 
 
 # Ruta para validar el archivo de registro de notas para solicitudes de levantamiento
-
 @solicitud_bp.route('/levantamiento/validar_registro_notas', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def validar_registro_notas():
@@ -195,7 +196,6 @@ def validar_registro_notas():
 
 
 # Ruta para crear una nueva solicitud de levantamiento de requisitos
-
 @solicitud_bp.route('/levantamiento/crear', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def crear_solicitud_levantamiento():
@@ -215,7 +215,7 @@ def crear_solicitud_levantamiento():
     else:
         return {'valor': False, 'mensaje': response}, 400
 
-
+# Ruta para modificar una solicitud de levantamiento por parte del estudiante
 @solicitud_bp.route('/levantamiento/modificar', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def modificar_solicitud_levantamiento():

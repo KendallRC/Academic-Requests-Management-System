@@ -107,7 +107,7 @@ def update_estudiante():
     else:
         return jsonify({'message': response}), 404
     
-
+# Ruta obtener los datos del usuario logueado
 @usuario_bp.route('/me', methods=['GET'])
 @role_required('Estudiante', "Administrador")
 def get_current_user_profile():

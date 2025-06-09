@@ -1,6 +1,6 @@
 class RecepcionSolicitudesInclusionDTO:
     def __init__(self, recepcion, periodo=None):
-        if periodo:
+        if periodo is not None:
             self.periodo = periodo
         else:
             self.periodo = recepcion.periodo
@@ -22,7 +22,7 @@ class RecepcionSolicitudesInclusionDTO:
         
 class RecepcionSolicitudesLevantamientoDTO:
     def __init__(self, recepcion, periodo=None):
-        if periodo:
+        if periodo is not None:
             self.periodo = periodo
         else:
             self.periodo = recepcion.periodo

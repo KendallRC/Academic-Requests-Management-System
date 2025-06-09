@@ -11,7 +11,7 @@ class SolicitudInclusionDTO:
         self.cupos = solicitud.grupo.cupos
         self.situacion_especial = solicitud.solicitud_data.situacion_especial
         self.retroalimentacion = solicitud.solicitud_data.retroalimentacion
-        self.periodo = solicitud.solicitud_data.periodo
+        self.periodo = solicitud.solicitud_data.periodo_rel.nombre
         self.anho = solicitud.solicitud_data.anho
 
     def to_dict(self):
