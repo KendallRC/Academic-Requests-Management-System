@@ -23,6 +23,7 @@ const Historial = () => {
     const [selectedYear, setSelectedYear] = useState(''); // State for selected year
     const [selectedPeriod, setSelectedPeriod] = useState(''); // State for selected period
     const [isLoading, setIsLoading] = useState(true); 
+    const [isLoadingReporte, setIsLoadingReporte] = useState(false); 
 
     const requestSort = (key) => {
         let direction = 'ascending';
@@ -171,6 +172,7 @@ const Historial = () => {
         let excelDownloaded = false;
 
         try {
+            setIsLoadingReporte (true);
             if (format === 'pdf') {
                 const response = await axios.get(`${API_URL}/reporte/pdf`, {
                     responseType: 'blob', // Important for file downloads
@@ -233,8 +235,11 @@ const Historial = () => {
             setModalTipo(1); // Show error message
             setModalMensaje(successMessage);
             return; // Exit early on error
+
+        } finally {
+            setIsLoadingReporte (false);
         }
-        
+
         setModalTipo(1); // Show success message
         setModalMensaje(successMessage);
     };
@@ -259,6 +264,11 @@ const Historial = () => {
 
     return (
         <div className="historial-container">
+            {isLoadingReporte && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             <div className="historial-header">
                 <h1 className="historial-title">Historial de solicitudes</h1>
                 <div className='historial-buttons'>
