@@ -93,11 +93,17 @@
     border-left: 4px solid #003366; /* Example selected border */
 }
 
-@media (max-width: 768px) {
+
+@media (max-width: 1200px) {
     .inclusion-container {
         flex-direction: column;
     }
+    .inclusion-list-section {
+        height: 40%;
+    }
+}
 
+@media (max-width: 768px) {
     .inclusion-list-section {
         background-color: white;
         padding: 0;
@@ -106,7 +112,7 @@
 
     .inclusion-title {
         font-size: 1.25em;
-        margin: 0 0 10px 0;
+        margin: 0 0 15px 0;
     }
     
 }

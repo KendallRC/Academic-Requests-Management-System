@@ -162,11 +162,16 @@
     width: 100%;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1200px) {
     .levantamiento-container {
         flex-direction: column;
     }
+    .levantamiento-list-section {
+        height: 40%;
+    }
+}
 
+@media (max-width: 768px) {
     .levantamiento-list-section {
         background-color: white;
         padding: 0;
@@ -174,14 +179,14 @@
     }
 
     .search-container {
-        margin-bottom: 10px;
+        margin-bottom: 15px;
         background-color:  #ececec;
         font-size: 0.9em;
     }
 
     .levantamiento-title {
         font-size: 1.25em;
-        margin: 0 0 10px 0;
+        margin: 0 0 15px 0;
     }
 
     
