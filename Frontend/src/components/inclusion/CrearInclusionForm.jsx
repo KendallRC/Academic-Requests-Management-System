@@ -13,6 +13,10 @@ const CrearInclusionForm = () => {
     const solicitudToEdit = location.state?.solicitudToEdit;
     const isEditMode = !!solicitudToEdit;
 
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
     const [cursoIncluir, setCursoIncluir] = useState('');
     const [necesitaLevantar, setNecesitaLevantar] = useState(false);
     const [requisitoALevantar, setRequisitoALevantar] = useState('');
@@ -271,7 +275,8 @@ const CrearInclusionForm = () => {
         } else {
             setHistorialFile(null);
             setFileName('');
-            alert("Por favor, cargue un archivo PDF.");
+            setModalTipo (1);
+            setModalMensaje ("Por favor, cargue un archivo PDF.")
         }
     };
 
@@ -283,17 +288,20 @@ const CrearInclusionForm = () => {
             (!isEditMode && !historialFile) || // PDF is mandatory for new submissions
             (!periodo || !anho || !grupo) // Periodo, año, and grupo are mandatory for new submissions
            ) {
-            alert("Por favor, complete todos los campos obligatorios: Curso, Grupo, Periodo, Año. El PDF del historial es obligatorio al crear una nueva solicitud.");
+            setModalTipo (1);
+            setModalMensaje ("Por favor, complete todos los campos obligatorios: Curso, Grupo, Periodo, Año. El PDF del historial es obligatorio al crear una nueva solicitud.")
             return;
         }
         
-        if (isEditMode && !grupo) { 
-            alert("Por favor, especifique el grupo para modificar la solicitud.");
+        if (isEditMode && !grupo) {
+            setModalTipo (1);
+            setModalMensaje ("Por favor, especifique el grupo para modificar la solicitud.")
             return;
         }
         if (!isEditMode && historialFile) {
             if (currentUserCarnet === null) {
-                alert("No se pudo obtener el carnet del usuario para la validación del informe. Por favor, inicie sesión nuevamente.");
+                setModalTipo (1);
+                setModalMensaje ("No se pudo obtener el carnet del usuario para la validación del informe. Por favor, inicie sesión nuevamente.")
                 return;
             }
 
@@ -304,6 +312,7 @@ const CrearInclusionForm = () => {
             formData.append('anho', anho);       // Send as string
 
             try {
+                setIsLoading (true);
                 console.log("Validando informe de matrícula...");
                 const validationResponse = await axios.post(
                     `${API_URL}/solicitudes/inclusion/validar_informe_matricula`,
@@ -317,15 +326,19 @@ const CrearInclusionForm = () => {
                 );
 
                 if (!validationResponse.data || validationResponse.data.valor === false) { // Check for explicit false too
-                    alert(`Error en la validación del informe de matrícula: ${validationResponse.data.mensaje || 'Respuesta inválida del servidor.'}`);
+                    setModalTipo (1);
+                    setModalMensaje (`Error en la validación del informe de matrícula: ${validationResponse.data.mensaje || 'Respuesta inválida del servidor.'}`)
                     return; // Stop submission if PDF validation fails
                 }
                 console.log("Informe de matrícula validado exitosamente:", validationResponse.data.mensaje);
                 // If validation is successful, proceed to the main submission logic below
             } catch (error) {
                 console.error("Error al validar el informe de matrícula:", error);
-                alert(`Error al conectar con el servicio de validación de informe: ${error.response?.data?.mensaje || error.response?.data?.error || error.message}`);
+                setModalTipo (1);
+                setModalMensaje (`Error al conectar con el servicio de validación de informe: ${error.response?.data?.mensaje || error.response?.data?.error || error.message}`)
                 return; // Stop submission on API error during validation
+            } finally {
+                setIsLoading (false);
             }
         }
         // --- End of PDF Validation ---
@@ -341,6 +354,7 @@ const CrearInclusionForm = () => {
             };
 
             try {
+                setIsLoading (true);
                 const response = await axios.post(`${API_URL}/solicitudes/inclusion/editar`, payload, {
                     withCredentials: true,
                 });
@@ -358,15 +372,20 @@ const CrearInclusionForm = () => {
                     };
                     navigate('/historialEstudiante', { state: { updatedSolicitud } });
                 } else {
-                    alert(`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                    setModalTipo (1);
+                    setModalMensaje (`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
                 }
             } catch (error) {
                 console.error("Error al modificar la solicitud:", error);
-                alert(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
+                setModalTipo (1);
+                setModalMensaje (`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            } finally{
+                setIsLoading (false);
             }
         } else { // Create mode (now proceeds after successful PDF validation)
             if (!currentUserCarnet) {
-                alert("No se pudo obtener el carnet del usuario. Por favor, inicie sesión nuevamente.");
+                setModalTipo (1);
+                setModalMensaje ("No se pudo obtener el carnet del usuario. Por favor, inicie sesión nuevamente.");
                 return;
             }
             const payload = {
@@ -380,6 +399,7 @@ const CrearInclusionForm = () => {
             };
 
             try {
+                setIsLoading (true);
                 const response = await axios.post(`${API_URL}/solicitudes/inclusion/crear`, payload, {
                     withCredentials: true,
                 });
@@ -400,11 +420,15 @@ const CrearInclusionForm = () => {
                     };
                     navigate('/historialEstudiante', { state: { newSolicitud } });
                 } else {
-                    alert(`Error al crear la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                    setModalTipo (1);
+                    setModalMensaje(`Error al crear la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
                 }
             } catch (error) {
                 console.error("Error al crear la solicitud:", error);
-                alert(`Error al crear la solicitud: ${error.response?.data?.mensaje || error.message}`);
+                setModalTipo (1);
+                setModalMensaje (`Error al crear la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            } finally {
+                setIsLoading (false);
             }
         }
     };
@@ -425,6 +449,11 @@ const CrearInclusionForm = () => {
 
     return (
         <div className="crear-inclusion-container">
+            {isLoading && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             <div className="crear-inclusion-header">
                 <Link to={'/historialEstudiante'} className="edit-curso-icon-link">
                     <IoIosArrowBack className="edit-curso-header-icon" />
@@ -568,6 +597,13 @@ const CrearInclusionForm = () => {
                     onClose={handleCloseHelpModal}
                 />
             )}
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                }}
+            />
         </div>
     );
 };

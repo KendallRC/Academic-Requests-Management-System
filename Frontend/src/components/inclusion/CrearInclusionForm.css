@@ -4,6 +4,7 @@
     width: 100%;
     margin-top: 8px;
     box-sizing: border-box; /* Ensure padding is included in width */
+    position: relative;
 }
 
 .crear-inclusion-header { /* Renamed */
