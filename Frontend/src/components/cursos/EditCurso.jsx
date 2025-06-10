@@ -380,14 +380,7 @@ const EditCurso = () => {
                     grupo.numero !== nuevo_grupo.numero || grupo.codigo_curso !== nuevo_grupo.codigo_curso
                 )
             );
-
-            const response = await axios.post(
-                `${API_URL}/grupos/crear_grupo`,
-                nuevo_grupo,
-                {
-                    withCredentials: true
-                }
-            );
+            
             const result = response.data;
             console.log(result);
 

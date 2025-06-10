@@ -279,15 +279,13 @@ class SolicitudesInclusionRepository:
         
         tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Inclusion").id
             
-            # Paso 1: Obtener el último año registrado con tipo 1
+        # Paso 1: Obtener el último año registrado con tipo 1
         ultimo_anho = (
             db.session.query(db.func.max(Solicitudes.anho))
             .filter(Solicitudes.tipo == tipo)
             .scalar()
         )
         
-        print(ultimo_anho)
-
         # Paso 2: Prioridad de nombres de periodos
         prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
 

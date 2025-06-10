@@ -40,38 +40,82 @@ const Programacion = () => {
         { label: 'Semestre II', value: 'Semestre II' },
         { label: 'Verano', value: 'Verano' }
     ];
-    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        setIsLoading (true);
-        axios.get(`${API_URL}/recepcion/get_periodos_recepcion_activos`, {
-            withCredentials: true
-        })
-        .then((res) => {
-            const { periodo_levantamiento, periodo_inclusion } = res.data;
-            const ahora = new Date();
+        if (periodoReq && periodoReq.value) {
+            axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
+                params: { periodo: periodoReq?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                const isActive = res.data.estado; // Assuming 'estado' is correct from your backend for this
+                const initialDateFrom = res.data.fecha_inicial ? new Date(res.data.fecha_inicial) : null;
+                const initialDateUntil = res.data.fecha_final ? new Date(res.data.fecha_final) : null;
 
-            if (periodo_levantamiento && new Date(periodo_levantamiento.fecha_final) >= ahora) {
-                const periodoEncontrado = options.find(opt => opt.value === periodo_levantamiento.periodo);
-                setMarcadoReq(true);
-                setMarcadoReqInicial(true);
-                setPerdiodoReq(periodoEncontrado);
-            }
+                setMarcadoReq(isActive);
+                setMarcadoReqInicial(isActive);
+                setDateFromReq(initialDateFrom);
+                setDateFromReqInicial(initialDateFrom);
+                setDateUntilReq(initialDateUntil);
+                setDateUntilReqInicial(initialDateUntil);
+            })
+            .catch((err) => {
+                setMarcadoReq(false);
+                setMarcadoReqInicial(false);
+                setDateFromReq(null);
+                setDateFromReqInicial(null);
+                setDateUntilReq(null);
+                setDateUntilReqInicial(null);
+                console.error('Error al obtener datos de levantamiento:', err);
+            });
+        } else {
+            // Reset if period is deselected
+            setMarcadoReq(false);
+            setMarcadoReqInicial(false);
+            setDateFromReq(null);
+            setDateFromReqInicial(null);
+            setDateUntilReq(null);
+            setDateUntilReqInicial(null);
+        }
+    }, [periodoReq, API_URL]);
 
-            if (periodo_inclusion && new Date(periodo_inclusion.fecha_final) >= ahora) {
-                const periodoEncontrado = options.find(opt => opt.value === periodo_inclusion.periodo);
-                setMarcadoInc(true);
-                setMarcadoIncInicial(true);
-                setPerdiodoInc(periodoEncontrado);
-            }
-            setIsLoading (false);
-        })
-        .catch((err) => {
-            console.error('Error al obtener periodos activos:', err);
-        });
-    }, []);
+    useEffect(() => {
+        if (periodoInc && periodoInc.value) {
+            axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
+                params: { periodo: periodoInc?.value },
+                withCredentials: true,
+            })
+            .then((res) => {
+                const isActive = res.data.estado; // Assuming 'estado' is correct
+                const initialDateFrom = res.data.fecha_inicial ? new Date(res.data.fecha_inicial) : null;
+                const initialDateUntil = res.data.fecha_final ? new Date(res.data.fecha_final) : null;
 
-    
+                setMarcadoInc(isActive);
+                setMarcadoIncInicial(isActive);
+                setDateFromInc(initialDateFrom);
+                setDateFromIncInicial(initialDateFrom);
+                setDateUntilInc(initialDateUntil);
+                setDateUntilIncInicial(initialDateUntil);
+            })
+            .catch((err) => {
+                setMarcadoInc(false);
+                setMarcadoIncInicial(false);
+                setDateFromInc(null);
+                setDateFromIncInicial(null);
+                setDateUntilInc(null);
+                setDateUntilIncInicial(null);
+                console.error('Error al obtener datos de inclusión:', err);
+            });
+        } else {
+            // Reset if period is deselected
+            setMarcadoInc(false);
+            setMarcadoIncInicial(false);
+            setDateFromInc(null);
+            setDateFromIncInicial(null);
+            setDateUntilInc(null);
+            setDateUntilIncInicial(null);
+        }
+    }, [periodoInc, API_URL]);
 
     const convertirFechaACR = (date) => {
         // Opciones para obtener la fecha en zona horaria Costa Rica
@@ -113,7 +157,6 @@ const Programacion = () => {
                 const fechasReqValidasParaGuardar = dateFromReq && dateUntilReq;
 
                 if (periodoReqModificado) {
-                    setIsLoading (true);
                     await axios.put(`${API_URL}/recepcion/levantamiento/cambiar_estado`, 
                         { periodo: periodoReq.value },
                         { withCredentials: true }
@@ -121,7 +164,6 @@ const Programacion = () => {
                     setMarcadoReqInicial(marcadoReq); // Update initial state
                     anyChangeSaved = true;
                     console.log("Estado de levantamiento cambiado con éxito.");
-                    setIsLoading (false);
                 }
                 
                 // Save dates if they changed AND are valid (not null)
@@ -129,7 +171,6 @@ const Programacion = () => {
                 // If you want both to save if both changed, these should be two separate 'if' blocks.
                 // For now, sticking to the existing if/else if structure but fixing the state updates.
                 else if (fechasReqCambiadas && fechasReqValidasParaGuardar) {
-                    setIsLoading (true);
                     await axios.post(`${API_URL}/recepcion/levantamiento/asignar_fechas`, 
                         {
                             periodo: periodoReq.value,
@@ -143,7 +184,6 @@ const Programacion = () => {
                     setDateUntilReqInicial(dateUntilReq);
                     anyChangeSaved = true;
                     console.log("Fechas de levantamiento asignadas con éxito.");
-                    setIsLoading (false);
                 }
             }
 
@@ -154,7 +194,6 @@ const Programacion = () => {
                 const fechasIncValidasParaGuardar = dateFromInc && dateUntilInc;
 
                 if (periodoIncModificado) {
-                    setIsLoading (true);
                     await axios.put(`${API_URL}/recepcion/inclusion/cambiar_estado`, 
                         { periodo: periodoInc.value },
                         { withCredentials: true }
@@ -162,11 +201,9 @@ const Programacion = () => {
                     setMarcadoIncInicial(marcadoInc); // Update initial state
                     anyChangeSaved = true;
                     console.log("Estado de inclusión cambiado con éxito.");
-                    setIsLoading (false);
                 }
                 
                 else if (fechasIncCambiadas && fechasIncValidasParaGuardar) {
-                    setIsLoading (true);
                     await axios.post(`${API_URL}/recepcion/inclusion/asignar_fechas`, 
                         {
                             periodo: periodoInc.value,
@@ -180,7 +217,6 @@ const Programacion = () => {
                     setDateUntilIncInicial(dateUntilInc);
                     anyChangeSaved = true;
                     console.log("Fechas de inclusión asignadas con éxito.");
-                    setIsLoading (false);
                 }
             }
           
@@ -199,14 +235,6 @@ const Programacion = () => {
             setModalMensaje(`Error al guardar los cambios: ${err.response?.data?.msg || err.message}`);
         }
     };
-
-    if (isLoading) {
-        return (
-            <div className="dashboard-container">
-                <div className="loading-spinner"></div>
-            </div>
-        );
-    }
 
     return (
         <div className="progra-container">

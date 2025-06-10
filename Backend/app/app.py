@@ -16,7 +16,9 @@ def create_app():
         SESSION_COOKIE_SAMESITE="None",
         SESSION_COOKIE_SECURE=True
     )
-
+    
+    # Configura zona horaria para APScheduler
+    app.config['SCHEDULER_TIMEZONE'] = 'UTC'
 
     # 🔹 Configuración del JWT
     app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=60)  # Ejemplo: 30 minutos

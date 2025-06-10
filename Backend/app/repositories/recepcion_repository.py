@@ -44,6 +44,9 @@ class RecepcionSolicitudesInclusionRepository:
         anho = lastest_one.anho
         
         recepcion = RecepcionSolicitudesInclusion.query.filter_by(anho=anho, periodo=periodo).first()
+        
+        if recepcion.estado == False:
+            return False
         recepcion.estado = False
         try:
             db.session.commit()
@@ -143,6 +146,8 @@ class RecepcionSolicitudesLevantamientoRepository():
         anho = lastest_one.anho
         
         recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
+        if recepcion.estado == False:
+            return False
         recepcion.estado = False
         try:
             db.session.commit()

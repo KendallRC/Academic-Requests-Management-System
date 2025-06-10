@@ -48,6 +48,9 @@ class RecepcionSolicitudesInclusionService:
         with app.app_context():
             result = (RecepcionSolicitudesInclusionRepository.
                       desactivate_last_recepcion())
+            
+            if result is False:
+                return None
                                                         
             SolicitudesService.aprobar_rechazar_solicitudes_inclusion()
             
@@ -110,9 +113,6 @@ class RecepcionSolicitudesInclusionService:
             return None
         
         
-        
-        
-
 class RecepcionSolicitudesLevantamientoService:
     
     def create_new(fecha_inicial, fecha_final, estado, periodo):
@@ -159,6 +159,9 @@ class RecepcionSolicitudesLevantamientoService:
         with app.app_context():
             result = (RecepcionSolicitudesLevantamientoRepository.
                       desactivate_last_recepcion())
+            
+            if result is False:
+                return None
  
             SolicitudesService.aprobar_rechazar_solicitudes_levantamiento()
             return result

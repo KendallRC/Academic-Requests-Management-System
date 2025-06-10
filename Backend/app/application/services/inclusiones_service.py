@@ -154,34 +154,51 @@ class InclusionesService():
         if(cantidad_cupos > 0):
             return True, "El grupo tiene cupos disponibles"
         return False, "El grupo no tiene cupos disponibles"
+    
+    """Convierte una hora 'HH:MM:SS' a minutos desde medianoche."""
+    def _hora_a_minutos(hora_str):
+      
+        hora_corta = hora_str[:5]  # toma solo los primeros 5 caracteres "HH:MM"
+        horas, minutos = map(int, hora_corta.split(":"))
+       
+        return horas * 60 + minutos
 
     @staticmethod
     def _validate_choque_horario(codigo_curso, numero_grupo, estudiante, periodo, anho):
        
         try:
-        
             horario_estudiante = InformeMatriculaEstudianteRepository.get_informe(estudiante, 
                                                                                 periodo, anho).horarios
-
             horario_grupo = GruposRepository.get_horarios_grupo(codigo_curso, numero_grupo)
             
             for horario_e in horario_estudiante:
                 
                 horario_e = HorarioDTO(horario_e).to_dict()
                 
+                entrada_e = InclusionesService._hora_a_minutos(horario_e["hora_entrada"])
+                
+                salida_e = InclusionesService._hora_a_minutos(horario_e["hora_salida"])
+            
+                dia_e = horario_e["dia"]
+                
                 for horario_g in horario_grupo:
-                    
+                  
                     horario_g = HorarioDTO(horario_g).to_dict()
-                    
-                    if(horario_e["dia"] == horario_g["dia"]
-                    and horario_e["hora_entrada"] == horario_g["hora_entrada"]
-                    and horario_e["hora_salida"] == horario_g["hora_salida"]):
-                        return False
+                  
+                    if horario_g["dia"] != dia_e:
+                        continue  # Solo se comparan horarios del mismo día
+
+                    entrada_g = InclusionesService._hora_a_minutos(horario_g["hora_entrada"])
+                    salida_g = InclusionesService._hora_a_minutos(horario_g["hora_salida"])
+                   
+                    # Verifica si hay solapamiento
+                    if entrada_e < salida_g and salida_e > entrada_g:
+                        return False  # Hay un choque
             
             return True
         
         except:
-            return False
+            return True
 
     @staticmethod
     def validate_informe_matricula(file, carne, periodo, anho):

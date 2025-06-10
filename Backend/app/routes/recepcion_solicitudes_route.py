@@ -77,10 +77,10 @@ def asignar_fechas_inclusion():
     fecha_inicial_str = data.get('fecha_inicial')  # ej: '23/05/2025 14:30'
     fecha_final_str = data.get('fecha_final')      # ej: '23/05/2025 15:00'
     periodo = data.get('periodo')      # ej: '23/05/2025 15:00'
-    
+   
     fecha_inicial = datetime.fromisoformat(fecha_inicial_str.replace('Z', '+00:00'))
     fecha_final = datetime.fromisoformat(fecha_final_str.replace("Z", "+00:00"))
-   
+    
     app = current_app._get_current_object()
     
     result, response = RecepcionSolicitudesInclusionService.create_new(fecha_inicial, 
@@ -123,6 +123,41 @@ def asignar_fechas_levantamiento():
     return jsonify({"message": "Evento creado y job programado correctamente."})
 
 
+# Ruta que retorna el periodo de recepcion de inclusion
+@recepcion_bp.route('/inclusion/periodo_recepcion', methods=['GET'])
+@role_required('Asistente', 'Estudiante', "Administrador")
+def getPeriodoRecepcionInclusion():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+   
+    result = RecepcionSolicitudesInclusionService.get_periodo_recepcion(periodo)
+    
+    if result:
+        return jsonify(result), 200
+    
+    else:
+        return jsonify(False), 404
+    
+    
+# Ruta que retorna el periodo de recepcion de levantamiento
+@recepcion_bp.route('/levantamiento/periodo_recepcion', methods=['GET'])
+@role_required('Asistente', 'Estudiante', "Administrador")
+def getPeriodoRecepcionLevantamiento():
+    
+    periodo = request.args.get('periodo') 
+    if not periodo:
+        return {"msg": "Periodo no proporcionado"}, 400
+   
+    result = RecepcionSolicitudesLevantamientoService.get_periodo_recepcion(periodo)
+    
+    if result:
+        return jsonify(result), 200
+    
+    else:
+        return jsonify(False), 404
+        
 # Ruta que retorna los periodos de recepcion activos
 @recepcion_bp.route('/get_periodos_recepcion_activos', methods=['GET'])
 @role_required('Estudiante', "Administrador")
