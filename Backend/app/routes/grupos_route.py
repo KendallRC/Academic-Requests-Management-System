@@ -6,19 +6,6 @@ from application.dtos.grupo_dto import GrupoDTO
 
 grupo_bp = Blueprint('grupos', __name__, url_prefix='/grupos')
 
-# Ruta para crear un grupo
-@grupo_bp.route('/crear_grupo', methods=['POST'])
-@role_required('Asistente', "Administrador")
-def crear_grupo():
-    data = request.get_json()
-    codigo_curso, numero, cupos, horarios = data.get('codigo_curso'), data.get('numero'), data.get('cupos'), data.get('horarios')
-
-    nuevo_grupo = CursosService.crear_grupo(codigo_curso, numero, cupos, horarios)
-
-    if nuevo_grupo is not None:
-        return jsonify(GrupoDTO.to_dict(nuevo_grupo)), 201
-    return jsonify({'error': 'Error al crear el grupo. Puede que ya exista o haya datos inválidos.'}), 400
-
 # Ruta para obtener todos los grupos
 @grupo_bp.route('/', methods=['GET'])
 @role_required('Asistente', 'Estudiante', "Administrador")
@@ -37,6 +24,20 @@ def obtener_grupos_por_codigo_curso():
     if grupos:
         grupos = [GrupoDTO(grupo).to_dict() for grupo in grupos]
         return jsonify(grupos), 200
+       
+    return jsonify({'error': 'No hay grupos con el código de curso especificado'}), 400
+
+
+# Ruta para obtener todos los grupos
+@grupo_bp.route('/get_grupo', methods=['GET'])
+@role_required('Estudiante', 'Asistente', "Administrador")
+def get_grupo():
+    codigo_curso = request.args.get('codigo_curso')
+    numero_grupo = request.args.get('numero_grupo')
+    grupo = GruposRepository.get_grupo(codigo_curso, numero_grupo)
+
+    if grupo:
+        return jsonify(GrupoDTO(grupo).to_dict()), 200
        
     return jsonify({'error': 'No hay grupos con el código de curso especificado'}), 400
 

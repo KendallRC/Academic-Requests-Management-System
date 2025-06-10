@@ -50,7 +50,8 @@ class GruposRepository:
 
     @staticmethod
     def get_grupo(codigo_curso, numero):
-        return Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero).first()
+        grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero).first()
+        return grupo  # Aquí el DTO se encarga de construir el dict, incluyendo grupo.horarios
     
     @staticmethod
     def get_horarios_grupo(codigo_curso, numero_grupo):

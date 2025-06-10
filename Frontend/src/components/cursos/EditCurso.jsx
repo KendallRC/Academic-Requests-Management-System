@@ -390,13 +390,13 @@ const EditCurso = () => {
         }
     };
 
-    if (isLoading) {
+    /*if (isLoading) {
         return (
             <div className="dashboard-container">
                 <div className="loading-spinner"></div>
             </div>
         );
-    }
+    }*/
 
     return (
         <div className="edit-curso-container">
