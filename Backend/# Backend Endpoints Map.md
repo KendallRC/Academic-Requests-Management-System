@@ -223,14 +223,6 @@ This document outlines the API endpoints for the backend, detailing their purpos
     - **Returns (200 OK):**
         - Body (JSON): `[{"id": int, "codigo_curso": "string", "numero": int, "cupos": int, "horarios": [...]}]`
 
-- `POST /grupos/modificar_grupo` - Modify group (Asistente)
-    - **Asks:**
-        - Headers: `Authorization: Bearer <jwt_token>`
-        - Body (JSON): `{"id": int (group_id), "codigo_curso": "string" (optional), "numero": int (optional), "cupos": int (optional), "horarios": [{"id": int (horario_id, optional), "dia": "string", ...}] (optional)}`
-    - **Returns (200 OK):**
-        - Body (JSON): `{"mensaje": "Grupo modificado", "grupo": {"id": int, ...}}`
-    - **Returns (400 Bad Request / 404 Not Found):**
-        - Body (JSON): `{"error": "mensaje descriptivo"}`
 
 - `DELETE /grupos/<codigo_curso>/<int:numero_grupo>` - Delete group (Asistente)
     - **Asks:**

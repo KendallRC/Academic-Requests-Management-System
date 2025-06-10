@@ -380,9 +380,6 @@ const EditCurso = () => {
                     grupo.numero !== nuevo_grupo.numero || grupo.codigo_curso !== nuevo_grupo.codigo_curso
                 )
             );
-            
-            const result = response.data;
-            console.log(result);
 
             setModalTipo(1);
             setModalMensaje('Grupo guardado exitosamente.');

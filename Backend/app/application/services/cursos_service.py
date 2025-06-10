@@ -58,16 +58,32 @@ class CursosService:
             CursosService.crear_grupo(grupo)
             
         return True
+    
+    
+    @staticmethod
+    def update_grupo(codigo_curso, numero_grupo, cupos, horarios):
+        
+        GruposRepository.update_cupos(codigo_curso, numero_grupo, cupos)
+        
+        HorarioGrupoRepository.delete(codigo_curso, numero_grupo)
+        
+        for horario in horarios:
             
+            horario = (HorarioRepository.create(horario["dia"], horario["horaEntrada"], 
+                                                horario["horaSalida"])
+                   )
+            HorarioGrupoRepository.create(horario.id, codigo_curso, numero_grupo)
             
+        return True
+    
     @staticmethod
     def crear_grupo(grupo):
         
         grupo_creado = GruposRepository.crear_grupo(grupo["codigo_curso"], grupo["numero"], grupo["cupos"])
         
         if grupo is None:
-            return None
-        
+            HorarioGrupoRepository.delete(grupo["codigo_curso"], grupo["numero"])
+    
         for horario in grupo["horarios"]:
             horario = (HorarioRepository.create(horario["dia"], horario["horaEntrada"], 
                                                 horario["horaSalida"])

@@ -87,23 +87,6 @@ class GruposRepository:
                 return False
         return False
     
-    @staticmethod
-    def update_grupo(codigo_curso, numero_grupo, cupos_nuevos, horarios_nuevos):
-        grupo = Grupo.query.filter_by(codigo_curso=codigo_curso, numero=numero_grupo).first()
-        if grupo:
-            grupo.cupos = cupos_nuevos
-            grupo.horarios.clear() # Limpiar horarios actuales
-            
-            for id_horario in horarios_nuevos:
-                horario = Horario.query.get(id_horario)  # Buscar el horario por su ID
-                if horario:
-                    grupo.horarios.append(horario)  # Asociar el horario al grupo
-
-            try:
-                db.session.commit()
-                return grupo
-            except Exception:
-                db.session.rollback()
-        return None
+   
 
 

@@ -34,6 +34,14 @@ class HorarioGrupoRepository:
     
     @staticmethod
     def create(id_horario, codigo_curso, numero_grupo):
+        
+        existente = HorariosGrupo.query.filter_by(id_horario=id_horario, 
+                                                  codigo_curso=codigo_curso, 
+                                                  numero_grupo=numero_grupo).first()
+        
+        if existente:
+            return existente
+        
         nuevo = HorariosGrupo(codigo_curso=codigo_curso, numero_grupo=numero_grupo, 
                               id_horario=id_horario)
         

@@ -42,14 +42,18 @@ def get_grupo():
     return jsonify({'error': 'No hay grupos con el código de curso especificado'}), 400
 
 # Ruta para actualizar un grupo por código de curso y número
-@grupo_bp.route('/modificar_grupo', methods=['POST'])
+@grupo_bp.route('/update_grupo', methods=['PUT'])
 @role_required('Asistente', "Administrador")
-def modificar_grupo():
+def update_grupo():
     datos = request.get_json()
-    codigo, numero, cupos, horarios = datos.get('codigo_curso'), datos.get('numero'), datos.get('cupos'), datos.get('horarios')
-    grupo_actualizado = GruposRepository.update_grupo(codigo, numero, cupos, horarios)
+    codigo = datos.get('codigo_curso')
+    numero = datos.get('numero')
+    cupos = datos.get('cupos')
+    horarios = datos.get('horarios')
+    
+    grupo_actualizado = CursosService.update_grupo(codigo, numero, cupos, horarios)
     if grupo_actualizado:
-        return jsonify(GrupoDTO.to_dict(grupo_actualizado)), 200
+        return jsonify("Se actualizó correctamente"), 200
     return jsonify({'error': 'Grupo no encontrado o datos inválidos'}), 400
 
 
