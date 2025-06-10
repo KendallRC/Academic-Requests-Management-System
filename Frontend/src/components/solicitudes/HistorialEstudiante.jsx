@@ -78,72 +78,7 @@ const HistorialEstudiante = () => {
         fetchSolicitudes();
         }, [API_URL]); // Added API_URL to dependency array
 
-    useEffect(() => {
-        const fetchActivePeriodos = async () => {
-            setIsLoadingPeriodos(true);
-            const currentPeriodName = getCurrentPeriodName();
-            let levantamientoData = { activo: false }; // Default to inactive
-            let inclusionData = { activo: false }; // Default to inactive
-
-            try {
-                const levantamientoResponse = await axios.get(`${API_URL}/recepcion/levantamiento/periodo_recepcion`, {
-                    params: { periodo: currentPeriodName },
-                    withCredentials: true,
-                });
-                console.log("Levantamiento response:", levantamientoResponse.data);
-                if (levantamientoResponse.data && levantamientoResponse.data.activo === true) {
-                    const d = levantamientoResponse.data;
-                    levantamientoData = {
-                        id: d.id,
-                        anho: d.anho_periodo,
-                        periodo: d.nombre_periodo,
-                        inicio: d.fecha_inicio_recepcion,
-                        fin: d.fecha_fin_recepcion,
-                        activo: true,
-                    };
-                }
-                // If backend returns data but activo is false, it remains { activo: false }
-                // If backend returns 200 with `false` as data (not typical for this setup, but defensive)
-                else if (levantamientoResponse.data === false) {
-                     levantamientoData = { activo: false };
-                }
-
-            } catch (error) {
-                console.error("Error fetching levantamiento period, or period not active/found:", error.response?.data?.msg || error.message);
-                // Keep levantamientoData as { activo: false } (already default)
-            }
-
-            try {
-                const inclusionResponse = await axios.get(`${API_URL}/recepcion/inclusion/periodo_recepcion`, {
-                    params: { periodo: currentPeriodName },
-                    withCredentials: true,
-                });
-                if (inclusionResponse.data && inclusionResponse.data.activo === true) {
-                    const d = inclusionResponse.data;
-                    inclusionData = {
-                        id: d.id,
-                        anho: d.anho_periodo,
-                        periodo: d.nombre_periodo,
-                        inicio: d.fecha_inicio_recepcion,
-                        fin: d.fecha_fin_recepcion,
-                        activo: true,
-                    };
-                }
-                else if (inclusionResponse.data === false) {
-                    inclusionData = { activo: false };
-                }
-            } catch (error) {
-                console.error("Error fetching inclusion period, or period not active/found:", error.response?.data?.msg || error.message);
-                // Keep inclusionData as { activo: false } (already default)
-            }
-
-            setFetchedPeriodos({ levantamiento: levantamientoData, inclusion: inclusionData });
-            setIsLoadingPeriodos(false);
-        };
-
-        fetchActivePeriodos();
-    }, [API_URL]);
-
+    
     const headers = [
         { name:'Tipo', key: 'tipo' },
         { name: 'Curso', key: 'curso'},

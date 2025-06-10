@@ -101,7 +101,6 @@ class RecepcionSolicitudesInclusionService:
     @staticmethod
     def get_periodo_recepcion_activo():
         periodo_recepcion = RecepcionSolicitudesInclusionRepository.get_last_one()
-        print(periodo_recepcion.periodo)
         if periodo_recepcion.estado:
             periodo = periodo_recepcion.periodo
             periodo = PeriodoRepository.get_periodo_filter_by_id(
@@ -190,7 +189,7 @@ class RecepcionSolicitudesLevantamientoService:
     def get_periodo_recepcion(periodo):
         
         periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo)
-        
+       
         if not periodo:
             return None
         

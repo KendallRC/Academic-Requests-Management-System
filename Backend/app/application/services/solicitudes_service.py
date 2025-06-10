@@ -46,8 +46,10 @@ class SolicitudesService:
         solicitudes_dto = []
         for solicitud in solicitudes:
             if solicitud.levantamiento is True:
+               
                 curso_levantar = (solicitud.solicitud_data.levantamientos[0].curso_levantar +
                   " " + solicitud.solicitud_data.levantamientos[0].curso_levantamiento.curso_levantar_data.nombre)
+               
                 solicitudes_dto.append(SolicitudInclusionDTO(solicitud, curso_levantar).to_dict())
             else:
                 solicitudes_dto.append(SolicitudInclusionDTO(solicitud, None).to_dict())

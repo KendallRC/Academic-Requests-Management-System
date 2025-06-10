@@ -187,19 +187,17 @@ class InclusionesService():
     def validate_informe_matricula(file, carne, periodo, anho):
         
         try:
-        
             informe_matricula = get_horario(file) 
-        
             carne_informe = informe_matricula["carne"]
             periodo_informe = informe_matricula["periodo"]
             anho_informe = informe_matricula["anho"]
             
-            periodo_verano = PeriodoRepository.get_periodo_filter_by_nombre("Verano").id
-            periodo_semestre_1 = PeriodoRepository.get_periodo_filter_by_nombre("Semestre I").id
+            if periodo == "Verano" and periodo_informe == "1":
+                periodo_informe = "Verano"
             
-            
-            if periodo == periodo_verano and periodo_informe == periodo_semestre_1:
-                periodo_informe = periodo_verano
+            else:
+                periodo_informe = PeriodoRepository.get_periodo_filter_by_id(periodo_informe).nombre
+                
             
             if (carne_informe != carne 
                 or periodo_informe != periodo 
@@ -212,6 +210,7 @@ class InclusionesService():
                                "Periodo | Año Informe: " + periodo_informe + " | " + str(anho_informe) 
                                )                        
                              
+            periodo = PeriodoRepository.get_periodo_filter_by_id(periodo).id
             return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
         except:
             return False, "Error al validar el archivo"
@@ -253,7 +252,7 @@ class InclusionesService():
         
         recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last_one()
         
-        if recepcion_solicitudes is None:
+        if recepcion_solicitudes is None or recepcion_solicitudes.estado == False:
             return False, "No se encontraron periodos de recepción"
         
         periodo = recepcion_solicitudes.periodo

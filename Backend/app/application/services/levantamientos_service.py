@@ -6,7 +6,7 @@ from repositories.solicitudes_repository import (SolicitudesLevantamientoReposit
 from repositories.estudiante_repository import RegistroCursosRepository
 from repositories.curso_repository import CursoRepository
 from repositories.anteproyectos_repository import AnteproyectosRepository
-from repositories.recepcion_repository import RecepcionSolicitudesLevantamientoRepository
+from repositories.recepcion_repository import RecepcionSolicitudesLevantamientoRepository, PeriodoRepository
 from application.services.notificaciones_service import NotificacionesService
 import re
 class LevantamientosService:
@@ -209,7 +209,7 @@ class LevantamientosService:
         
             recepcion_solicitudes = RecepcionSolicitudesLevantamientoRepository.get_last_one()
             
-            if recepcion_solicitudes is None:
+            if recepcion_solicitudes is None or recepcion_solicitudes.estado == False:
                 return False, "No se encontraron periodos de recepción"
             
             periodo = recepcion_solicitudes.periodo
