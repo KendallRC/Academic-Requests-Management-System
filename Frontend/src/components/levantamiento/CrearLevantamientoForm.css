@@ -15,8 +15,8 @@
 .crear-levantamiento-header h1 {
     font-size: 1.8rem;
     margin: 0;
-    margin-left: 15px;
     font-weight: 600;
+    text-align: left;
 }
 
 .back-button {
