@@ -381,6 +381,16 @@ const EditCurso = () => {
                 )
             );
 
+            const response = await axios.post(
+                `${API_URL}/grupos/crear_grupo`,
+                nuevo_grupo,
+                {
+                    withCredentials: true
+                }
+            );
+            const result = response.data;
+            console.log(result);
+
             setModalTipo(1);
             setModalMensaje('Grupo guardado exitosamente.');
 
