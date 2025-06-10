@@ -16,7 +16,6 @@
 .crear-inclusion-header h1 { /* Renamed */
     font-size: 1.8rem;
     margin: 0;
-    margin-left: 15px;
     font-weight: 600;
 }
 
@@ -232,7 +231,40 @@
     }
 
     .crear-inclusion-header h1 {
-        font-size: 1.5rem; 
+        font-size: 1.25rem;
         text-align: left;
+        margin-top: 2px;
     }
+
+    .form-group label {
+        font-size: 0.75rem;
+    }
+
+    .form-group select,
+    .form-group input[type="text"], /* For potential future text inputs */
+    .form-group textarea { /* Added textarea styling */
+        font-size: 0.75rem;
+    }
+
+    .ayuda-text {
+        font-size: 0.7rem;
+    }
+
+    .upload-icon {
+        font-size: 1.5rem;
+    }
+
+    .file-upload-input span {
+        font-size: 0.75rem;
+    }
+
+    .file-upload-caption {
+        font-size: 0.75rem;
+    }
+
+    .submit-button,
+    .cancel-button {
+        font-size: 0.75rem;
+    }
+
 }
