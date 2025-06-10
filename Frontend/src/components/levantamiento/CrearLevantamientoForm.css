@@ -3,6 +3,7 @@
     background-color: #fff;
     width: 100%;
     margin-top: 8px;
+    position: relative;
 }
 
 .crear-levantamiento-header {

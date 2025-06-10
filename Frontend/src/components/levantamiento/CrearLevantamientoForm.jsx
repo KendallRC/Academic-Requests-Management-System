@@ -18,7 +18,11 @@ const CrearLevantamientoForm = () => {
     const [requisitoLevantar, setRequisitoLevantar] = useState('');
     const [historialFile, setHistorialFile] = useState(null);
     const [fileName, setFileName] = useState('');
-    
+
+    const [modalMensaje, setModalMensaje] = useState('');
+    const [modalTipo, setModalTipo] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
     // Add state for anho and periodo
     const [anho, setAnho] = useState(new Date().getFullYear().toString());
     const [periodo, setPeriodo] = useState(''); 
@@ -172,7 +176,8 @@ const CrearLevantamientoForm = () => {
         } else {
             setHistorialFile(null);
             setFileName('');
-            alert("Por favor, cargue un archivo PDF.");
+            setModalTipo(1);
+            setModalMensaje ("Por favor, cargue un archivo PDF.")
         }
     };
 
@@ -190,17 +195,20 @@ const CrearLevantamientoForm = () => {
         event.preventDefault();
 
         if (isLoadingUser) {
-            alert("Cargando datos del usuario, por favor espere.");
+            setModalTipo(1);
+            setModalMensaje ("Cargando datos del usuario, por favor espere.")
             return;
         }
         if (errorUser || !currentUserCarnet) {
-            alert(errorUser || "No se pudo obtener el carnet del usuario. Por favor, intente recargar la página o inicie sesión nuevamente.");
+            setModalTipo(1);
+            setModalMensaje (errorUser || "No se pudo obtener el carnet del usuario. Por favor, intente recargar la página o inicie sesión nuevamente.")
             return;
         }
         console.log(cursoMatricular, requisitoLevantar, historialFile, anho, periodo);
         console.log( periodo);
         if (!cursoMatricular || !requisitoLevantar || (!isEditMode && !historialFile) || (!isEditMode && (!anho || !periodo))) {
-            alert("Por favor, complete todos los campos obligatorios: Curso a matricular, Requisito a levantar, Año y Período. El PDF es obligatorio al crear.");
+            setModalTipo(1);
+            setModalMensaje ("Por favor, complete todos los campos obligatorios: Curso a matricular, Requisito a levantar, Año y Período. El PDF es obligatorio al crear.")
             return;
         }
 
@@ -210,6 +218,7 @@ const CrearLevantamientoForm = () => {
             formData.append('carne', currentUserCarnet);
 
             try {
+                setIsLoading (true);
                 console.log("Validando registro de notas...");
                 const validationResponse = await axios.post(
                     `${API_URL}/solicitudes/levantamiento/validar_registro_notas`,
@@ -218,14 +227,18 @@ const CrearLevantamientoForm = () => {
                 );
 
                 if (!validationResponse.data || validationResponse.data.valor === false) {
-                    alert(`Error en la validación del registro de notas: ${validationResponse.data.mensaje || 'Respuesta inválida.'}`);
+                    setModalTipo(1);
+                    setModalMensaje (`Error en la validación del registro de notas: ${validationResponse.data.mensaje || 'Respuesta inválida.'}`)
                     return; 
                 }
                 console.log("Registro de notas validado:", validationResponse.data.mensaje);
             } catch (error) {
                 console.error("Error al validar el registro de notas:", error);
-                alert(`Error al validar registro de notas: ${error.response?.data?.mensaje || error.message}`);
+                setModalTipo(1);
+                setModalMensaje (`Error al validar registro de notas: ${error.response?.data?.mensaje || error.message}`)
                 return;
+            } finally {
+                setIsLoading (false);
             }
         }
 
@@ -238,6 +251,7 @@ const CrearLevantamientoForm = () => {
             };
             console.log("Modificando solicitud con payload:", payload);
             try {
+                setIsLoading (true);
                 const response = await axios.post(`${API_URL}/solicitudes/levantamiento/modificar`, payload, { withCredentials: true });
                 if (response.data && response.data.valor) {
                     const updatedSolicitud = {
@@ -251,11 +265,15 @@ const CrearLevantamientoForm = () => {
                     console.log("Solicitud modificada exitosamente:", updatedSolicitud);
                     navigate('/historialEstudiante', { state: { updatedSolicitud } });
                 } else {
-                    alert(`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                    setModalTipo(1);
+                    setModalMensaje (`Error al modificar la solicitud: ${response.data.mensaje || 'Error desconocido'}`)
                 }
             } catch (error) {
                 console.error("Error al modificar la solicitud (Levantamiento):", error);
-                alert(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
+                setModalTipo(1);
+                setModalMensaje(`Error al modificar la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            } finally {
+                setIsLoading (false);
             }
 
         } else { // Create mode
@@ -269,6 +287,7 @@ const CrearLevantamientoForm = () => {
             };
 
             try {
+                setIsLoading (true);
                 console.log("Creando nueva solicitud con payload:", payload);
                 const response = await axios.post(`${API_URL}/solicitudes/levantamiento/crear`, payload, {
                     withCredentials: true,
@@ -288,11 +307,15 @@ const CrearLevantamientoForm = () => {
                     };
                     navigate('/historialEstudiante', { state: { newSolicitud } });
                 } else {
-                    alert(`Error al crear la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
+                    setModalTipo(1);
+                    setModalMensaje(`Error al crear la solicitud: ${response.data.mensaje || 'Error desconocido'}`);
                 }
             } catch (error) {
                 console.error("Error al crear la solicitud (Levantamiento):", error);
-                alert(`Error al crear la solicitud: ${error.response?.data?.mensaje || error.message}`);
+                setModalTipo(1);
+                setModalMensaje(`Error al crear la solicitud: ${error.response?.data?.mensaje || error.message}`);
+            } finally {
+                setIsLoading (false);
             }
         }
     };
@@ -310,6 +333,11 @@ const CrearLevantamientoForm = () => {
 
     return (
         <div className="crear-levantamiento-container">
+            {isLoading && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             <div className="crear-levantamiento-header">
                 <Link to={'/historialEstudiante'} className="edit-curso-icon-link">
                     <IoIosArrowBack className="edit-curso-header-icon" />
@@ -408,6 +436,13 @@ const CrearLevantamientoForm = () => {
                     onClose={handleCloseHelpModal}
                 />
             )}
+            <ModalMessage
+                tipo={modalTipo}
+                mensaje={modalMensaje}
+                onClose={() => {
+                    setModalMensaje('');
+                }}
+            />
         </div>
     );
 };
