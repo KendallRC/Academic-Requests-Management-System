@@ -21,5 +21,6 @@ jobs:
           key: ${{ secrets.SSH_DEPLOY_KEY }}
           script: |
             cd /home/Administrador/Levantamiento-de-Requisitos-e-Inclusiones
+            git reset --hard
             git pull origin main
             sudo systemctl restart levantamientos
