@@ -65,6 +65,8 @@ def eliminar_grupo(codigo_curso):
     data = request.get_json()
     grupos = data["grupos"]
     
+    print("Los grupos son ", grupos)
+    
     exito = CursosService.delete_grupos(grupos, codigo_curso)
     
     if exito:

@@ -173,6 +173,7 @@ const EditCurso = () => {
             });
 
             const grupos = response.data;
+
             setGruposHorarios(grupos);
 
             const gruposFormateados = grupos.map(grupo => ({

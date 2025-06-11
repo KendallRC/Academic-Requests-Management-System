@@ -54,8 +54,10 @@ class CursosService:
         CursosService.set_tipo_cursos(codigo, cursos_indispensables, cursos_levantables)
         
         for grupo in grupos:
-            
-            CursosService.crear_grupo(grupo)
+         
+            existente = GruposRepository.get_grupo(codigo, grupo["numero"])
+            if existente and existente.activo is False:
+                CursosService.crear_grupo(grupo)
             
         return True
     
@@ -114,7 +116,7 @@ class CursosService:
     def delete_grupos(grupos, codigo_curso):
         
         for grupo in grupos:
-            GruposRepository.delete(codigo_curso, grupo)
+            GruposRepository.delete(codigo_curso, grupo["numero"])
             
         return True
     
