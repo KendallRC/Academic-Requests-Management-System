@@ -4,6 +4,7 @@ pdfplumber
 flask_sqlalchemy
 python-dotenv
 mysqlclient
+pymysql
 pandas
 openpyxl
 flask_apscheduler
