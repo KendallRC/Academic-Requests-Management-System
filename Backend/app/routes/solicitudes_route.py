@@ -26,7 +26,7 @@ def historial_solicitudes_estudiante():
     
     solicitudes = SolicitudesService.get_solicitudes_estudiante(carne)
     
-    return jsonify(solicitudes), 200
+    return jsonify("Cambio Funciona"), 200
 
 
 # Ruta para listar todas las solicitudes existentes.
