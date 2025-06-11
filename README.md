@@ -8,11 +8,12 @@
 5. [Base de Datos](#base-de-datos)
 6. [API Backend](#api-backend)
 7. [Frontend](#frontend)
-8. [Configuración de Desarrollo](#configuración-de-desarrollo)
-9. [Configuración de Producción](#configuración-de-producción)
-10. [Seguridad](#seguridad)
-11. [Mantenimiento](#mantenimiento)
-12. [Resolución de Problemas](#resolución-de-problemas)
+8. [Requisitos](#requisitos)
+9. [Restricciones](#restricciones)
+10. [Ejecución del Sistema](#ejecución-del-sistema)
+11. [Integración y despliegue (CI/CD)](#integración-y-despliegue-cicd)
+12. [Seguridad](#seguridad)
+13. [Apendices](#apéndices)
 
 ---
 
@@ -45,7 +46,6 @@ El Sistema de Levantamiento de Requisitos e Inclusiones es una aplicación web f
 1. **Frontend**: Aplicación React.js con interfaz responsiva
 2. **Backend**: API REST desarrollada en Flask (Python)
 3. **Base de Datos**: MySQL con diseño normalizado
-4. **Servicios Externos**: Validación de PDF, generación de reportes
 
 ---
 
@@ -69,13 +69,13 @@ El Sistema de Levantamiento de Requisitos e Inclusiones es una aplicación web f
 - **ReportLab**: Generación de reportes PDF
 - **openpyxl**: Manejo de archivos Excel
 
-### Base de Datos
+### Database
 - **MySQL 8.0+**: Sistema de gestión de base de datos
 - **Diseño normalizado**: Tercera forma normal (3NF)
 
 ### Infraestructura
 - **Azure Static Web Apps**: Hosting del frontend
-- **Azure App Service**: Hosting del backend (opcional)
+- **Maquina Virtual | Ubuntu**: Hosting del backend 
 - **Azure Database for MySQL**: Base de datos en la nube
 
 ---
@@ -105,11 +105,13 @@ Levantamiento-de-Requisitos-e-Inclusiones/
 │   │   ├── application/
 │   │   │   └── services/
 │   │   ├── domain/
-│   │   │   └── models/
-│   │   ├── infrastructure/
-│   │   │   └── routes/
-│   │   └── config/
+│   │   │   
+│   │   ├── routes/
+│   │   │  
+│   │   └── repositories/
+│   ├── config.py
 │   ├── requirements.txt
+│   └── extensions.py
 │   └── app.py
 └── README.md
 ```
@@ -157,62 +159,113 @@ pages/
 #### Servicios de Aplicación
 ```
 application/services/
-├── anteproyectos_service.py     # Lógica de anteproyectos
-├── cursos_service.py            # Lógica de cursos
-├── inclusiones_service.py       # Lógica de inclusiones
-├── levantamientos_service.py    # Lógica de levantamientos
-├── recepcion_service.py         # Lógica de períodos de recepción
-├── reportes_service.py          # Generación de reportes
-├── usuarios_service.py          # Lógica de usuarios
+├── anteproyectos_service.py           # Lógica de anteproyectos
+├── correo_service.py                  # Lógica de correo
+├── cursos_service.py                  # Lógica de cursos
+├── inclusiones_service.py             # Lógica de inclusiones
+├── levantamientos_service.py          # Lógica de levantamientos
+├── login_service.py                   # Lógica de autenticación
+├── notificaciones_service.py          # Lógica de notificaciones
+├── recepcion_solicitudes_service.py   # Lógica de períodos de recepción
+├── reportes_service.py                # Generación de reportes
+├── usuarios_service.py                # Lógica de usuarios
+├── solicitudes_service.py             # Lógica de solicitudes
 └── extracted_files/
-    ├── get_historial_notas.py   # Extracción de registro de notas
-    └── get_horario_informe_matricula.py # Extracción de informe matrícula
+    ├── get_historial_notas.py            # Extracción de registro de notas
+    └── get_horario_informe_matricula.py  # Extracción de informe matrícula
+    └── get_estudiantes_excel.py          # Extracción de   estudiantes en formato excel
+    └── get_info_anteproyecto.py          # Extracción de información de anteproyecto
+
 ```
 
 #### Modelos de Dominio
 ```
-domain/models/
+domain/
 ├── anteproyecto.py              # Modelo de anteproyecto
 ├── curso.py                     # Modelo de curso
+├── estudiante.py                # Modelo de estudiante
 ├── grupo.py                     # Modelo de grupo
-├── solicitud.py                 # Modelo de solicitud
+├── horario.py                   # Modelo de horarios
+├── horario_grupo.py             # Modelo de horarios de grupo
+├── notificaciones.py            # Modelo de notificaciones
+├── recepcion_solicitudes.py     # Modelo de recepcion de solicitudes y periodos
+├── rol.py                       # Modelo de roles
+├── solicitudes.py               # Modelo de solicitudes
 └── usuario.py                   # Modelo de usuario
 ```
 
 #### Rutas de API
 ```
-infrastructure/routes/
-├── anteproyectos_routes.py      # Endpoints de anteproyectos
-├── auth_routes.py               # Endpoints de autenticación
-├── cursos_routes.py             # Endpoints de cursos
-├── grupos_routes.py             # Endpoints de grupos
-├── recepcion_routes.py          # Endpoints de recepción
-├── reportes_routes.py           # Endpoints de reportes
-├── solicitudes_routes.py        # Endpoints de solicitudes
-└── usuarios_routes.py           # Endpoints de usuarios
+routes/
+├── anteproyecto_route.py             # Endpoints para gestión de anteproyectos
+├── curso_route.py                    # Endpoints para administración de cursos
+├── estadisticas_route.py             # Endpoints para visualización de estadísticas
+├── grupos_route.py                   # Endpoints para manejo de grupos
+├── login_route.py                    # Endpoints para autenticación de usuarios
+├── notificaciones_route.py           # Endpoints para notificaciones del sistema
+├── recepcion_solicitudes_route.py    # Endpoints para recepción y validación de solicitudes
+├── reporte_route.py                  # Endpoints para generación de reportes generales
+├── solicitudes_route.py              # Endpoints para gestión de solicitudes
+└── usuario_route.py                  # Endpoints para administración de usuarios
 ```
 
----
+#### Repositories
+
+```
+repositories/
+├── anteproyectos_repository.py     # Acceso a datos de anteproyectos
+├── curso_repository.py             # Operaciones de base de datos para cursos
+├── estadistica_repository.py       # Consultas y procesamiento de estadísticas
+├── estudiante_repository.py        # Gestión de estudiantes y sus relaciones
+├── grupo_repository.py             # Acceso y actualización de datos de grupos
+├── horarios_repository.py          # Manejo de horarios
+├── notificaciones_repository.py    # Lógica de persistencia para notificaciones
+├── recepcion_repository.py         # Acceso a datos de recepción de solicitudes
+├── solicitudes_repository.py       # Operaciones CRUD para solicitudes
+└── usuario_repository.py           # Gestión de datos de usuarios
+```
 
 ## Base de Datos
 
 ### Modelo de Datos
 
 #### Tablas Principales
-1. **usuarios**: Información de usuarios del sistema
-2. **cursos**: Catálogo de cursos
-3. **grupos**: Grupos de cursos con horarios
-4. **solicitudes**: Solicitudes de levantamiento e inclusión
-5. **anteproyectos**: Anteproyectos de estudiantes
-6. **recepcion_solicitudes**: Períodos de recepción
+- **usuarios**: Información de los usuarios del sistema.
+- **cursos**: Cursos del sistema.
+- **grupos**: Grupos de cursos con cupos disponibles y horarios asignados.
+- **solicitudes**: Registro de solicitudes de inclusión o levantamiento.
+- **anteproyectos**: Anteproyectos registrados de los estudiantes
+- **recepcion_solicitudes**: Periodos de recepción de solicitudes
+- **notificaciones**: Notificaciones enviados a los usuarios.
+- **horarios**: Franja horaria general utilizada en cursos y matrícula.
+- **registro_cursos_estudiante**: Historial académico de cada estudiante.
 
-#### Relaciones
-```sql
-usuarios (1) ──── (N) solicitudes
-cursos (1) ──── (N) grupos
-cursos (1) ──── (N) solicitudes
-usuarios (1) ──── (N) anteproyectos
-```
+#### Tablas de Apoyo
+
+- **roles**: Tipos de usuario (estudiante, asistente, profesora, administrador.).
+- **estado_solicitudes**: Estados de una solicitud (pendiente, aprobada, rechazada).
+- **tipo_solicitudes**: Tipos de solicitud (levantamiento, inclusión).
+- **periodos**: Identificadores de periodo (Semestre I, Semestre II, Verano).
+- **tipo_cursos**: Clasificación de cursos por tipo (levantable, indispensable).
+- **estado_anteproyectos**: Estados del anteproyecto (esperando correcciones, aprobado, rechazado).
+
+#### Tablas Relacionales
+
+- **recepcion_solicitudes_levantamiento** y **recepcion_solicitudes_inclusion**: Control de fechas por periodo y año.
+- **cursos_levantamiento**: Relación entre curso a matricular y curso a levantar.
+- **solicitudes_levantamiento** y **solicitudes_inclusion**: Detalles específicos de cada tipo de solicitud.
+- **horarios_grupos**: Horarios asignados a grupos específicos.
+- **horarios_estudiante**: Horarios asignados a estudiantes según matrícula.
+- **informe_matricula_estudiante**: Registro semestral de matrícula y horarios del estudiante.
+
+### Relaciones Clave
+
+- `usuarios` se relaciona con `roles`, `anteproyectos`, `solicitudes`, `registro_cursos_estudiante`, `informe_matricula_estudiante` y `notificaciones`.
+- `solicitudes` se relaciona con `tipo_solicitudes`, `estado_solicitudes`, `usuarios`, `periodos`, `solicitudes_levantamiento`, `solicitudes_inclusion`.
+- `cursos` se relaciona con `grupos`, `registro_cursos_estudiante`, `cursos_levantamiento`, `solicitudes_inclusion`.
+- `periodos` se relaciona con `recepcion_solicitudes_*`, `solicitudes`, `informe_matricula_estudiante`.
+
+---
 
 ### Valores Predefinidos
 
@@ -248,48 +301,213 @@ INSERT INTO periodos VALUES
 ('Semestre II');
 ```
 
+
+#### Estado Anteproyectos
+```sql
+INSERT INTO estado_anteproyecto VALUES 
+('Esperando Correcciones'), 
+('Aprobada'), 
+('Rechazada');
+```
+
 ### Scripts de Base de Datos
 
 #### Creación de Tablas
 ```sql
--- Tabla usuarios
+
+CREATE TABLE roles (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    descripcion VARCHAR(255) NOT NULL
+);
+
+
 CREATE TABLE usuarios (
     carne VARCHAR(20) PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    apellidos VARCHAR(100) NOT NULL,
-    correo VARCHAR(100) UNIQUE NOT NULL,
-    contraseña VARCHAR(255) NOT NULL,
-    rol ENUM('Estudiante', 'Asistente', 'Profesora', 'Administrador') NOT NULL,
-    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    nombre VARCHAR(255) NOT NULL,
+    apellido VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    contrasena VARCHAR(255) NOT NULL,
+    rol INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    FOREIGN KEY (rol) REFERENCES roles(id)
 );
 
--- Tabla cursos
-CREATE TABLE cursos (
-    codigo VARCHAR(20) PRIMARY KEY,
-    nombre VARCHAR(200) NOT NULL,
-    estado BOOLEAN DEFAULT TRUE,
-    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE estado_solicitudes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(255) NOT NULL
 );
 
--- Tabla solicitudes
+CREATE TABLE tipo_solicitudes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE periodos (
+    id INT PRIMARY KEY,
+    nombre VARCHAR(20) NOT NULL
+);
+
+
+CREATE TABLE recepcion_solicitudes_levantamiento (
+    periodo INT,
+    anho INT,
+    fecha_inicial DATETIME,
+    fecha_final DATETIME,
+    estado BOOLEAN NOT NULL,
+    PRIMARY KEY (periodo, anho),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
+);
+
+CREATE TABLE recepcion_solicitudes_inclusion (
+    periodo INT,
+    anho INT,
+    fecha_inicial DATETIME,
+    fecha_final DATETIME,
+    estado BOOLEAN NOT NULL,
+    PRIMARY KEY (periodo, anho),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
+);
+
 CREATE TABLE solicitudes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    tipo INT NOT NULL,
     carne_estudiante VARCHAR(20) NOT NULL,
-    tipo ENUM('Levantamiento', 'Inclusion') NOT NULL,
-    curso_matricular VARCHAR(20) NOT NULL,
-    curso_levantar VARCHAR(20),
-    grupo INT,
-    periodo ENUM('Verano', 'Semestre I', 'Semestre II') NOT NULL,
+    estado INT NOT NULL,
     anho YEAR NOT NULL,
-    situacion_especial TEXT,
-    estado ENUM('Pendiente', 'Aprobada', 'Rechazada') DEFAULT 'Pendiente',
-    retroalimentacion TEXT,
-    fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	periodo int NOT NULL,
+    situacion_especial VARCHAR(500) NOT NULL DEFAULT '',
+    retroalimentacion VARCHAR(500) NOT NULL DEFAULT '',
+    FOREIGN KEY (tipo) REFERENCES tipo_solicitudes(id),
+    FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
     FOREIGN KEY (carne_estudiante) REFERENCES usuarios(carne),
-    FOREIGN KEY (curso_matricular) REFERENCES cursos(codigo),
-    FOREIGN KEY (curso_levantar) REFERENCES cursos(codigo)
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
 );
+
+CREATE TABLE cursos (
+    codigo VARCHAR(255) PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    estado BOOLEAN NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1
+);
+
+CREATE TABLE tipo_cursos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    tipo VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE cursos_levantamiento (
+    curso_matricular VARCHAR(255),
+    curso_levantar VARCHAR(255),
+    tipo INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    PRIMARY KEY (curso_matricular, curso_levantar),
+    FOREIGN KEY (curso_matricular) REFERENCES cursos(codigo),
+    FOREIGN KEY (curso_levantar) REFERENCES cursos(codigo),
+    FOREIGN KEY (tipo) REFERENCES tipo_cursos(id)
+);
+
+CREATE TABLE solicitudes_levantamiento (
+    solicitud INT PRIMARY KEY,
+    curso_matricular VARCHAR(255) NOT NULL,
+    curso_levantar VARCHAR(255) NOT NULL,
+    estado INT NOT NULL NOT NULL,
+	FOREIGN KEY (estado) REFERENCES estado_solicitudes(id),
+    FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
+    FOREIGN KEY (curso_matricular, curso_levantar) REFERENCES cursos_levantamiento(curso_matricular, curso_levantar)
+);
+
+CREATE TABLE grupos (
+    codigo_curso VARCHAR(255) NOT NULL,
+    numero INT NOT NULL,
+    cupos INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    PRIMARY KEY (codigo_curso, numero),
+    FOREIGN KEY (codigo_curso) REFERENCES cursos(codigo)
+);
+
+CREATE TABLE horarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    dia VARCHAR(20) NOT NULL,        
+    hora_entrada TIME NOT NULL,
+    hora_salida TIME NOT NULL 
+);
+
+CREATE TABLE horarios_grupos (
+
+	codigo_curso VARCHAR(255),
+    numero_grupo INT,
+    id_horario INT NOT NULL,
+    FOREIGN KEY (codigo_curso, numero_grupo) REFERENCES grupos(codigo_curso, numero),
+    FOREIGN KEY (id_horario) REFERENCES horarios(id)
+
+);
+
+CREATE TABLE solicitudes_inclusion (
+    solicitud INT PRIMARY KEY,
+    curso VARCHAR(255) NOT NULL,
+    numero_grupo INT NOT NULL,
+    levantamiento boolean NOT NULL,
+    FOREIGN KEY (solicitud) REFERENCES solicitudes(id),
+    FOREIGN KEY (curso) REFERENCES cursos(codigo),
+	FOREIGN KEY (curso, numero_grupo) REFERENCES grupos(codigo_curso, numero)
+);
+
+
+CREATE TABLE estado_anteproyectos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    descripcion VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE anteproyectos (
+    carne VARCHAR(20) PRIMARY KEY,
+    estado INT NOT NULL,
+    empresa VARCHAR(255) NOT NULL,
+    contexto TEXT NOT NULL,
+    FOREIGN KEY (carne) REFERENCES usuarios(carne),
+    FOREIGN KEY (estado) REFERENCES estado_anteproyectos(id)
+);
+
+
+CREATE TABLE registro_cursos_estudiante (
+    estudiante VARCHAR(20),         
+    curso VARCHAR(255),             
+    nota DECIMAL(5,2),                       
+    estado VARCHAR(10) NOT NULL,             
+    PRIMARY KEY (estudiante, curso),         
+    FOREIGN KEY (curso) REFERENCES cursos(codigo),  
+    FOREIGN KEY (estudiante) REFERENCES usuarios(carne)
+);
+
+CREATE TABLE informe_matricula_estudiante (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	estudiante VARCHAR(20) NOT NULL ,         estudiante
+    periodo INT NOT NULL,         
+    anho YEAR NOT NULL,                     
+    UNIQUE (estudiante, periodo, anho),
+	FOREIGN KEY (estudiante) REFERENCES usuarios(carne),
+    FOREIGN KEY (periodo) REFERENCES periodos(id)
+);
+
+CREATE TABLE horarios_estudiante (
+	id_informe INT,
+    id_horario INT,
+    PRIMARY KEY (id_informe, id_horario),
+    FOREIGN KEY (id_informe) REFERENCES informe_matricula_estudiante(id),
+    FOREIGN KEY (id_horario) REFERENCES horarios(id)
+
+);
+
+CREATE TABLE notificaciones (
+    id SERIAL PRIMARY KEY,        
+    usuario VARCHAR(255) NOT NULL,
+    texto VARCHAR(255) NOT NULL,
+    fecha DATE NOT NULL,    
+    hora TIME NOT NULL,
+    activa BOOLEAN DEFAULT 0,
+    FOREIGN KEY (usuario) REFERENCES usuarios(carne),
+    UNIQUE (usuario, texto, fecha, hora)
+);
+
 ```
 
 ---
@@ -302,190 +520,168 @@ CREATE TABLE solicitudes (
 El backend utiliza una arquitectura en capas:
 - **Rutas (Routes)**: Manejo de endpoints HTTP
 - **Servicios (Services)**: Lógica de negocio
-- **Modelos (Models)**: Representación de datos
-- **Infraestructura**: Conexión a base de datos
-
-#### Autenticación JWT
-```python
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
-
-# Generación de token
-@auth_routes.route('/login', methods=['POST'])
-def login():
-    email = request.json.get('email')
-    password = request.json.get('password')
-    
-    user = authenticate_user(email, password)
-    if user:
-        token = create_access_token(
-            identity=user.carne,
-            additional_claims={"role": user.rol}
-        )
-        response = jsonify({"token": token})
-        response.set_cookie(
-            "access_token", 
-            token,
-            httponly=True,
-            samesite="None" if PRODUCTION else "Lax",
-            secure=PRODUCTION
-        )
-        return response
-    return jsonify({"error": "Invalid credentials"}), 401
-```
+- **Dominio (Domain)**: Representación de datos
+- **Repositorios (Repositories)**: Conexión a base de datos
 
 ### Endpoints Principales
 
-#### Autenticación
-```python
-POST /login                      # Iniciar sesión
-POST /logout                     # Cerrar sesión
-GET /verify-token               # Verificar token válido
-```
+#### Anteproyectos
 
-#### Solicitudes
-```python
-# Levantamiento de Requisitos
-POST /solicitudes/levantamiento/crear
-POST /solicitudes/levantamiento/validar_registro_notas
-POST /solicitudes/levantamiento/aprobar
-POST /solicitudes/levantamiento/rechazar
-POST /solicitudes/levantamiento/editar
-POST /solicitudes/levantamiento/eliminar
+- POST /anteproyectos/anteproyectos_excel       # Registrar anteproyectos desde archivo Excel
+- GET /anteproyectos/get_all                    # Obtener todos los anteproyectos
+- POST /anteproyectos/agregar_anteproyecto      # Agregar anteproyecto manualmente
 
-# Inclusiones
-POST /solicitudes/inclusion/crear
-POST /solicitudes/inclusion/validar_informe_matricula
-POST /solicitudes/inclusion/aprobar
-POST /solicitudes/inclusion/rechazar
-POST /solicitudes/inclusion/editar
-POST /solicitudes/inclusion/eliminar
-
-# Historial
-GET /solicitudes/historial/{carne}   # Historial de estudiante
-GET /solicitudes/historial           # Todas las solicitudes (Asistente)
-```
-
-#### Usuarios
-```python
-POST /usuarios/crear_usuario         # Crear usuario individual
-POST /usuarios/usuarios_excel        # Crear usuarios desde Excel
-GET /usuarios/get_all               # Obtener todos los usuarios
-PUT /usuarios/{carne}               # Modificar usuario
-DELETE /usuarios/{carne}            # Eliminar usuario
-GET /usuarios/current               # Información del usuario actual
-```
 
 #### Cursos
-```python
-POST /curso/                        # Crear curso
-GET /curso/get_all                  # Obtener todos los cursos
-GET /curso/codigo/{codigo}          # Obtener curso por código
-GET /curso/by_state                 # Obtener cursos por estado
-PUT /curso/editar/{codigo}          # Editar curso
-DELETE /curso/eliminar/{codigo}     # Eliminar curso
-GET /curso/{codigo}/levantables     # Obtener prerequisitos levantables
-```
 
-### Validación de Archivos PDF
+- POST /curso/                             # Crear curso
+- GET /curso/get_all                       # Obtener todos los cursos
+- GET /curso/codigo/<codigo>               # Obtener curso por código
+- GET /curso/by_state                      # Obtener cursos por estado
+- PUT /curso/editar/<codigo>               # Editar curso
+- DELETE /curso/                           # Eliminar cursos (por lista de códigos)
 
-#### Validación de Registro de Notas
-```python
-def validate_estudiante(file, carne_estudiante):
-    """
-    Valida que el registro de notas pertenezca al estudiante
-    y extraiga la información relevante
-    """
-    try:
-        texto = extract_text_from_pdf(file)
-        
-        # Extraer carné del PDF
-        carne_match = re.search(r'Carrera\s*(\d{10})', texto)
-        if not carne_match:
-            return False, "No se pudo encontrar el carné en el registro"
-        
-        carne_pdf = carne_match.group(1)
-        if carne_pdf != carne_estudiante:
-            return False, "El registro de notas no pertenece al estudiante"
-        
-        return True, "Registro validado correctamente"
-    except Exception as e:
-        return False, f"Error al procesar el PDF: {str(e)}"
-```
+- GET /curso/posibles_levantar             # Obtener cursos levantables para un curso específico
+- GET /curso/indispensables                # Obtener cursos indispensables para un curso específico
 
-#### Validación de Informe de Matrícula
-```python
-def get_horario(archivo_pdf):
-    """
-    Extrae información del informe de matrícula:
-    - Carné del estudiante
-    - Período y año
-    - Horarios de cursos matriculados
-    """
-    texto = extract_text_from_pdf(archivo_pdf)
-    
-    # Extraer carné
-    carne = re.search(r'Carrera\s*(\d{10})', texto).group(1)
-    
-    # Extraer período y año
-    periodo_año = re.search(r'SEMESTRE\s*(\d+)\s*(\d{4})', texto)
-    periodo = periodo_año.group(1)
-    año = periodo_año.group(2)
-    
-    # Extraer horarios
-    horarios = extract_horarios_from_text(texto)
-    
-    return {
-        "carne": carne,
-        "periodo": periodo,
-        "anho": año,
-        "horario": horarios
-    }
-```
+#### Estadisticas
 
-### Generación de Reportes
+- GET /estadisticas/profesor      # Datos para el dashboard de la profesora
+- GET /estadisticas/asistente     # Datos para el dashboard de la asistente
 
-#### Reportes PDF
-```python
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
+#### Grupos
 
-def generate_pdf_report(solicitudes, tipo_reporte):
-    """
-    Genera reporte PDF de solicitudes
-    """
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter)
-    
-    # Preparar datos
-    data = [['Carné', 'Curso', 'Estado', 'Fecha']]
-    for solicitud in solicitudes:
-        data.append([
-            solicitud.carne_estudiante,
-            solicitud.curso_matricular,
-            solicitud.estado,
-            solicitud.fecha_solicitud.strftime('%d/%m/%Y')
-        ])
-    
-    # Crear tabla
-    table = Table(data)
-    table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, 0), 14),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
-    
-    doc.build([table])
-    buffer.seek(0)
-    return buffer
-```
+- GET /grupos/                                   # Obtener todos los grupos
+- GET /grupos/filter_by_codigo_curso             # Obtener grupos por código de curso (query param: codigo_curso)
+- GET /grupos/get_grupo                          # Obtener grupo por código de curso y número (query params: codigo_curso, numero_grupo)
+- PUT /grupos/update_grupo                       # Actualizar grupo (JSON: codigo_curso, numero, cupos, horarios)
+- DELETE /grupos/<codigo_curso>                  # Eliminar grupos (JSON: grupos)
 
----
+
+#### Login
+- POST /login                                   # Autenticación de usuario y generación de token JWT  
+- GET /login/me                                # Obtener información del usuario autenticado actual  
+- POST /login/generar_contraseña_temporal      # Generar contraseña temporal (JSON: email)  
+- POST /login/restablecer_contraseña            # Restablecer contraseña (JSON: email, new_password, old_password)  
+- GET /login/role                              # Obtener rol del usuario desde token JWT  
+- POST /login/logout                           # Cerrar sesión y eliminar token JWT  
+
+#### Notificaciones
+
+- POST /notificaciones/notificar_resultados             # Notificar a todos los estudiantes los resultados de solicitudes (JSON: solicitudes)
+- POST /notificaciones/notificar_asistente              # Notificar a la asistente sobre una nueva solicitud (JSON: carne_estudiante, tipo_solicitud)
+- GET /notificaciones/existen_nuevas_notificaciones     # Verificar si hay nuevas notificaciones para el usuario autenticado (JWT en cookies)
+- GET /notificaciones/                                   # Obtener las notificaciones del usuario autenticado (JWT en cookies)
+- GET /notificaciones/delete                             # Eliminar todas las notificaciones del usuario autenticado (JWT en cookies)
+- GET /notificaciones/delete/int:id                   # Eliminar una notificación específica del usuario autenticado (JWT en cookies)
+
+#### Recepción Solicitudes
+
+- PUT /recepcion/inclusion/cambiar_estado                  # Alternar estado de recepción de solicitudes de inclusión (JSON: periodo)
+- PUT /recepcion/levantamiento/cambiar_estado               # Alternar estado de recepción de solicitudes de levantamiento (JSON: periodo)
+- POST /recepcion/inclusion/asignar_fechas                  # Asignar fechas para recepción de inclusión y programar job (JSON: fecha_inicial, fecha_final, periodo)
+- POST /recepcion/levantamiento/asignar_fechas              # Asignar fechas para recepción de levantamiento y programar job (JSON: fecha_inicial, fecha_final, periodo)
+- GET /recepcion/inclusion/periodo_recepcion                 # Obtener periodo de recepción de inclusión (query param: periodo)
+- GET /recepcion/levantamiento/periodo_recepcion             # Obtener periodo de recepción de levantamiento (query param: periodo)
+- GET /recepcion/get_periodos_recepcion_activos              # Obtener periodos activos de recepción para levantamiento e inclusión
+
+#### Reporte
+
+- GET /reporte/pdf            # Descargar reporte de solicitudes en formato PDF (Roles permitidos: Asistente, Administrador)
+- GET /reporte/excel          # Descargar reporte de solicitudes en formato Excel (Roles permitidos: Asistente, Administrador)
+
+
+#### Solicitudes
+
+- GET /solicitudes/historial/estudiante  
+  Obtener historial de solicitudes del estudiante autenticado.  
+  Roles permitidos: Administrador, Estudiante
+
+- GET /solicitudes/historial  
+  Listar todas las solicitudes existentes.  
+  Roles permitidos: Administrador, Asistente
+
+- DELETE /solicitudes/asistente/eliminar  
+  Eliminar solicitudes (Asistente o Administrador).  
+  JSON body: { "id_solicitudes": [...] }
+
+- DELETE /solicitudes/estudiante/eliminar  
+  Estudiante elimina sus propias solicitudes.  
+  JSON body: { "id_solicitudes": [...] }
+
+- DELETE /solicitudes/levantamiento/eliminar  
+  Eliminar solicitudes de levantamiento.  
+  JSON body: { "id_solicitudes": [...] }  
+  Roles permitidos: Administrador, Asistente, Estudiante
+
+- DELETE /solicitudes/inclusion/eliminar  
+  Eliminar solicitudes de inclusión.  
+  JSON body: { "id_solicitudes": [...] }  
+  Roles permitidos: Administrador, Asistente, Estudiante
+
+- POST /solicitudes/inclusion/editar  
+  Modificar solicitud de inclusión (Estudiante).  
+  JSON body con campos: id_solicitud, curso, grupo, situacion_especial, requiere_levantamiento, curso_levantar
+
+- POST /solicitudes/inclusion/validar_informe_matricula  
+  Validar archivo PDF informe matrícula.  
+  FormData con archivo `informe` y campos `carne`, `periodo`, `anho`
+
+- POST /solicitudes/inclusion/crear  
+  Crear nueva solicitud de inclusión.  
+  JSON body con carne, curso_matricular, grupo, curso_levantar, situacion_especial
+
+- POST /solicitudes/levantamiento/validar_registro_notas  
+  Validar archivo registro de notas para levantamiento.  
+  FormData con archivo `registro_notas` y campo `carne`
+
+- POST /solicitudes/levantamiento/crear  
+  Crear nueva solicitud de levantamiento.  
+  JSON body con carne, curso_matricular, curso_levantar, situacion_especial
+
+- POST /solicitudes/levantamiento/modificar  
+  Modificar solicitud de levantamiento.  
+  JSON body con id_solicitud, nuevo_curso_matricular, nuevo_curso_levantar, situacion_especial
+
+- POST /solicitudes/inclusion/aprobar  
+  Aprobar solicitud de inclusión (Asistente).  
+  JSON body con id
+
+- POST /solicitudes/inclusion/rechazar  
+  Rechazar solicitud de inclusión con retroalimentación (Asistente).  
+  JSON body con id, retroalimentacion
+
+- POST /solicitudes/levantamiento/aprobar  
+  Aprobar solicitud de levantamiento (Asistente).  
+  JSON body con id
+
+- POST /solicitudes/levantamiento/rechazar  
+  Rechazar solicitud de levantamiento con retroalimentación (Asistente).  
+  JSON body con id, retroalimentacion
+
+- GET /solicitudes/inclusion/get_all  
+  Listar todas las solicitudes de inclusión.  
+  Roles permitidos: Asistente, Administrador
+
+- GET /solicitudes/inclusion/get_cupos?id=  
+  Obtener cupos de solicitud de inclusión por id.  
+  Roles permitidos: Asistente, Administrador
+
+- GET /solicitudes/levantamiento/get_all  
+  Listar todas las solicitudes de levantamiento.  
+  Roles permitidos: Asistente, Administrador
+
+
+#### Usuario
+
+- POST /usuarios/crear_usuario            # Crear usuario manualmente (Roles permitidos: Asistente, Administrador)
+- POST /usuarios/usuarios_excel            # Registrar múltiples usuarios desde archivo Excel (Roles permitidos: Asistente, Administrador)
+- PUT /usuarios/<carne>                    # Modificar usuario existente por carne (Roles permitidos: Asistente, Administrador)
+- DELETE /usuarios/                        # Eliminar usuarios (Roles permitidos: Asistente, Administrador)
+- GET /usuarios/                          # Obtener todos los usuarios (Roles permitidos: Asistente, Administrador)
+- GET /usuarios/update_perfil             # Actualizar perfil del usuario actual (Roles permitidos: Estudiante, Asistente, Administrador)
+- GET /usuarios/me                        # Obtener perfil del usuario actual (Roles permitidos: Estudiante, Administrador)
+
 
 ## Frontend
 
@@ -711,25 +907,36 @@ const App = () => {
 
 ---
 
-## Configuración de Desarrollo
 
-### Requisitos del Sistema
+## Requisitos
 
-#### Versiones Requeridas
 - **Node.js**: 16.0.0 o superior
 - **Python**: 3.8 o superior
 - **MySQL**: 8.0 o superior
 - **Git**: 2.30 o superior
 
-### Configuración del Backend
+## Restricciones
+- No se permite el ingreso a la app desde un dispositivo Iphone, esto debido a politicas de CORS y Seguridad
 
-#### 1. Clonación del Repositorio
+
+## Ejecución del Sistema
+
+Para ejecutar el sistema, se deben seguir los siguientes pasos:
+
+### Clonación del Repositorio
+
 ```bash
 git clone https://github.com/usuario/Levantamiento-de-Requisitos-e-Inclusiones.git
+```
+
+### API RESTful
+
+### 1. Ubicación en el directorio de la API
+```bash
 cd Levantamiento-de-Requisitos-e-Inclusiones/Backend
 ```
 
-#### 2. Entorno Virtual
+### 2. Entorno Virtual
 ```bash
 # Crear entorno virtual
 python -m venv venv
@@ -741,12 +948,12 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
-#### 3. Instalación de Dependencias
+### 3. Instalación de Dependencias
 ```bash
 pip install -r requirements.txt
 ```
 
-#### 4. Configuración de Variables de Entorno
+### 4. Configuración de Variables de Entorno
 ```bash
 # Crear archivo .env
 touch .env
@@ -754,9 +961,6 @@ touch .env
 
 ```env
 # .env file
-FLASK_APP=app.py
-FLASK_ENV=development
-FLASK_DEBUG=True
 
 # Base de datos
 DB_HOST=localhost
@@ -766,36 +970,67 @@ DB_PASSWORD=password
 DB_NAME=levantamiento_requisitos
 
 # JWT
-JWT_SECRET_KEY=your-secret-key-here
-JWT_ACCESS_TOKEN_EXPIRES=86400
+JWT_SECRET_KEY=secret_key
 
-# CORS
-CORS_ORIGINS=http://localhost:3000
+# Credenciales Emaik
+GMAIL=email
+GMAIL_PASSWORD=password
+GMAIL_PASSWORD_GENERATED=password_generated
 
-# Configuración de archivos
-UPLOAD_FOLDER=uploads
-MAX_CONTENT_LENGTH=16777216  # 16MB
 ```
 
-#### 5. Configuración de Base de Datos
-```bash
-# Ejecutar script de creación de base de datos
-mysql -u root -p < database/create_database.sql
+### 5. Configuración de Cookies
 
-# Ejecutar migraciones
-python manage.py db upgrade
+#### Desarrollo 
+```python
+app.config['SESSION_COOKIE_SECURE'] = True
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'
+``` 
+#### Producción 
+```python
+app.config['SESSION_COOKIE_SECURE'] = False
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 ```
 
-#### 6. Ejecutar Servidor de Desarrollo
+### 5. Ejecutar Servidor
+
+#### Desarrollo
+
 ```bash
 python app.py
 ```
 
-### Configuración del Frontend
+#### Producción
+
+1. Gunicorn
+
+```
+gunicorn --bind 0.0.0.0:8000 --workers 4 --timeout 120 app:app
+```
+
+2. Nginx -> Proxy
+
+```
+server {
+    listen 80;
+    server_name tu_dominio_o_ip;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+### React
 
 #### 1. Navegación al Directorio Frontend
 ```bash
-cd ../Frontend
+cd Levantamiento-de-Requisitos-e-Inclusiones/Frontend
 ```
 
 #### 2. Instalación de Dependencias
@@ -812,654 +1047,62 @@ touch .env.local
 ```env
 # .env.local
 REACT_APP_API_URL=http://localhost:5000
-REACT_APP_ENVIRONMENT=development
 ```
 
-#### 4. Ejecutar Servidor de Desarrollo
+#### 4. Ejecutar Servidor
+
+##### Desarrollo
+
 ```bash
-npm start
-```
-
-### Scripts de Desarrollo
-
-#### Backend
-```bash
-# Ejecutar tests
-python -m pytest tests/
-
-# Ejecutar con hot reload
-flask run --debug
-
-# Generar requirements.txt
-pip freeze > requirements.txt
-```
-
-#### Frontend
-```bash
-# Ejecutar tests
-npm test
-
-# Build para producción
-npm run build
-
-# Analizar bundle
-npm run analyze
+npm run dev
 ```
 
 ---
 
-## Configuración de Producción
+## Integración y despliegue CI/CD
 
-### Despliegue en Azure
+Se utiliza **GitHub Actions** para automatizar el proceso de **Integración Continua (CI)** y **Despliegue Continuo (CD)**.
 
-#### Frontend (Azure Static Web Apps)
+Se crearon dos workflows independientes:
 
-1. **Configuración de Build**
-```yaml
-# .github/workflows/azure-static-web-apps.yml
-name: Azure Static Web Apps CI/CD
+- Uno para la aplicación **React**.
+- Otro para la **API REST**.
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - main
+Ambos workflows ".yaml" se encuentran en el directorio `.github/workflows`.
 
-jobs:
-  build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
-    runs-on: ubuntu-latest
-    name: Build and Deploy Job
-    steps:
-      - uses: actions/checkout@v2
-        with:
-          submodules: true
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
-        with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: "upload"
-          app_location: "/Frontend"
-          api_location: ""
-          output_location: "build"
-```
-
-2. **Variables de Entorno de Producción**
-```env
-REACT_APP_API_URL=https://api.production.com
-REACT_APP_ENVIRONMENT=production
-```
-
-#### Backend (Azure App Service)
-
-1. **Configuración de requirements.txt**
-```txt
-Flask==2.3.2
-Flask-CORS==4.0.0
-Flask-JWT-Extended==4.5.2
-SQLAlchemy==1.4.48
-PyMySQL==1.0.3
-PyMuPDF==1.22.3
-reportlab==4.0.4
-openpyxl==3.1.2
-python-dotenv==1.0.0
-gunicorn==20.1.0
-```
-
-2. **Configuración de startup.sh**
-```bash
-#!/bin/bash
-gunicorn --bind 0.0.0.0:8000 --workers 3 --timeout 120 app:app
-```
-
-3. **Variables de Entorno Azure**
-```bash
-az webapp config appsettings set --resource-group myResourceGroup --name myApp --settings \
-    DB_HOST=myserver.mysql.database.azure.com \
-    DB_PORT=3306 \
-    DB_USER=myuser@myserver \
-    DB_PASSWORD=mypassword \
-    DB_NAME=levantamiento_requisitos \
-    JWT_SECRET_KEY=production-secret-key \
-    FLASK_ENV=production \
-    CORS_ORIGINS=https://myapp.azurestaticapps.net
-```
-
-#### Base de Datos (Azure Database for MySQL)
-
-1. **Configuración de Firewall**
-```bash
-az mysql server firewall-rule create \
-    --resource-group myResourceGroup \
-    --server myserver \
-    --name AllowAzureServices \
-    --start-ip-address 0.0.0.0 \
-    --end-ip-address 0.0.0.0
-```
-
-2. **String de Conexión SSL**
-```python
-SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}?ssl_ca=BaltimoreCyberTrustRoot.crt.pem&ssl_disabled=False"
-```
-
-### Configuración de Cookies para Producción
-
-#### Backend
-```python
-# Configuración para producción
-if os.getenv('FLASK_ENV') == 'production':
-    app.config['SESSION_COOKIE_SECURE'] = True
-    app.config['SESSION_COOKIE_HTTPONLY'] = True
-    app.config['SESSION_COOKIE_SAMESITE'] = 'None'
-else:
-    app.config['SESSION_COOKIE_SECURE'] = False
-    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-```
-
-#### Frontend
-```javascript
-// Configuración de Axios para producción
-axios.defaults.withCredentials = true;
-if (process.env.NODE_ENV === 'production') {
-    axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
-    axios.defaults.xsrfHeaderName = 'X-XSRF-TOKEN';
-}
-```
 
 ---
 
 ## Seguridad
 
 ### Autenticación y Autorización
+- Se utiliza **JWT (JSON Web Tokens)** junto con **cookies seguras** para gestionar la autenticación de los usuarios.
+- Las rutas protegidas en la API requieren un token válido para acceder.
+- Roles y permisos definidos para restringir acceso a ciertas funcionalidades (por ejemplo, admin, usuario estándar).
 
-#### JWT Token Configuration
-```python
-from flask_jwt_extended import JWTManager
+### Protección de Datos
+- Las contraseñas se almacenan **hasheadas** utilizando un algoritmo seguro (como bcrypt).
+- Toda la comunicación entre el frontend (React) y la API se realiza mediante **HTTPS**, garantizando la confidencialidad y seguridad de los datos transmitidos.
+- No se almacenan datos sensibles en texto plano.
 
-app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY')
-app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=24)
-app.config['JWT_TOKEN_LOCATION'] = ['cookies']
-app.config['JWT_COOKIE_SECURE'] = True if PRODUCTION else False
-app.config['JWT_COOKIE_CSRF_PROTECT'] = True
-```
+### Seguridad en la API
+- Se aplican reglas estrictas de **CORS** para limitar el acceso a dominios autorizados.
 
-#### Decorador de Autorización por Rol
-```python
-from functools import wraps
-from flask_jwt_extended import get_jwt
+### Seguridad en el Frontend
+- Se implementan medidas para prevenir ataques XSS y CSRF.
+- Uso obligatorio de **HTTPS** para todas las comunicaciones entre cliente y servidor.
 
-def role_required(*allowed_roles):
-    def decorator(f):
-        @wraps(f)
-        @jwt_required()
-        def decorated_function(*args, **kwargs):
-            claims = get_jwt()
-            user_role = claims.get('role')
-            
-            if user_role not in allowed_roles:
-                return jsonify({'error': 'Insufficient permissions'}), 403
-            
-            return f(*args, **kwargs)
-        return decorated_function
-    return decorator
+### Gestión de Sesiones
+- La autenticación se maneja con JWT almacenados en **cookies seguras y HttpOnly** para mayor protección contra ataques.
+- Los tokens tienen un tiempo de expiración definido.
 
-# Uso
-@app.route('/admin-only')
-@role_required('Asistente', 'Administrador')
-def admin_endpoint():
-    return jsonify({'message': 'Admin access granted'})
-```
 
-### Validación de Entrada
-
-#### Validación de Archivos PDF
-```python
-import magic
-
-def validate_pdf_file(file):
-    """
-    Valida que el archivo sea realmente un PDF
-    """
-    if not file:
-        return False, "No se proporcionó archivo"
-    
-    if file.filename == '':
-        return False, "Nombre de archivo vacío"
-    
-    # Verificar extensión
-    if not file.filename.lower().endswith('.pdf'):
-        return False, "El archivo debe ser un PDF"
-    
-    # Verificar tipo MIME
-    file_type = magic.from_buffer(file.read(1024), mime=True)
-    file.seek(0)  # Resetear posición
-    
-    if file_type != 'application/pdf':
-        return False, "El archivo no es un PDF válido"
-    
-    # Verificar tamaño
-    file.seek(0, 2)  # Ir al final
-    size = file.tell()
-    file.seek(0)  # Resetear
-    
-    if size > 16 * 1024 * 1024:  # 16MB máximo
-        return False, "El archivo es demasiado grande (máximo 16MB)"
-    
-    return True, "Archivo válido"
-```
-
-#### Sanitización de Datos
-```python
-import bleach
-from html import escape
-
-def sanitize_input(data):
-    """
-    Sanitiza entrada del usuario
-    """
-    if isinstance(data, str):
-        # Escapar HTML
-        data = escape(data)
-        # Limpiar con bleach
-        data = bleach.clean(data, strip=True)
-        # Remover espacios extras
-        data = data.strip()
-    
-    return data
-
-def validate_carne(carne):
-    """
-    Valida formato de carné estudiantil
-    """
-    import re
-    pattern = r'^\d{10}$'
-    return bool(re.match(pattern, carne))
-```
-
-### Protección CORS
-```python
-from flask_cors import CORS
-
-# Configuración restrictiva para producción
-if PRODUCTION:
-    CORS(app, 
-         origins=['https://myapp.azurestaticapps.net'],
-         supports_credentials=True,
-         allow_headers=['Content-Type', 'Authorization'],
-         methods=['GET', 'POST', 'PUT', 'DELETE'])
-else:
-    # Configuración para desarrollo
-    CORS(app, origins=['http://localhost:3000'], supports_credentials=True)
-```
-
-### Manejo de Errores
-```python
-from flask import jsonify
-import logging
-
-@app.errorhandler(400)
-def bad_request(error):
-    return jsonify({'error': 'Bad request'}), 400
-
-@app.errorhandler(401)
-def unauthorized(error):
-    return jsonify({'error': 'Unauthorized'}), 401
-
-@app.errorhandler(403)
-def forbidden(error):
-    return jsonify({'error': 'Forbidden'}), 403
-
-@app.errorhandler(404)
-def not_found(error):
-    return jsonify({'error': 'Not found'}), 404
-
-@app.errorhandler(500)
-def internal_error(error):
-    logging.error(f"Internal error: {error}")
-    return jsonify({'error': 'Internal server error'}), 500
-```
-
----
-
-## Mantenimiento
-
-### Logging
-
-#### Configuración de Logs
-```python
-import logging
-from logging.handlers import RotatingFileHandler
-import os
-
-def setup_logging(app):
-    if not app.debug:
-        if not os.path.exists('logs'):
-            os.mkdir('logs')
-        
-        file_handler = RotatingFileHandler(
-            'logs/levantamiento.log', 
-            maxBytes=10240000, 
-            backupCount=10
-        )
-        
-        file_handler.setFormatter(logging.Formatter(
-            '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
-        ))
-        
-        file_handler.setLevel(logging.INFO)
-        app.logger.addHandler(file_handler)
-        app.logger.setLevel(logging.INFO)
-        app.logger.info('Aplicación iniciada')
-```
-
-#### Logs de Auditoría
-```python
-def log_user_action(action, user_carne, details=None):
-    """
-    Registra acciones de usuario para auditoría
-    """
-    app.logger.info(f"USER_ACTION: {action} by {user_carne} - {details}")
-
-# Uso en endpoints
-@solicitudes_routes.route('/levantamiento/aprobar', methods=['POST'])
-@role_required('Asistente')
-def aprobar_levantamiento():
-    data = request.get_json()
-    user_carne = get_jwt_identity()
-    
-    # Procesar aprobación
-    result = LevantamientosService.aprobar_solicitud(data['id_solicitud'])
-    
-    # Log de auditoría
-    log_user_action(
-        'APROBAR_LEVANTAMIENTO', 
-        user_carne, 
-        f"Solicitud ID: {data['id_solicitud']}"
-    )
-    
-    return jsonify(result)
-```
-
-### Backup de Base de Datos
-
-#### Script de Backup Automático
-```bash
-#!/bin/bash
-# backup_db.sh
-
-DATE=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR="/backups"
-DB_NAME="levantamiento_requisitos"
-DB_USER="backup_user"
-DB_PASSWORD="backup_password"
-
-# Crear directorio si no existe
-mkdir -p $BACKUP_DIR
-
-# Realizar backup
-mysqldump -u $DB_USER -p$DB_PASSWORD $DB_NAME > $BACKUP_DIR/backup_$DATE.sql
-
-# Comprimir backup
-gzip $BACKUP_DIR/backup_$DATE.sql
-
-# Eliminar backups antiguos (más de 30 días)
-find $BACKUP_DIR -name "backup_*.sql.gz" -mtime +30 -delete
-
-echo "Backup completado: backup_$DATE.sql.gz"
-```
-
-#### Cron Job para Backup Automático
-```bash
-# Editar crontab
-crontab -e
-
-# Agregar línea para backup diario a las 2 AM
-0 2 * * * /path/to/backup_db.sh >> /var/log/backup.log 2>&1
-```
-
-### Monitoreo
-
-#### Health Check Endpoint
-```python
-@app.route('/health')
-def health_check():
-    try:
-        # Verificar conexión a base de datos
-        db.session.execute('SELECT 1')
-        
-        # Verificar servicios críticos
-        health_status = {
-            'status': 'healthy',
-            'timestamp': datetime.utcnow().isoformat(),
-            'database': 'connected',
-            'version': '1.0.0'
-        }
-        
-        return jsonify(health_status), 200
-    except Exception as e:
-        return jsonify({
-            'status': 'unhealthy',
-            'error': str(e),
-            'timestamp': datetime.utcnow().isoformat()
-        }), 500
-```
-
-#### Métricas de Rendimiento
-```python
-import time
-from functools import wraps
-
-def monitor_performance(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        start_time = time.time()
-        
-        try:
-            result = f(*args, **kwargs)
-            status = 'success'
-        except Exception as e:
-            status = 'error'
-            raise
-        finally:
-            execution_time = time.time() - start_time
-            app.logger.info(f"PERFORMANCE: {f.__name__} - {execution_time:.3f}s - {status}")
-        
-        return result
-    return decorated_function
-
-# Uso
-@app.route('/solicitudes/historial')
-@monitor_performance
-def get_historial():
-    # Lógica del endpoint
-    pass
-```
-
-### Optimización de Base de Datos
-
-#### Índices Recomendados
-```sql
--- Índices para mejorar rendimiento
-CREATE INDEX idx_solicitudes_carne ON solicitudes(carne_estudiante);
-CREATE INDEX idx_solicitudes_estado ON solicitudes(estado);
-CREATE INDEX idx_solicitudes_fecha ON solicitudes(fecha_solicitud);
-CREATE INDEX idx_solicitudes_curso ON solicitudes(curso_matricular);
-CREATE INDEX idx_usuarios_correo ON usuarios(correo);
-CREATE INDEX idx_cursos_estado ON cursos(estado);
-
--- Índice compuesto para consultas frecuentes
-CREATE INDEX idx_solicitudes_periodo_anho ON solicitudes(periodo, anho);
-```
-
-#### Query Optimization
-```python
-# Mal: N+1 queries
-solicitudes = Solicitud.query.all()
-for solicitud in solicitudes:
-    usuario = Usuario.query.get(solicitud.carne_estudiante)
-
-# Bien: Join con eager loading
-solicitudes = db.session.query(Solicitud)\
-    .join(Usuario, Solicitud.carne_estudiante == Usuario.carne)\
-    .all()
-```
-
----
-
-## Resolución de Problemas
-
-### Problemas Comunes
-
-#### Error de CORS
-**Síntoma**: Error de CORS en el frontend
-**Solución**:
-```python
-# Backend - verificar configuración CORS
-from flask_cors import CORS
-
-CORS(app, 
-     origins=['http://localhost:3000'],  # Desarrollo
-     supports_credentials=True)
-
-# Frontend - verificar configuración axios
-axios.defaults.withCredentials = true;
-```
-
-#### Error de Autenticación JWT
-**Síntoma**: Token JWT no válido
-**Diagnóstico**:
-```python
-@app.route('/debug/token')
-@jwt_required()
-def debug_token():
-    claims = get_jwt()
-    identity = get_jwt_identity()
-    return jsonify({
-        'claims': claims,
-        'identity': identity
-    })
-```
-
-#### Error de Conexión a Base de Datos
-**Síntoma**: Cannot connect to MySQL server
-**Solución**:
-```python
-# Verificar configuración
-def test_db_connection():
-    try:
-        result = db.session.execute('SELECT 1')
-        return "Conexión exitosa"
-    except Exception as e:
-        return f"Error de conexión: {str(e)}"
-```
-
-#### Error de Validación de PDF
-**Síntoma**: PDF no se puede procesar
-**Diagnóstico**:
-```python
-def debug_pdf_processing(file):
-    try:
-        import fitz
-        pdf = fitz.open(stream=file.read(), filetype="pdf")
-        text = ""
-        for page in pdf:
-            text += page.get_text()
-        return f"PDF procesado: {len(text)} caracteres"
-    except Exception as e:
-        return f"Error procesando PDF: {str(e)}"
-```
-
-### Herramientas de Debug
-
-#### Debug del Backend
-```python
-# Modo debug
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
-
-# Log de queries SQL
-import logging
-logging.basicConfig()
-logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
-```
-
-#### Debug del Frontend
-```javascript
-// Configuración de desarrollo
-if (process.env.NODE_ENV === 'development') {
-    // Habilitar logs detallados
-    axios.interceptors.request.use(request => {
-        console.log('Starting Request', request);
-        return request;
-    });
-    
-    axios.interceptors.response.use(
-        response => {
-            console.log('Response:', response);
-            return response;
-        },
-        error => {
-            console.log('Error Response:', error.response);
-            return Promise.reject(error);
-        }
-    );
-}
-```
-
-### Comandos Útiles
-
-#### Base de Datos
-```bash
-# Conectar a MySQL
-mysql -u root -p levantamiento_requisitos
-
-# Ver estructura de tabla
-DESCRIBE solicitudes;
-
-# Ver índices
-SHOW INDEX FROM solicitudes;
-
-# Verificar rendimiento de query
-EXPLAIN SELECT * FROM solicitudes WHERE estado = 'Pendiente';
-```
-
-#### Logs
-```bash
-# Ver logs en tiempo real
-tail -f logs/levantamiento.log
-
-# Buscar errores específicos
-grep "ERROR" logs/levantamiento.log
-
-# Analizar patrones de uso
-grep "USER_ACTION" logs/levantamiento.log | tail -100
-```
-
-#### Sistema
-```bash
-# Verificar procesos Python
-ps aux | grep python
-
-# Ver uso de memoria
-free -h
-
-# Ver espacio en disco
-df -h
-
-# Verificar puertos abiertos
-netstat -tlnp | grep :5000
-```
-
----
 
 ## Apéndices
 
 ### A. Diccionario de Datos
+
+
 
 #### Tabla: usuarios
 | Campo | Tipo | Longitud | Nulo | Clave | Descripción |
@@ -1489,6 +1132,8 @@ netstat -tlnp | grep :5000
 | fecha_solicitud | TIMESTAMP | | NO | | Fecha de creación |
 | fecha_actualizacion | TIMESTAMP | | NO | | Fecha de última modificación |
 
+
+
 ### B. Códigos de Error
 
 #### Errores de Autenticación (4xx)
@@ -1498,53 +1143,16 @@ netstat -tlnp | grep :5000
 
 #### Errores de Validación (4xx)
 - **400**: Datos de entrada inválidos
-- **422**: Error de validación de PDF
-- **413**: Archivo demasiado grande
 
 #### Errores del Servidor (5xx)
 - **500**: Error interno del servidor
 - **503**: Servicio no disponible temporalmente
 
-### C. Variables de Entorno
-
-#### Backend
-```env
-# Base de datos
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=db_user
-DB_PASSWORD=db_password
-DB_NAME=levantamiento_requisitos
-
-# JWT
-JWT_SECRET_KEY=your-secret-key
-JWT_ACCESS_TOKEN_EXPIRES=86400
-
-# Flask
-FLASK_ENV=development
-FLASK_DEBUG=True
-
-# CORS
-CORS_ORIGINS=http://localhost:3000
-
-# Archivos
-UPLOAD_FOLDER=uploads
-MAX_CONTENT_LENGTH=16777216
-```
-
-#### Frontend
-```env
-REACT_APP_API_URL=http://localhost:5000
-REACT_APP_ENVIRONMENT=development
-GENERATE_SOURCEMAP=false
-```
-
----
 
 *Este manual técnico está sujeto a actualizaciones conforme evolucione el sistema. Mantenga la documentación actualizada con cada cambio significativo en el código.*
 
 **Versión del Manual**: 1.0  
-**Última Actualización**: Diciembre 2024  
-**Mantenido por**: Equipo de Desarrollo PIS
+**Última Actualización**: Junio 2025
+**Mantenido por**: Equipo de Desarrollo ProyectoX
 
 

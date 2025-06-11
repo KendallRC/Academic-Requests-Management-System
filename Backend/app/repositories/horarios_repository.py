@@ -53,6 +53,17 @@ class HorarioGrupoRepository:
             db.session.rollback()
             return None
         
+    @staticmethod
+    def get_horario(codigo_curso, numero_grupo, id_horario):
+        horario_grupo = HorariosGrupo.query.filter_by(codigo_curso=codigo_curso,
+                                                        numero_grupo=numero_grupo,
+                                                        id_horario=id_horario
+                                                        ).first()
+       
+        if horario_grupo:
+            return horario_grupo
+        else:
+            return None
     
     @staticmethod
     def delete(codigo_curso, numero_grupo):
@@ -65,4 +76,19 @@ class HorarioGrupoRepository:
             db.session.delete(horario_grupo)
         db.session.commit()
         return True
+    
+    
+    @staticmethod
+    def delete_horario(codigo_curso, numero_grupo, id_horario):
+        horario_grupo = HorariosGrupo.query.filter_by(codigo_curso=codigo_curso,
+                                                        numero_grupo=numero_grupo,
+                                                        id_horario=id_horario
+                                                        ).first()
+        try:
+            db.session.delete(horario_grupo)
+            db.session.commit()
+            return True
+        except:
+            db.session.rollback()
+            return False
         
