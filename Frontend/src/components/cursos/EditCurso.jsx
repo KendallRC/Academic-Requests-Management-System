@@ -173,7 +173,7 @@ const EditCurso = () => {
             });
 
             const grupos = response.data;
-
+            console.log (grupos);
             setGruposHorarios(grupos);
 
             const gruposFormateados = grupos.map(grupo => ({
@@ -279,6 +279,7 @@ const EditCurso = () => {
                 withCredentials: true,
             });
 
+            await loadGrupos ();
             setModalTipo(1);
             setModalMensaje('Grupo editado exitosamente.');
         } catch (err) {
@@ -437,10 +438,10 @@ const EditCurso = () => {
 
         try {
             const horarios = [
-                { dia: dia1, horaEntrada: horaEntrada1, horaSalida: horaSalida1 }
+                { dia: dia1, hora_entrada: horaEntrada1, hora_salida: horaSalida1 }
             ];
             if (dia2 && horaEntrada2 && horaSalida2) {
-                horarios.push({ dia: dia2, horaEntrada: horaEntrada2, horaSalida: horaSalida2 });
+                horarios.push({ dia: dia2, hora_entrada: horaEntrada2, hora_salida: horaSalida2 });
             }
 
             const nuevo_grupo = {
@@ -461,7 +462,6 @@ const EditCurso = () => {
                 setModalMensaje("Ya existe un grupo con ese número.");
             } else {
                 setGruposHorarios(prev => [...prev, nuevo_grupo]);
-
                 setGrupo(prev => {
                     const yaExiste = prev.some(
                         g =>
@@ -625,9 +625,6 @@ const EditCurso = () => {
                         || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'
                         || modalMensaje === "Ya existe un grupo con ese número."){
                         handleAddGroup();
-                    } else if (modalMensaje === 'Grupo editado exitosamente.'){
-                        loadGrupos ();
-                        setModalMensaje('');
                     } else {
                         setModalMensaje('');
                         if (isSaved) {

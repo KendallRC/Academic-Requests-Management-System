@@ -24,6 +24,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
     if (!mensaje && tipo !== 6 && tipo !== 7) return null; 
 
     const [grupoCurso, setGrupo] = useState('');
+    const [grupo, setGrupoID] = useState('');
     const [cupos, setCupos] = useState('');
     const [dia1, setDia1] = useState(null);
     const [horaEntrada1, setEntrada1] = useState(null);
@@ -53,6 +54,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
             setInclusionDataModal(initialData.inclusion || { activo: false });
         }
         if (tipo == 3 && initialData){
+            setGrupoID (initialData.numero);
             setGrupo (initialData.numero);
             setCupos (initialData.cupos);
             setDia1 (dias.find(d => d.value === initialData.horarios[0].dia));
@@ -264,7 +266,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                 name="grupo"
                                 placeholder='Número de grupo'
                                 value={grupoCurso}
-                                disabled={!!grupoCurso}
+                                disabled={!!grupo}
                                 onChange={(e) => setGrupo(e.target.value)}/>
                             <input className="modal-input"
                                 type="text"
