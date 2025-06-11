@@ -58,7 +58,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
             setDia1 (dias.find(d => d.value === initialData.horarios[0].dia));
             setEntrada1 (horasEntrada.find(d => d.value === initialData.horarios[0].hora_entrada));
             setSalida1 (horasEntrada.find(d => d.value === initialData.horarios[0].hora_salida));
-            if (initialData.horarios > 1){
+            if (initialData.horarios.length > 1){
                 setDia2 (dias.find(d => d.value === initialData.horarios[1].dia));
                 setEntrada2 (horasEntrada.find(d => d.value === initialData.horarios[1].hora_entrada));
                 setSalida2 (horasEntrada.find(d => d.value === initialData.horarios[1].hora_salida));
