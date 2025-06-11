@@ -52,6 +52,18 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
             setLevantamientoDataModal(initialData.levantamiento || { activo: false });
             setInclusionDataModal(initialData.inclusion || { activo: false });
         }
+        if (tipo == 3 && initialData){
+            setGrupo (initialData.numero);
+            setCupos (initialData.cupos);
+            setDia1 (dias.find(d => d.value === initialData.horarios[0].dia));
+            setEntrada1 (horasEntrada.find(d => d.value === initialData.horarios[0].hora_entrada));
+            setSalida1 (horasEntrada.find(d => d.value === initialData.horarios[0].hora_salida));
+            if (initialData.horarios > 1){
+                setDia2 (dias.find(d => d.value === initialData.horarios[1].dia));
+                setEntrada2 (horasEntrada.find(d => d.value === initialData.horarios[1].hora_entrada));
+                setSalida2 (horasEntrada.find(d => d.value === initialData.horarios[1].hora_salida));
+            }
+        }
     }, [tipo, initialData]);
 
 
@@ -251,12 +263,15 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                 id="grupo"
                                 name="grupo"
                                 placeholder='Número de grupo'
+                                value={grupoCurso}
+                                disabled={!!grupoCurso}
                                 onChange={(e) => setGrupo(e.target.value)}/>
                             <input className="modal-input"
                                 type="text"
                                 id="grupo"
                                 name="grupo"
                                 placeholder='Cantidad de cupos'
+                                value={cupos}
                                 onChange={(e) => setCupos(e.target.value)}/>
                             <p className="modal-texto">Seleccione el horario del grupo</p>
                             <div className='modal-horizontal'>
@@ -316,7 +331,7 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                         horaEntrada2: getValue(horaEntrada2),
                                         horaSalida2: getValue(horaSalida2),
                                     })}
-                                    >Agregar</button>
+                                    >{initialData ? 'Guardar cambios' : 'Agregar'}</button>
                         </div>
                     )}
 

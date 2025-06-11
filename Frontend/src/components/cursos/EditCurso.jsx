@@ -30,6 +30,7 @@ const EditCurso = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     const [gruposHorarios, setGruposHorarios] = useState ([]);
+    const [gruposHorarioSelected, setGruposHorarioSelected] = useState (null);
 
     const loadCursosLevantables = async (inputValue) => {
         try {
@@ -210,19 +211,80 @@ const EditCurso = () => {
     const [isSaved, setIsSaved] = useState(false);
 
     const handleDoubleClick = (row) => {
-        console.log ("click");
-        console.log (row);
-
         const grupoEncontrado = gruposHorarios.find(
             g => Number(g.numero) === Number(row.grupo)
         );
 
         if (grupoEncontrado) {
-            console.log("Grupo completo:", grupoEncontrado);
+            setGruposHorarioSelected({ ...grupoEncontrado });
         } else {
             console.log("Grupo no encontrado");
         }
+
     };
+
+    useEffect(() => {
+        if (gruposHorarioSelected !== null) {
+            setModalTipo(3);
+            setModalMensaje('Datos del grupo');
+        }
+    }, [gruposHorarioSelected]);
+
+    const validarDataGrupos = async (data) => {
+        const { grupo, cupos, dia1, horaEntrada1, horaSalida1, dia2, horaEntrada2, horaSalida2 } = data;
+        if (!grupo || !cupos || !dia1 || !horaEntrada1 || !horaSalida1) {
+            setModalTipo(1);
+            setModalMensaje('Por favor, complete los campos de número de grupo, cantidad de cupos y horario.');
+            return false;
+        }
+
+        if (dia2 && (!horaEntrada2 || !horaSalida2)) {
+            setModalTipo(1);
+            setModalMensaje('Ingrese el horario correspondiente para el día 2.');
+            return false;
+        }
+
+        if (horaEntrada1 > horaSalida1 || dia2 && (horaEntrada2 > horaSalida2)){
+            setModalTipo(1);
+            setModalMensaje('La hora de entrada no puede ser posterior a la hora de salida.');
+            return false;
+        }
+
+        return true;
+    }
+
+    const handleEditGroup = async (data) => {
+        const validacion = await validarDataGrupos(data);
+        if (validacion === false) return;
+
+        const { grupo, cupos, dia1, horaEntrada1, horaSalida1, dia2, horaEntrada2, horaSalida2 } = data;
+
+        try {
+            const horarios = [
+                { dia: dia1, horaEntrada: horaEntrada1, horaSalida: horaSalida1 }
+            ];
+            if (dia2 && horaEntrada2 && horaSalida2) {
+                horarios.push({ dia: dia2, horaEntrada: horaEntrada2, horaSalida: horaSalida2 });
+            }
+
+            const nuevo_grupo = {
+                "codigo_curso": codigo,
+                "numero": grupo,
+                "cupos":cupos,
+                "horarios": horarios,
+            }
+
+            await axios.put(`${API_URL}/grupos/update_grupo`, nuevo_grupo, {
+                withCredentials: true,
+            });
+
+            setModalTipo(1);
+            setModalMensaje('Grupo editado exitosamente.');
+        } catch (err) {
+            setModalTipo(1);
+            setModalMensaje('Error al editar grupo.');
+        }
+    }
 
     const save = async () => {
         // Validar que nombre y código no estén vacíos (ni solo espacios)
@@ -367,24 +429,10 @@ const EditCurso = () => {
     }
 
     const handleAddGroupData = async (data) => {
+        const validacion = await validarDataGrupos(data);
+        if (validacion === false) return;
+
         const { grupo, cupos, dia1, horaEntrada1, horaSalida1, dia2, horaEntrada2, horaSalida2 } = data;
-        if (!grupo || !cupos || !dia1 || !horaEntrada1 || !horaSalida1) {
-            setModalTipo(1);
-            setModalMensaje('Por favor, complete los campos de número de grupo, cantidad de cupos y horario.');
-            return;
-        }
-
-        if (dia2 && (!horaEntrada2 || !horaSalida2)) {
-            setModalTipo(1);
-            setModalMensaje('Ingrese el horario correspondiente para el día 2.');
-            return;
-        }
-
-        if (horaEntrada1 > horaSalida1 || dia2 && (horaEntrada2 > horaSalida2)){
-            setModalTipo(1);
-            setModalMensaje('La hora de entrada no puede ser posterior a la hora de salida.');
-            return;
-        }
 
         try {
             const horarios = [
@@ -576,23 +624,28 @@ const EditCurso = () => {
                         || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'
                         || modalMensaje === "Ya existe un grupo con ese número."){
                         handleAddGroup();
+                    } else if (modalMensaje === 'Grupo editado exitosamente.'){
+                        loadGrupos ();
+                        setModalMensaje('');
                     } else {
                         setModalMensaje('');
-                    if (isSaved) {
-                        setIsSaved(false);
-                        navigate('/cursos');
-                    }
+                        if (isSaved) {
+                            setIsSaved(false);
+                            navigate('/cursos');
+                        }
                     }
                 }}
                 onConfirm={async (newGroup) => {
                     if (modalTipo === 3) {
-                        await handleAddGroupData (newGroup);
+                        if (modalMensaje === 'Datos del grupo') await handleEditGroup (newGroup);
+                        else await handleAddGroupData (newGroup);
                     } else if (modalMensaje === "¿Está seguro de que desea continuar con la edición del curso?"){
                         await save ();
                     } else{
                         await handleDeleteGroup ();
                     }
                 }}
+                {...(modalMensaje === 'Datos del grupo' ? { data: gruposHorarioSelected } : {})}
             />
         </div>
     );
