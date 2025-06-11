@@ -29,9 +29,10 @@ const EditCurso = () => {
 
     const [isLoading, setIsLoading] = useState(true);
 
+    const [gruposHorarios, setGruposHorarios] = useState ([]);
+
     const loadCursosLevantables = async (inputValue) => {
         try {
-            setIsLoading (true);
             const response_posibles = await axios.get(`${API_URL}/curso/posibles_levantar`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
@@ -74,14 +75,11 @@ const EditCurso = () => {
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
-        } finally {
-            setIsLoading (false);
         }
     };
 
     const loadCursosIndispensables = async (inputValue) => {
         try {
-            setIsLoading (true);
             const response_indispensables = await axios.get(`${API_URL}/curso/indispensables`, {
                 params: { codigo_curso_matricular: curso.codigo},
                 withCredentials: true,
@@ -124,8 +122,6 @@ const EditCurso = () => {
         } catch (error) {
             console.error('Error cargando cursos:', error);
             return [];
-        } finally {
-            setIsLoading (false);
         }
     };
 
@@ -176,6 +172,7 @@ const EditCurso = () => {
             });
 
             const grupos = response.data;
+            setGruposHorarios(grupos);
 
             const gruposFormateados = grupos.map(grupo => ({
                 grupo: grupo.numero,
@@ -188,7 +185,8 @@ const EditCurso = () => {
             console.error('Error cargando grupos:', error);
             return [];
         } finally {
-            setIsLoading (false);
+            if (cursosIndispensables && cursosLevantamiento)
+                setIsLoading (false);
         }
     };
 
@@ -214,6 +212,16 @@ const EditCurso = () => {
     const handleDoubleClick = (row) => {
         console.log ("click");
         console.log (row);
+
+        const grupoEncontrado = gruposHorarios.find(
+            g => Number(g.numero) === Number(row.grupo)
+        );
+
+        if (grupoEncontrado) {
+            console.log("Grupo completo:", grupoEncontrado);
+        } else {
+            console.log("Grupo no encontrado");
+        }
     };
 
     const save = async () => {
@@ -224,6 +232,7 @@ const EditCurso = () => {
             return;
         }
         try {
+            setIsLoading (true);
             const payload = {
                 nombre: nombre.trim(),
                 estado: (estado === 'Habilitado') ? true : false,
@@ -262,7 +271,6 @@ const EditCurso = () => {
     const saveClick = async () => {
         setModalTipo(2);
         setModalMensaje('¿Está seguro de que desea continuar con la edición del curso?');
-        setModalVisible(true);  // Mostrar el modal
     };
 
     const headers = [
@@ -289,20 +297,52 @@ const EditCurso = () => {
 
     const handleDeleteGroup = async() => {
         try {
-            const selectedDelete = selectedRows.map(index => data[index].grupo);
+            // Obtener los grupos completos a eliminar desde gruposHorarios, usando el grupo.numero de `data`
+            const selectedDelete = selectedRows.map(index => {
+                const grupoNumero = data[index].grupo;
+                return gruposHorarios.find(g => String(g.numero) === String(grupoNumero)) || {};
+            }).filter(g => g.numero && g.codigo_curso); // filtrar objetos incompletos
 
-            setGrupoDeleted(prev => [...prev, ...selectedDelete]);
+            // Agregar a grupoDeleted, evitando duplicados
+            setGrupoDeleted(prev => {
+                const nuevos = selectedDelete.filter(sel =>
+                    !prev.some(
+                        g =>
+                            String(g.numero) === String(sel.numero) &&
+                            String(g.codigo_curso) === String(sel.codigo_curso)
+                    )
+                );
+                return [...prev, ...nuevos];
+            });
 
-            const newData = data.filter(item => !selectedDelete.includes(item.grupo));
-
+            // Filtrar data eliminando los seleccionados
+            const newData = data.filter(item =>
+                !selectedDelete.some(
+                    sel => String(sel.numero) === String(item.grupo)
+                )
+            );
             setData(newData);
+
+            // Filtrar gruposHorarios eliminando los seleccionados
+            setGruposHorarios(prev =>
+                prev.filter(
+                    grupo =>
+                        !selectedDelete.some(
+                            sel =>
+                                String(sel.numero) === String(grupo.numero) &&
+                                String(sel.codigo_curso) === String(grupo.codigo_curso)
+                        )
+                )
+            );
+
+            // Limpiar selección y actualizar modal
             setSelectedRows([]);
             setModalTipo(1);
 
             if (selectedDelete.length > 1) {
                 setModalMensaje('Los grupos fueron eliminados exitosamente.');
             } else {
-                setModalMensaje(`El grupo ${selectedDelete[0]} fue eliminado exitosamente.`);
+                setModalMensaje(`El grupo ${selectedDelete[0].numero} fue eliminado exitosamente.`);
             }
         } catch (err) {
             console.error(err);
@@ -360,29 +400,46 @@ const EditCurso = () => {
                     "cupos":cupos,
                     "horarios": horarios,
                 }
-            
-            setGrupo(prevGrupos => {
-                const yaExiste = prevGrupos.some(
-                    grupo => grupo.numero === nuevo_grupo.numero && grupo.codigo_curso === nuevo_grupo.codigo_curso
-                );
-                return yaExiste ? prevGrupos : [...prevGrupos, nuevo_grupo];
-            });
 
-           
-            setData(prevData => [...prevData, { 
-                grupo: nuevo_grupo["numero"], 
-                cupos: nuevo_grupo["cupos"] 
-            }]);
-
-            setGrupoDeleted(prev =>
-                prev.filter(
-                    grupo =>
-                    grupo.numero !== nuevo_grupo.numero || grupo.codigo_curso !== nuevo_grupo.codigo_curso
-                )
+            const yaExiste = gruposHorarios.some(
+                grupo =>
+                    String(grupo.numero) === String(nuevo_grupo.numero) &&
+                    String(grupo.codigo_curso) === String(nuevo_grupo.codigo_curso)
             );
 
-            setModalTipo(1);
-            setModalMensaje('Grupo guardado exitosamente.');
+            if (yaExiste) {
+                setModalTipo(1);
+                setModalMensaje("Ya existe un grupo con ese número.");
+            } else {
+                setGruposHorarios(prev => [...prev, nuevo_grupo]);
+
+                setGrupo(prev => {
+                    const yaExiste = prev.some(
+                        g =>
+                            String(g.numero) === String(nuevo_grupo.numero) &&
+                            String(g.codigo_curso) === String(nuevo_grupo.codigo_curso)
+                    );
+                    return yaExiste ? prev : [...prev, nuevo_grupo];
+                });
+
+                setData(prevData => [
+                    ...prevData,
+                    {
+                        grupo: nuevo_grupo.numero,
+                        cupos: nuevo_grupo.cupos
+                    }
+                ]);
+
+                setGrupoDeleted(prev =>
+                    prev.filter(
+                        grupo =>
+                            String(grupo.numero) !== String(nuevo_grupo.numero) ||
+                            String(grupo.codigo_curso) !== String(nuevo_grupo.codigo_curso)
+                    )
+                );
+                setModalTipo(1);
+                setModalMensaje('Grupo guardado exitosamente.');
+            }
 
         } catch (err) {
             setModalTipo(1);
@@ -390,13 +447,17 @@ const EditCurso = () => {
         }
     };
 
-    /*if (isLoading) {
+    useEffect(() => {
+        console.log(gruposHorarios); // Se ejecuta cada vez que grupos cambia
+    }, [gruposHorarios]);
+
+    if (isLoading) {
         return (
             <div className="dashboard-container">
                 <div className="loading-spinner"></div>
             </div>
         );
-    }*/
+    }
 
     return (
         <div className="edit-curso-container">
@@ -502,7 +563,7 @@ const EditCurso = () => {
                     </table>
 
                     <button className="edit-curso-save-btn" onClick={saveClick}>
-                        Guardar curso
+                        Guardar cambios
                     </button>
                 </div>
             </div>
@@ -512,7 +573,8 @@ const EditCurso = () => {
                 onClose={() => {
                     if (modalMensaje === "Por favor, complete los campos de número de grupo, cantidad de cupos y horario." 
                         || modalMensaje === 'Ingrese el horario correspondiente para el día 2.'
-                        || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'){
+                        || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'
+                        || modalMensaje === "Ya existe un grupo con ese número."){
                         handleAddGroup();
                     } else {
                         setModalMensaje('');
