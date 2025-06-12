@@ -32,6 +32,8 @@ const EditCurso = () => {
     const [gruposHorarios, setGruposHorarios] = useState ([]);
     const [gruposHorarioSelected, setGruposHorarioSelected] = useState (null);
 
+    const [hayCambios, setCambios] = useState (false);
+
     const loadCursosLevantables = async (inputValue) => {
         try {
             const response_posibles = await axios.get(`${API_URL}/curso/posibles_levantar`, {
@@ -173,7 +175,6 @@ const EditCurso = () => {
             });
 
             const grupos = response.data;
-            console.log (grupos);
             setGruposHorarios(grupos);
 
             const gruposFormateados = grupos.map(grupo => ({
@@ -408,6 +409,7 @@ const EditCurso = () => {
             } else {
                 setModalMensaje(`El grupo ${selectedDelete[0].numero} fue eliminado exitosamente.`);
             }
+            setCambios (true);
         } catch (err) {
             console.error(err);
             setModalTipo(1);
@@ -438,10 +440,10 @@ const EditCurso = () => {
 
         try {
             const horarios = [
-                { dia: dia1, hora_entrada: horaEntrada1, hora_salida: horaSalida1 }
+                { dia: dia1, horaEntrada: horaEntrada1, horaSalida: horaSalida1 }
             ];
             if (dia2 && horaEntrada2 && horaSalida2) {
-                horarios.push({ dia: dia2, hora_entrada: horaEntrada2, hora_salida: horaSalida2 });
+                horarios.push({ dia: dia2, horaEntrada: horaEntrada2, horaSalida: horaSalida2 });
             }
 
             const nuevo_grupo = {
@@ -461,6 +463,7 @@ const EditCurso = () => {
                 setModalTipo(1);
                 setModalMensaje("Ya existe un grupo con ese número.");
             } else {
+                setCambios (true);
                 setGruposHorarios(prev => [...prev, nuevo_grupo]);
                 setGrupo(prev => {
                     const yaExiste = prev.some(
@@ -496,9 +499,14 @@ const EditCurso = () => {
         }
     };
 
-    useEffect(() => {
-        console.log(gruposHorarios); // Se ejecuta cada vez que grupos cambia
-    }, [gruposHorarios]);
+    const confirmAction = async () => {
+        if (hayCambios){
+            setModalTipo(2);
+            setModalMensaje('Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?');
+        } else {
+            navigate('/cursos');
+        }
+    }
 
     if (isLoading) {
         return (
@@ -511,9 +519,11 @@ const EditCurso = () => {
     return (
         <div className="edit-curso-container">
             <div className="edit-curso-header">
-                <Link to={'/cursos'} className="edit-curso-icon-link">
-                    <IoIosArrowBack className="edit-curso-header-icon" />
-                </Link>
+                <IoIosArrowBack
+                    className="perfil-header-icon-back"
+                    onClick={confirmAction}
+                    title="Cancelar edición"
+                />
                 <h1 className='edit-curso-title'>Editar curso</h1>
             </div>
             <div className="edit-curso-data">
@@ -625,6 +635,8 @@ const EditCurso = () => {
                         || modalMensaje === 'La hora de entrada no puede ser posterior a la hora de salida.'
                         || modalMensaje === "Ya existe un grupo con ese número."){
                         handleAddGroup();
+                    } else if (modalMensaje === 'Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?'){
+                        navigate('/cursos');
                     } else {
                         setModalMensaje('');
                         if (isSaved) {
@@ -637,7 +649,8 @@ const EditCurso = () => {
                     if (modalTipo === 3) {
                         if (modalMensaje === 'Datos del grupo') await handleEditGroup (newGroup);
                         else await handleAddGroupData (newGroup);
-                    } else if (modalMensaje === "¿Está seguro de que desea continuar con la edición del curso?"){
+                    } else if (modalMensaje === "¿Está seguro de que desea continuar con la edición del curso?"
+                            || modalMensaje === 'Tiene cambios sin guardar, ¿desea guardar los cambios antes de salir?'){
                         await save ();
                     } else{
                         await handleDeleteGroup ();
