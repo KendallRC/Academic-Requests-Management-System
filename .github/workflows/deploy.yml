@@ -24,13 +24,7 @@ jobs:
             git reset --hard
             git pull origin main
 
-            # Detener Gunicorn si está corriendo
-            if [ -f /tmp/gunicorn.pid ]; then
-              echo "Deteniendo Gunicorn..."
-              kill $(cat /tmp/gunicorn.pid) || true
-              rm /tmp/gunicorn.pid
-            fi
-
-            # Activar entorno virtual y ejecutar Gunicorn en segundo plano
-            cd Backend/app
-            nohup ../venv/bin/gunicorn -w 4 -b 0.0.0.0:8000 --pid /tmp/gunicorn.pid app:app > gunicorn.log 2>&1 &
+            echo "Reiniciando el servicio systemd..."
+            sudo systemctl daemon-reload
+            sudo systemctl restart levantamientos.service
+            sudo systemctl status levantamientos.service --no-pager
