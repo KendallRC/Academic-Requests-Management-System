@@ -20,7 +20,7 @@ class EstadisticasRepository:
 
         # anteproyectos pendientes
         pendientes = db.session.query(func.count()).filter(
-            Anteproyecto.estado_anteproyecto.has(descripcion="En revisión")
+            Anteproyecto.estado_anteproyecto.has(descripcion="Esperando Correcciones")
         ).scalar()
 
         # revisados
