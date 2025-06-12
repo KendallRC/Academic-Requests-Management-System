@@ -209,7 +209,7 @@ const Anteproyecto = () => {
             <td
                 className={`status-badge ${
                     row.estado === 'Aprobado' ? 'approved' : 
-                    row.estado === 'Esperando correcciones' ? 'pending' : 
+                    row.estado === 'Esperando Correcciones' ? 'pending' : 
                     'rejected'
                 }`}
             >
