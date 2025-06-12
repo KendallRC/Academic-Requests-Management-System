@@ -1,12 +1,21 @@
-# React + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Arquitectura del Frontend
 
-Currently, two official plugins are available:
+El frontend está desarrollado con **React**, utilizando una arquitectura basada en componentes funcionales y hooks para manejar el estado, efectos y la lógica de la interfaz de usuario.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Gestión de Estado
 
-## Expanding the ESLint configuration
+Se emplean hooks personalizados para manejar el estado global o específico, por ejemplo, para obtener y gestionar la información del usuario autenticado.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Comunicación con la API
+
+Se utiliza la librería **Axios** configurada para manejar solicitudes HTTP tanto en entornos de desarrollo como de producción, incluyendo interceptores para redireccionar en caso de sesión expirada (error 401).
+
+## Componentes Principales
+
+El frontend incluye componentes reutilizables como tablas genéricas con selección múltiple, modales para mensajes, y formularios para solicitudes de levantamiento o inclusión.
+
+## Routing
+
+El enrutamiento está manejado con React Router, definiendo rutas para distintas vistas como inicio, login, dashboard, historial, gestión de usuarios, cursos, solicitudes, perfil y otros módulos del sistema.
