@@ -131,6 +131,18 @@ class LevantamientosService:
     def update_solicitud(id_solicitud, situacion_especial, nuevo_curso_matricular, 
                          nuevo_curso_levantar):
         
+        solicitudes_existentes = SolicitudesLevantamientoRepository.get_solicitud_filter_by_cursos(nuevo_curso_matricular,
+                                                                                              nuevo_curso_levantar)
+        
+        solicitud_anterior = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(id_solicitud)
+        
+        periodo = solicitud_anterior.solicitud_data.periodo
+        anho = solicitud_anterior.solicitud_data.anho
+        
+        for existente in solicitudes_existentes:
+            if existente.solicitud_data.periodo == periodo and existente.solicitud_data.anho == anho:
+                return False, "Ya existe una solicitud para el curso a matricular y levantar en este periodo"
+        
         result = SolicitudesLevantamientoRepository.update_solicitud(
             id_solicitud, situacion_especial, nuevo_curso_matricular, nuevo_curso_levantar
         )
@@ -215,6 +227,14 @@ class LevantamientosService:
             periodo = recepcion_solicitudes.periodo
             
             anho = recepcion_solicitudes.anho
+            
+            
+        solicitudes_existentes = SolicitudesLevantamientoRepository.get_solicitud_filter_by_cursos(curso_matricular,
+                                                                                              curso_levantar)
+        
+        for existente in solicitudes_existentes:
+            if existente.solicitud_data.periodo == periodo and existente.solicitud_data.anho == anho:
+                return False, "Ya existe una solicitud para el curso a matricular y levantar en este periodo"
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
         

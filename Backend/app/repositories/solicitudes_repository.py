@@ -197,6 +197,11 @@ class SolicitudesLevantamientoRepository:
         return SolicitudesLevantamiento.query.filter_by(solicitud=id_solicitud).first()
     
     @staticmethod
+    def get_solicitud_filter_by_cursos(curso_matricular, curso_levantar):
+        return SolicitudesLevantamiento.query.filter_by(curso_matricular=curso_matricular, curso_levantar=curso_levantar
+                                                    ).all()
+    
+    @staticmethod
     def update_estado(id_solicitud, estado):
        
         try:
@@ -332,9 +337,17 @@ class SolicitudesInclusionRepository:
     def get_solicitud_filter_by_curso_grupo(curso_matricular, numero_grupo):
         return SolicitudesInclusion.query.filter_by(curso=curso_matricular, 
                                                     numero_grupo=numero_grupo).all()
+        
+        
+    @staticmethod
+    def get_solicitud_filter_by_curso(curso_matricular):
+        return SolicitudesInclusion.query.filter_by(curso=curso_matricular, 
+                                                    ).all()
     
     @staticmethod
     def update_solicitud(id_solicitud, curso, grupo, requiere_levantamiento, situacion_especial):
+        
+        
         try:
             solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(id_solicitud)
             solicitud.curso = curso

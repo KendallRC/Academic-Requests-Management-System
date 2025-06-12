@@ -56,7 +56,7 @@ class CursosService:
         for grupo in grupos:
          
             existente = GruposRepository.get_grupo(codigo, grupo["numero"])
-            if existente and existente.activo is False:
+            if existente is None or existente.activo is False:
                 CursosService.crear_grupo(grupo)
             
         return True
