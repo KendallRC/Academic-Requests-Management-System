@@ -329,7 +329,7 @@ const Anteproyecto = () => {
                             >
                                 <option value="" disabled>Seleccione un estado</option>
                                 <option value="Aprobado">Aprobado</option>
-                                <option value="Esperando correcciones">Esperando correcciones</option>
+                                <option value="Esperando Correcciones">Esperando correcciones</option>
                                 <option value="Rechazado">Rechazado</option>
                             </select>
                         </div>
