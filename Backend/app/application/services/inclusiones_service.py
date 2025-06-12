@@ -296,11 +296,12 @@ class InclusionesService():
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, grupo, True)
             if inclusion is None:
                 return False, "No se pudo guardar la solicitud de inclusion"
-            levantamiento = LevantamientosService.create_solicitud(solicitud, carne, periodo, anho, 
+            levantamiento, response = LevantamientosService.create_solicitud(solicitud, carne, periodo, anho, 
                                                                    curso_matricular, curso_levantar, 
                                                                    situacion_especial)
             if levantamiento is False:
-                return False, "No se pudo guardar el levantamiento"
+                SolicitudesInclusionRepository.delete(solicitud.id)
+                return False, "Error al crear el levantamiento ", + response
         else:
             inclusion = SolicitudesInclusionRepository.save_to_db(solicitud.id, curso_matricular, 
                                                                   grupo, False)
