@@ -498,17 +498,16 @@ const ModalMensaje = ({ tipo, mensaje, onClose, onConfirm, data: initialData, on
                                 <img src={inclusion_img3} alt="Ayuda Visual" />
                             </div>
                             <div className="modal-ayuda-paso">
-                                <p className="modal-texto">4. Va llegar un correo electrónico a su cuenta @estudiantec con el informe de matricula, para obtener el informe de matricula se puede imprimir presionando los tres punto en la esquina superior derecha. </p>
+                                <p className="modal-texto">4. Va llegar un correo electrónico a su cuenta @estudiantec con el informe de matricula. Para obtener el informe de matricula presione los tres punto en la esquina superior derecha.</p>
                                 <img src={inclusion_img4} alt="Ayuda Visual" />
                             </div>
                             <div className="modal-ayuda-paso">
+                                <p className="modal-texto">5. Seleccione la opcion de imprimir el correo. </p>
                                 <img src={inclusion_img5} alt="Ayuda Visual" />
                             </div>
                             <div className="modal-ayuda-paso">
+                                <p className="modal-texto">6. En la ventana para imprimir el informe, como impresora, seleccione "Guardar como pdf". </p>
                                 <img src={inclusion_img6} alt="Ayuda Visual" />
-                            </div>
-                            <div className="modal-ayuda-paso">
-                                <p className="modal-texto">5. Una vez que se descargue el archivo, vuelva a la pagina con el formulario con su inclusión y cargue el archivo descargado. </p>
                             </div>
                         </div>
                     )}
