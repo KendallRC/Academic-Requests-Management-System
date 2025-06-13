@@ -324,7 +324,7 @@ class InclusionesService():
         
         solicitudes_existentes = SolicitudesInclusionRepository.get_solicitud_filter_by_curso(curso)
         
-        carne = solicitud.solicitud_data.carne      
+        carne = solicitud.solicitud_data.carne_estudiante      
         
         for existente in solicitudes_existentes:  
             
