@@ -212,7 +212,7 @@ class SolicitudesLevantamientoRepository:
         except Exception as e:
             db.session.rollback()
             return False
-
+   
     @staticmethod
     def update_solicitud(id_solicitud, situacion_especial, nuevo_curso_matricular, 
                          nuevo_curso_levantar):
@@ -359,7 +359,8 @@ class SolicitudesInclusionRepository:
         except Exception as e:
             print(f"Error actualizando solicitud de inclusión: {e}")
             return None
-    
+        
+ 
     @staticmethod
     def delete(solicitud_id):
         try:

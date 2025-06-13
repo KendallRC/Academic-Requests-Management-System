@@ -324,12 +324,14 @@ class InclusionesService():
         
         solicitudes_existentes = SolicitudesInclusionRepository.get_solicitud_filter_by_curso(curso)
         
-        carne = solicitud.solicitud_data.carne_estudiante      
+        carne = solicitud.solicitud_data.carne_estudiante     
         
         for existente in solicitudes_existentes:  
             
             if (existente.solicitud_data.anho == anho and existente.solicitud_data.periodo == periodo and 
-                existente.solicitud_data.carne_estudiante == carne):
+                existente.solicitud_data.carne_estudiante == carne and existente.solicitud != id_solicitud):
+                
+                
                 return False, "Ya existe una solicitud para el curso en este periodo"
 
         # Actualizar datos de inclusiÃ³n

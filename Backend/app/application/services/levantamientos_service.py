@@ -144,7 +144,7 @@ class LevantamientosService:
         for existente in solicitudes_existentes:
             
             if (existente.solicitud_data.anho == anho and existente.solicitud_data.periodo == periodo and 
-                existente.solicitud_data.carne_estudiante == carne):
+                existente.solicitud_data.carne_estudiante == carne and existente.solicitud != id_solicitud):
                 return False, "Ya existe una solicitud para el curso a matricular y levantar en este periodo"
         
         result = SolicitudesLevantamientoRepository.update_solicitud(
