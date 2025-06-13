@@ -142,8 +142,9 @@ class LevantamientosService:
         carne = solicitud_anterior.solicitud_data.carne_estudiante
         
         for existente in solicitudes_existentes:
+            
             if (existente.solicitud_data.anho == anho and existente.solicitud_data.periodo == periodo and 
-                existente.solicitud_data.carne == carne):
+                existente.solicitud_data.carne_estudiante == carne):
                 return False, "Ya existe una solicitud para el curso a matricular y levantar en este periodo"
         
         result = SolicitudesLevantamientoRepository.update_solicitud(
@@ -237,7 +238,7 @@ class LevantamientosService:
         
         for existente in solicitudes_existentes:
             if (existente.solicitud_data.anho == anho and existente.solicitud_data.periodo == periodo and 
-                existente.solicitud_data.carne == carne):
+                existente.solicitud_data.carne_estudiante == carne):
                 return False, "Ya existe una solicitud para el curso a matricular y levantar en este periodo"
         
         id_estado = EstadoSolicitudesRepository.get_estado_filter_by_nombre('Pendiente').id
