@@ -21,7 +21,7 @@ def create_app():
     app.config['SCHEDULER_TIMEZONE'] = 'UTC'
 
     # 🔹 Configuración del JWT
-    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=60)  # Ejemplo: 30 minutos
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(minutes=60)
     app.config["JWT_ACCESS_COOKIE_NAME"] = "access_token"
     app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "super-secret")  # clave secreta
 
