@@ -162,6 +162,7 @@ def validar_informe_matricula():
 @solicitud_bp.route('/inclusion/crear', methods=['POST'])
 @role_required('Estudiante', "Administrador")
 def crear_solicitud_inclusion():
+    
     data = request.get_json()
     
     carne = data.get('carne')

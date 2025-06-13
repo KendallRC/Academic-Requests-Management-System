@@ -91,17 +91,32 @@ class RecepcionSolicitudesInclusionRepository:
     
     def get_last_one():
         
-        prioridad_periodo = db.case(
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesInclusion.anho))
+            .scalar()
+        )
+        
+        # Paso 2: Prioridad de nombres de periodos
+        prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
+     
+        """prioridad_periodo = db.case(
         (RecepcionSolicitudesInclusion.periodo == 0, 3),
         (RecepcionSolicitudesInclusion.periodo == 1, 1),
         (RecepcionSolicitudesInclusion.periodo == 2, 2),
         else_=0  # en caso de error
+        )"""
+        
+        prioridad_case = db.case(
+            {nombre: idx for idx, nombre in enumerate(prioridad_nombres)},
+            value=Periodo.nombre,
+            else_=len(prioridad_nombres)
         )
 
-        # Consulta del periodo más reciente
         ultima_recepcion = (
-            RecepcionSolicitudesInclusion.query
-            .order_by(db.desc(RecepcionSolicitudesInclusion.anho), db.desc(prioridad_periodo))
+            db.session.query(RecepcionSolicitudesInclusion)
+            .join(Periodo, RecepcionSolicitudesInclusion.periodo == Periodo.id)
+            .filter(RecepcionSolicitudesInclusion.anho == ultimo_anho)
+            .order_by(prioridad_case)
             .first()
         )
         
@@ -213,17 +228,32 @@ class RecepcionSolicitudesLevantamientoRepository():
     
     def get_last_one():
         
-        prioridad_periodo = db.case(
-        (RecepcionSolicitudesLevantamiento.periodo == 0, 3),
-        (RecepcionSolicitudesLevantamiento.periodo == 1, 1),
-        (RecepcionSolicitudesLevantamiento.periodo == 2, 2),
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesLevantamiento.anho))
+            .scalar()
+        )
+        
+        # Paso 2: Prioridad de nombres de periodos
+        prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
+     
+        """prioridad_periodo = db.case(
+        (RecepcionSolicitudesInclusion.periodo == 0, 3),
+        (RecepcionSolicitudesInclusion.periodo == 1, 1),
+        (RecepcionSolicitudesInclusion.periodo == 2, 2),
         else_=0  # en caso de error
+        )"""
+        
+        prioridad_case = db.case(
+            {nombre: idx for idx, nombre in enumerate(prioridad_nombres)},
+            value=Periodo.nombre,
+            else_=len(prioridad_nombres)
         )
 
-        # Consulta del periodo más reciente
         ultima_recepcion = (
-            RecepcionSolicitudesLevantamiento.query
-            .order_by(db.desc(RecepcionSolicitudesLevantamiento.anho), db.desc(prioridad_periodo))
+            db.session.query(RecepcionSolicitudesLevantamiento)
+            .join(Periodo, RecepcionSolicitudesLevantamiento.periodo == Periodo.id)
+            .filter(RecepcionSolicitudesLevantamiento.anho == ultimo_anho)
+            .order_by(prioridad_case)
             .first()
         )
         

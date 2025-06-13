@@ -224,7 +224,7 @@ class LevantamientosService:
         if periodo is None or anho is None:
         
             recepcion_solicitudes = RecepcionSolicitudesLevantamientoRepository.get_last_one()
-            
+           
             if recepcion_solicitudes is None or recepcion_solicitudes.estado == False:
                 return False, "No se encontraron periodos de recepción"
             

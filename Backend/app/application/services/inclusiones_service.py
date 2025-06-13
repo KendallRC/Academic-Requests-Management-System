@@ -272,7 +272,7 @@ class InclusionesService():
     def create_solicitud(carne, curso_matricular, grupo, curso_levantar, situacion_especial):
         
         recepcion_solicitudes = RecepcionSolicitudesInclusionRepository.get_last_one()
-        
+      
         if recepcion_solicitudes is None or recepcion_solicitudes.estado == False:
             return False, "No se encontraron periodos de recepción"
         
