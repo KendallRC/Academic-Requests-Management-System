@@ -33,14 +33,16 @@ class InclusionesService():
         anho = solicitud_inclusion.solicitud_data.anho
         retroalimentacion = solicitud_inclusion.solicitud_data.retroalimentacion
         
-        if solicitud_inclusion.curso_rel.nombre == "Practica Profesional":
+        lista_nombres_proyecto = ["Proyecto de graduación", "Practica Profesional"]
+        
+        if solicitud_inclusion.curso_rel.nombre in lista_nombres_proyecto:
             anteproyecto = solicitud_inclusion.solicitud_data.estudiante.anteproyectos
             
             if anteproyecto != None:
                 estado_anteproyecto = anteproyecto[0].estado_anteproyecto.descripcion
                 
-                if estado_anteproyecto == 'Rechazado':
-                    retroalimentacion += "El anteproyecto ha sido rechazado\n"
+                if estado_anteproyecto == 'Rechazado' or estado_anteproyecto == 'Esperando Correcciones':
+                    retroalimentacion += "El anteproyecto no ha sido aprobado\n"
                     result = InclusionesService._save_solicitud(id_solicitud, "Rechazada", retroalimentacion)
         
                     if result is False:
