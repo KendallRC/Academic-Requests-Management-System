@@ -204,6 +204,7 @@ class InclusionesService():
 
     @staticmethod
     def validate_informe_matricula(file, carne, periodo, anho):
+
         
         try:
             informe_matricula = get_horario(file) 
@@ -229,7 +230,8 @@ class InclusionesService():
                                "Periodo | Año Informe: " + periodo_informe + " | " + str(anho_informe) 
                                )                        
                              
-            periodo = PeriodoRepository.get_periodo_filter_by_id(periodo).id
+            periodo = PeriodoRepository.get_periodo_filter_by_nombre(periodo).id
+
             return InclusionesService._save_informe(informe_matricula, carne, periodo, anho)
         except:
             return False, "Error al validar el archivo"

@@ -144,7 +144,7 @@ def validar_informe_matricula():
     carne = request.form.get('carne')
     periodo = request.form.get('periodo')
     anho = request.form.get('anho')
-   
+    
     # Validación básica del archivo
     if not archivo or archivo.filename == '' or not archivo.filename.lower().endswith('.pdf'):
         return {'error': 'Archivo PDF inválido o faltante'}, 400
