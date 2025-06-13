@@ -113,15 +113,19 @@ class RecepcionSolicitudesLevantamientoRepository():
     @staticmethod
     def create(fecha_inicial, fecha_final, 
                                      periodo, estado, anho):
+        
+      
         nueva_solicitud = RecepcionSolicitudesLevantamiento(fecha_inicial=fecha_inicial, 
                            fecha_final=fecha_final, periodo=periodo,
                            estado=estado, anho=anho)
         
+    
         try:
             db.session.add(nueva_solicitud)
             db.session.commit()
             return nueva_solicitud
-        except:
+        except Exception as e:
+            print("Error ", e)
             db.session.rollback()
             return None
     
@@ -172,15 +176,20 @@ class RecepcionSolicitudesLevantamientoRepository():
     
 
     def cambiar_estado_levantamiento_por_periodo_y_anho(periodo, anho):
+        
+        
         recepcion = RecepcionSolicitudesLevantamiento.query.filter_by(anho=anho, periodo=periodo).first()
-
+        
+     
         if not recepcion:
             periodo = Periodo.query.filter_by(id=periodo).first()
-            if periodo == "Semestre I":
+            if periodo and periodo.nombre == "Semestre I":
                 mes_actual = datetime.now().month
                 if mes_actual == 12:
                     anho += 1
-            recepcion = RecepcionSolicitudesLevantamientoRepository.create(None, None, periodo, False, anho)
+            recepcion = RecepcionSolicitudesLevantamientoRepository.create(None, None, periodo.id, False, anho)
+            
+        
 
         recepcion.estado = not recepcion.estado
         db.session.commit()

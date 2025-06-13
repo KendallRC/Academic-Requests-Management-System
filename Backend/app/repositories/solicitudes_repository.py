@@ -1,6 +1,6 @@
 from domain.solicitudes import (SolicitudesLevantamiento, EstadoSolicitudes, 
                                             SolicitudesInclusion, Solicitudes, TipoSolicitudes)
-from domain.recepcion_solicitudes import Periodo
+from domain.recepcion_solicitudes import Periodo, RecepcionSolicitudesInclusion, RecepcionSolicitudesLevantamiento
 from extensions import db
 from sqlalchemy.orm import joinedload
 
@@ -147,9 +147,15 @@ class SolicitudesLevantamientoRepository:
     def get_last_solicitudes():
         
         # Paso 1: Obtener el último año registrado
-        ultimo_anho = (
+        """ultimo_anho = (
             db.session.query(db.func.max(Solicitudes.anho))
             .join(SolicitudesLevantamiento, Solicitudes.id == SolicitudesLevantamiento.solicitud)
+            .scalar()
+        )"""
+        
+        # Paso 1: Obtener el último año desde la tabla recepcion_solicitudes_inclusion
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesLevantamiento.anho))
             .scalar()
         )
 
@@ -157,12 +163,25 @@ class SolicitudesLevantamientoRepository:
         prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
 
         # Paso 3: Obtener el periodo con prioridad, que tenga solicitudes_levantamiento
-        periodo_prioritario = (
+        """periodo_prioritario = (
             db.session.query(Periodo)
             .join(Solicitudes, Solicitudes.periodo == Periodo.id)
             .join(SolicitudesLevantamiento, SolicitudesLevantamiento.solicitud == Solicitudes.id)
             .filter(
                 Solicitudes.anho == ultimo_anho,
+                Periodo.nombre.in_(prioridad_nombres)
+            )
+            .order_by(
+                db.func.field(Periodo.nombre, *prioridad_nombres)
+            )
+            .first()
+        )
+        """
+        periodo_prioritario = (
+            db.session.query(Periodo)
+            .join(RecepcionSolicitudesLevantamiento, RecepcionSolicitudesLevantamiento.periodo == Periodo.id)
+            .filter(
+                RecepcionSolicitudesLevantamiento.anho == ultimo_anho,
                 Periodo.nombre.in_(prioridad_nombres)
             )
             .order_by(
@@ -285,9 +304,15 @@ class SolicitudesInclusionRepository:
         tipo = TipoSolicitudesRepository.get_tipo_filter_by_name("Inclusion").id
             
         # Paso 1: Obtener el último año registrado con tipo 1
-        ultimo_anho = (
+        """ultimo_anho = (
             db.session.query(db.func.max(Solicitudes.anho))
             .filter(Solicitudes.tipo == tipo)
+            .scalar()
+        )"""
+        
+        # Paso 1: Obtener el último año desde la tabla recepcion_solicitudes_inclusion
+        ultimo_anho = (
+            db.session.query(db.func.max(RecepcionSolicitudesInclusion.anho))
             .scalar()
         )
         
@@ -295,12 +320,26 @@ class SolicitudesInclusionRepository:
         prioridad_nombres = ["Verano", "Semestre II", "Semestre I"]
 
         # Paso 3: Obtener el ID del primer periodo disponible por prioridad y tipo 1
-        periodo_prioritario = (
+        
+        """periodo_prioritario = (
             db.session.query(Periodo)
             .join(Solicitudes, Solicitudes.periodo == Periodo.id)
             .filter(
                 Solicitudes.tipo == tipo,
                 Solicitudes.anho == ultimo_anho,
+                Periodo.nombre.in_(prioridad_nombres)
+            )
+            .order_by(
+                db.func.field(Periodo.nombre, *prioridad_nombres)
+            )
+            .first()
+        )"""
+        
+        periodo_prioritario = (
+            db.session.query(Periodo)
+            .join(RecepcionSolicitudesInclusion, RecepcionSolicitudesInclusion.periodo == Periodo.id)
+            .filter(
+                RecepcionSolicitudesInclusion.anho == ultimo_anho,
                 Periodo.nombre.in_(prioridad_nombres)
             )
             .order_by(
