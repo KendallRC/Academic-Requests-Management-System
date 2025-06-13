@@ -17,6 +17,7 @@ const Anteproyecto = () => {
     const [data, setData] = useState([]);
     const [filteredData, setFilteredData] = useState([]); // Initialize as empty, useEffect will populate
     const [isLoading, setIsLoading] = useState(true); 
+    const [isLoadingAnteproyecto, setIsLoadingAnteproyecto] = useState(false); 
 
     const [searchTerm, setSearchTerm] = useState(''); // Added state for search term
 
@@ -86,6 +87,7 @@ const Anteproyecto = () => {
         try {
             const formData = new FormData();
             formData.append('archivo', file); 
+            setIsLoadingAnteproyecto (true);
 
             await axios.post(`${API_URL}/anteproyectos/anteproyectos_excel`, formData, {
                 withCredentials: true,
@@ -99,6 +101,8 @@ const Anteproyecto = () => {
         } catch (error) {
             console.error("Error al enviar archivo:", error);
             setModalMensaje(`Ocurrió un error cargando los datos, por favor intente de nuevo. Verifique que el archivo contenga las columnas: Carnet, Empresa, Actividad de empresa, y Estado del proyecto.`);
+        } finally{
+            setIsLoadingAnteproyecto (false);
         }
 
 
@@ -167,6 +171,7 @@ const Anteproyecto = () => {
         };
 
         try {
+            setIsLoadingAnteproyecto (true);
             await axios.post(`${API_URL}/anteproyectos/agregar_anteproyecto`, {
                 carne: carne,
                 empresa: empresa,
@@ -182,6 +187,8 @@ const Anteproyecto = () => {
             console.log(mensaje);
             setModalTipo (1);
             setModalMensaje (mensaje);
+        } finally {
+            setIsLoadingAnteproyecto (false);
         }
 
         let newDataArray;
@@ -238,6 +245,11 @@ const Anteproyecto = () => {
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
         >
+            {isLoadingAnteproyecto && (
+                <div className="loading-overlay">
+                    <div className="loading-spinner"></div>
+                </div>
+            )}
             {isDragging && (
                 <div className="drag-overlay">
                     <p>Suelte su archivo aquí</p>
