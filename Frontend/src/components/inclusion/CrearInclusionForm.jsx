@@ -21,8 +21,13 @@ const CrearInclusionForm = () => {
     const [necesitaLevantar, setNecesitaLevantar] = useState(false);
     const [requisitoALevantar, setRequisitoALevantar] = useState('');
     const [situacionEspecial, setSituacionEspecial] = useState('');
+
     const [historialFile, setHistorialFile] = useState(null);
+    const [registroNotasFile, setRegistroNotasFile] = useState(null);
+    
     const [fileName, setFileName] = useState('');
+    const [fileNameRegistroNotas, setFileNameRegistroNotas] = useState('');
+
     const [periodo, setPeriodo] = useState('');
     const [anho, setAnho] = useState(new Date().getFullYear().toString());
     const [grupo, setGrupo] = useState('');
@@ -267,7 +272,7 @@ const CrearInclusionForm = () => {
     }, [isEditMode, solicitudToEdit, necesitaLevantar, cursoIncluir, cursosLevantablesOptions]);
 
 
-    const handleFileChange = (event) => {
+    const handleFileChangeInformeMatricula = (event) => {
         const file = event.target.files[0];
         if (file && file.type === "application/pdf") {
             setHistorialFile(file);
@@ -280,16 +285,32 @@ const CrearInclusionForm = () => {
         }
     };
 
+    const handleFileChangeRegistroNotas = (event) => {
+        const file = event.target.files[0];
+        if (file && file.type === "application/pdf") {
+            setRegistroNotasFile(file);
+            setFileNameRegistroNotas(file.name);
+        } else {
+            setRegistroNotasFile(null);
+            setFileNameRegistroNotas('');
+            setModalTipo (1);
+            setModalMensaje ("Por favor, cargue un archivo PDF.")
+        }
+    };
+
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         
-        if (!cursoIncluir || 
-            (necesitaLevantar === true && !requisitoALevantar) || 
+        if (
+            !cursoIncluir || 
+            (necesitaLevantar === true && !requisitoALevantar ) || 
+            (necesitaLevantar === true && !isEditMode && !registroNotasFile) || 
             (!isEditMode && !historialFile) || // PDF is mandatory for new submissions
             (!periodo || !anho || !grupo) // Periodo, año, and grupo are mandatory for new submissions
-           ) {
+        ) {
             setModalTipo (1);
-            setModalMensaje ("Por favor, complete todos los campos obligatorios: Curso, Grupo, Periodo, Año. El PDF del historial es obligatorio al crear una nueva solicitud.")
+            setModalMensaje ("Por favor, complete todos los campos obligatorios: Curso, Grupo, Periodo, Año. El PDF del historial es obligatorio al crear una nueva solicitud. Si tambien esta levantando requisitos, el PDF del registro de notas también es obligatorio.");
             return;
         }
         
@@ -304,19 +325,19 @@ const CrearInclusionForm = () => {
                 setModalMensaje ("No se pudo obtener el carnet del usuario para la validación del informe. Por favor, inicie sesión nuevamente.")
                 return;
             }
-
-            const formData = new FormData();
-            formData.append('informe', historialFile); // Backend expects the file under the key 'informe'
-            formData.append('carne', currentUserCarnet);
-            formData.append('periodo', periodo); // Send as string, backend can parse if needed
-            formData.append('anho', anho);       // Send as string
+            
+            const formDataInforme = new FormData();
+            formDataInforme.append('informe', historialFile); // Backend expects the file under the key 'informe'
+            formDataInforme.append('carne', currentUserCarnet);
+            formDataInforme.append('periodo', periodo); // Send as string, backend can parse if needed
+            formDataInforme.append('anho', anho);       // Send as string
 
             try {
                 setIsLoading (true);
                 console.log("Validando informe de matrícula...");
                 const validationResponse = await axios.post(
                     `${API_URL}/solicitudes/inclusion/validar_informe_matricula`,
-                    formData,
+                    formDataInforme,
                     {
                         headers: {
                             // 'Content-Type': 'multipart/form-data' is usually set automatically by axios when using FormData
@@ -331,7 +352,6 @@ const CrearInclusionForm = () => {
                     return; // Stop submission if PDF validation fails
                 }
                 console.log("Informe de matrícula validado exitosamente:", validationResponse.data.mensaje);
-                // If validation is successful, proceed to the main submission logic below
             } catch (error) {
                 console.error("Error al validar el informe de matrícula:", error);
                 setModalTipo (1);
@@ -342,7 +362,36 @@ const CrearInclusionForm = () => {
             }
         }
         // --- End of PDF Validation ---
+        
+        if (!isEditMode && necesitaLevantar && registroNotasFile) {
+            const formData = new FormData();
+            formData.append('registro_notas', registroNotasFile); 
+            formData.append('carne', currentUserCarnet);
 
+            try {
+                setIsLoading (true);
+                console.log("Validando registro de notas...");
+                const validationResponse = await axios.post(
+                    `${API_URL}/solicitudes/levantamiento/validar_registro_notas`,
+                    formData,
+                    { withCredentials: true }
+                );
+
+                if (!validationResponse.data || validationResponse.data.valor === false) {
+                    setModalTipo(1);
+                    setModalMensaje (`Error en la validación del registro de notas: ${validationResponse.data.mensaje || 'Respuesta inválida.'}`)
+                    return; 
+                }
+                console.log("Registro de notas validado:", validationResponse.data.mensaje);
+            } catch (error) {
+                console.error("Error al validar el registro de notas:", error);
+                setModalTipo(1);
+                setModalMensaje (`Error al validar registro de notas: ${error.response?.data?.mensaje || error.message}`)
+                return;
+            } finally {
+                setIsLoading (false);
+            }
+        }
 
         if (isEditMode) {
             const payload = {
@@ -517,27 +566,58 @@ const CrearInclusionForm = () => {
                 </div>
 
                 {necesitaLevantar === true && (
-                    <div className="form-group">
-                        <label htmlFor="requisitoALevantar">¿Cuál requisito desea levantar?</label>
-                        <select
-                            id="requisitoALevantar"
-                            value={requisitoALevantar}
-                            onChange={(e) => setRequisitoALevantar(e.target.value)}
-                            required={necesitaLevantar === true}
-                            disabled={isEditMode || isLoadingCursosLevantables || !cursoIncluir || cursosLevantablesOptions.length === 0}
-                        >
-                            <option value="" disabled>
-                                {isLoadingCursosLevantables ? "Cargando requisitos..." : 
-                                 !cursoIncluir ? "Seleccione primero el curso a incluir" :
-                                 cursosLevantablesOptions.length === 0 ? "No hay requisitos levantables" : 
-                                 "Seleccione el requisito"}
-                            </option>
-                            {cursosLevantablesOptions.map(curso => (
-                                <option key={curso.codigo} value={curso.codigo}>{curso.nombre} ({curso.codigo})</option>
-                            ))}
-                        </select>
-                        {errorCursosLevantables && <p className="error-message">{errorCursosLevantables}</p>}
-                    </div>
+                    <>
+                        <div className="form-group">
+                            <label htmlFor="requisitoALevantar">¿Cuál requisito desea levantar?</label>
+                            <select
+                                id="requisitoALevantar"
+                                value={requisitoALevantar}
+                                onChange={(e) => setRequisitoALevantar(e.target.value)}
+                                required={necesitaLevantar === true}
+                                disabled={isEditMode || isLoadingCursosLevantables || !cursoIncluir || cursosLevantablesOptions.length === 0}
+                            >
+                                <option value="" disabled>
+                                    {isLoadingCursosLevantables ? "Cargando requisitos..." : 
+                                    !cursoIncluir ? "Seleccione primero el curso a incluir" :
+                                    cursosLevantablesOptions.length === 0 ? "No hay requisitos levantables" : 
+                                    "Seleccione el requisito"}
+                                </option>
+                                {cursosLevantablesOptions.map(curso => (
+                                    <option key={curso.codigo} value={curso.codigo}>{curso.nombre} ({curso.codigo})</option>
+                                ))}
+                            </select>
+                            {errorCursosLevantables && <p className="error-message">{errorCursosLevantables}</p>}
+                        </div>
+                        
+                        {!isEditMode && (
+                            <div className="form-group file-upload-group">
+                                <div className="file-upload-info">
+                                    <label>Registro de notas</label>
+                                    <div className="ayuda-text" onClick={handleShowHelpModal} style={{ cursor: 'pointer' }}>
+                                        <FaQuestionCircle className="ayuda-icon" />
+                                        <span>¿Necesita ayuda? Presione aquí</span>
+                                    </div>
+                                </div>
+                                <div className="file-upload-input-area">
+                                    <label htmlFor="historialFileLev" className="file-upload-input">
+                                        <FaUpload className="upload-icon" />
+                                        <span>{fileNameRegistroNotas || 'Cargar PDF'}</span>
+                                        <input
+                                            type="file"
+                                            id="historialFileLev"
+                                            accept=".pdf"
+                                            onChange={handleFileChangeRegistroNotas}
+                                            style={{ display: 'none' }}
+                                            disabled={isEditMode} // Disable file input in edit mode
+                                        />
+                                    </label>
+                                    <p className="file-upload-caption">
+                                        Descargue y suba el PDF del registro de notas.
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+                        </>
                 )}
 
                 <div className="form-group">
@@ -549,7 +629,7 @@ const CrearInclusionForm = () => {
                         rows="3"
                     />
                 </div>
-
+                {!isEditMode && (
                 <div className="form-group file-upload-group">
                     <div className="file-upload-info" style={{ cursor: 'pointer' }}>
                         <label>Informe de matrícula</label>
@@ -566,7 +646,7 @@ const CrearInclusionForm = () => {
                                 type="file"
                                 id="historialFile"
                                 accept=".pdf"
-                                onChange={handleFileChange}
+                                onChange={handleFileChangeInformeMatricula}
                                 style={{ display: 'none' }}
                                 disabled={isEditMode} // Disable if editing and file already exists
                             />
@@ -576,7 +656,7 @@ const CrearInclusionForm = () => {
                         </p>
                     </div>
                 </div>
-
+                )}
                 <div className="form-actions">
                     <button type="button" onClick={handleCancel} className="submit-button cancel-button">
                         Cancelar
