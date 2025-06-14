@@ -46,12 +46,14 @@ const EditUsuarios = () => {
 
     const save = async () => {
         try {
-            const rolMap = {
-                Administrador: 4,
-                Estudiante: 2,
-                Asistente: 1,
-                Profesora: 3
-            };
+            const roles = await axios.get(`${API_URL}/usuarios/roles`, {
+                withCredentials: true
+            });
+
+            const rolId = roles.data.find(r => r.descripcion === rol.label)?.id;
+            if (!rolId) {
+                throw new Error(`Rol '${rol}' no encontrado en la lista de roles disponibles`);
+            }
 
             const response = await axios.put(
                 `${API_URL}/usuarios/${carne}`,
@@ -59,7 +61,7 @@ const EditUsuarios = () => {
                     nombre: nombre,
                     apellidos: apellidos,
                     email: correo,
-                    rol: rolMap[rol.label],
+                    rol: rolId,
                     },
                     {
                     withCredentials: true,  // Muy importante para enviar cookies
