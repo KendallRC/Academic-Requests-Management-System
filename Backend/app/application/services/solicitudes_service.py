@@ -80,16 +80,20 @@ class SolicitudesService:
                     grupo_solicitud = inclusion.grupo.numero
                     #grupo_solicitud = SolicitudesInclusionRepository.get_solicitud_filter_by_id(inclusion.solicitud).numero_grupo
                     if inclusion.levantamiento:
-                        curso_levantar = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(inclusion.solicitud).curso_levantar
+                        solicitud_levantamiento = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(inclusion.solicitud)
+                        curso_levantar = solicitud_levantamiento.curso_levantar + " " + solicitud_levantamiento.curso_levantamiento.curso_levantar_data.nombre
                     curso_matricular = (inclusion.curso + " " +
                                             inclusion.curso_rel.nombre)
+                    
+                   
                     solicitudes_dto.append(SolicitudDTO(solicitud, curso_matricular, nombre_estudiante, grupo_solicitud, curso_levantar).to_dict())
 
             else: # Assumed to be "Levantamiento"
                 grupo_solicitud = "N/A"
                 if solicitud.levantamientos and len(solicitud.levantamientos) > 0:
                     levantamiento = solicitud.levantamientos[0]
-                    requisito = levantamiento.curso_levantar
+                    requisito = levantamiento.curso_levantar + " " + levantamiento.curso_levantamiento.curso_levantar_data.nombre
+                    
                     # requisito = SolicitudesLevantamientoRepository.get_solicitud_filter_by_id(levantamiento.solicitud).curso_levantar
 
                     curso_matricular = (levantamiento.curso_matricular + " " +
