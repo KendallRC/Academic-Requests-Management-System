@@ -42,15 +42,13 @@ const Historial = () => {
             });
             const result = response.data;
 
-            console.log (result);
-
             const solicitudesFormateadas = result.map(s => ({
                 id: s.id,
                 tipo: s.tipo,
                 carne: s.carne_estudiante,
                 estado: s.estado,
                 estudiante: s.nombre_estudiante,
-                curso: s.tipo === "Inclusion" ? s.curso_matricular : s.curso_levantar,
+                curso: s.curso_matricular,
                 periodo: s.periodo,  // usar periodo directamente
                 año: s.anho          // usar año directamente
             }));
