@@ -188,3 +188,8 @@ class RolRepository:
     @staticmethod
     def get_filter_by_name(descripcion):
         return Rol.query.filter_by(descripcion=descripcion).first()
+    
+    
+    @staticmethod
+    def get_all():
+        return Rol.query.all()

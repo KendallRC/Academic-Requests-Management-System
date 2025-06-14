@@ -4,7 +4,9 @@ from repositories.usuario_repository import UserRepository
 from application.services.extracted_files.get_estudiantes_excel import procesar_archivo_usuarios
 from application.dtos.usuario_dto import UsuarioDTO
 from application.services.usuarios_service import UsuariosService
+from repositories.usuario_repository import RolRepository
 from middleware.jwt_decorators import role_required
+from application.dtos.rol_dto import RolDTO
 
 usuario_bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
 
@@ -123,3 +125,13 @@ def get_current_user_profile():
    
     return jsonify(user_data), 200
 
+
+
+# Ruta para obtener todos los usuarios.
+@usuario_bp.route('/roles', methods=['GET'])
+@role_required('Asistente', "Administrador")
+def get_roles():
+    
+    roles = RolRepository.get_all()
+    
+    return jsonify([RolDTO(rol).to_dict() for rol in roles]), 200
