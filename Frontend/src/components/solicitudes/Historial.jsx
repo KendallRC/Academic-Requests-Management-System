@@ -48,7 +48,8 @@ const Historial = () => {
                 carne: s.carne_estudiante,
                 estado: s.estado,
                 estudiante: s.nombre_estudiante,
-                curso: s.tipo === "Inclusion" ? s.curso_matricular : s.curso_levantar,
+                curso: s.curso_matricular,
+                curso_levantar: s.curso_levantar ?? '',
                 periodo: s.periodo,  // usar periodo directamente
                 año: s.anho          // usar año directamente
             }));
@@ -70,7 +71,8 @@ const Historial = () => {
         { name:'Tipo', key: 'tipo' },
         { name: 'Estudiante', key: 'estudiante' },
         { name: 'Carné', key: 'carne' },
-        { name: 'Curso a levantar / Matricular', key: 'curso'},
+        { name: 'Curso a Matricular', key: 'curso'},
+        { name: 'Curso a Levantar', key: 'curso_levantar'},
         { name: 'Año', key: 'año'},
         { name: 'Periodo', key: 'periodo'},
         { name: 'Estado', key: 'estado'}
@@ -251,6 +253,7 @@ const Historial = () => {
             <td>{row.estudiante}</td>
             <td>{row.carne}</td>
             <td>{row.curso}</td>
+            <td>{row.curso_levantar}</td>
             <td>{row.año}</td>
             <td>{row.periodo}</td>
             <td className={`status-badge ${

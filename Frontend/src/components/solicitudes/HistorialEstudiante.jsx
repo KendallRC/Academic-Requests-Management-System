@@ -60,7 +60,7 @@ const HistorialEstudiante = () => {
                     estado: s.estado,
                     grupo: s.grupo,
                     curso: s.curso_matricular,
-                    curso_levantar: s.curso_levantar,
+                    curso_levantar: s.curso_levantar ?? '',
                     periodo: s.periodo,
                     año: s.anho,
                     situacion_especial: s.situacion_especial,
@@ -81,7 +81,8 @@ const HistorialEstudiante = () => {
     
     const headers = [
         { name:'Tipo', key: 'tipo' },
-        { name: 'Curso', key: 'curso'},
+        { name: 'Curso Matricular', key: 'curso'},
+        { name: 'Curso Levantar', key: 'curso_levantar'},
         { name: 'Año', key: 'año'},
         { name: 'Periodo', key: 'periodo'},
         { name: 'Estado', key: 'estado'}
@@ -166,6 +167,7 @@ const HistorialEstudiante = () => {
         <tr {...rowProps} onDoubleClick={() => handleEdit(row)}> {/* Double-click to edit */}
             <td>{row.tipo}</td>
             <td>{row.curso}</td>
+            <td>{row.curso_levantar}</td>
             <td>{row.año}</td>
             <td>{row.periodo}</td>
             <td className={`status-badge ${
