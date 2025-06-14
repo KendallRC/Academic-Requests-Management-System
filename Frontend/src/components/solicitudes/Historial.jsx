@@ -48,7 +48,7 @@ const Historial = () => {
                 carne: s.carne_estudiante,
                 estado: s.estado,
                 estudiante: s.nombre_estudiante,
-                curso: s.curso_matricular,
+                curso: s.tipo === "Inclusion" ? s.curso_matricular : s.curso_levantar,
                 periodo: s.periodo,  // usar periodo directamente
                 año: s.anho          // usar año directamente
             }));
