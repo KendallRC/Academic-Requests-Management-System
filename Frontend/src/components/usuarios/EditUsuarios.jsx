@@ -47,10 +47,10 @@ const EditUsuarios = () => {
     const save = async () => {
         try {
             const rolMap = {
-                Administrador: 3,
+                Administrador: 4,
                 Estudiante: 2,
                 Asistente: 1,
-                Profesora: 4
+                Profesora: 3
             };
 
             const response = await axios.put(
